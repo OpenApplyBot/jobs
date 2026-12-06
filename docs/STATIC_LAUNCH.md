@@ -46,6 +46,6 @@ Reports and curated GitHub Markdown collections are committed; deployment occurs
 - Run the build, preview mobile and desktop, test keyboard navigation, saved state and filters.
 - Check live deployment, sitemap, metadata and indexing; verify Search Console.
 - Publish a real contact channel, confirm publisher identity and source rights, review privacy policy.
-- Enable ads only after approval, configure consent for applicable regions, revise CSP/privacy and publish the network-provided ads.txt. Never invent publisher IDs or load ads in empty views.
+- The user-provided AdSense publisher and ads.txt are configured. Enable Auto ads in the account, request site review, configure certified consent messaging, and test actual ad serving/CSP on the deployed site. No ads in demo or tracker.
 - Add Google JobPosting only with eligible complete and accurate employer data and removal lifecycle.
 - Monitor stale listings, asset limits and repository growth. Existing Docker setup remains for internal legacy use.

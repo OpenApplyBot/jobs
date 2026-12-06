@@ -43,7 +43,7 @@ class StaticBuildTest(unittest.TestCase):
             (root/"backend/app/scrapers/manifest.json").write_text(json.dumps(manifest))
             now=datetime.now(timezone.utc)
             base=dict(company="Example",company_slug="example",location="Pune",employment_type="Internship",department="",posted_at=now.date().isoformat(),url="https://example.org/job",title="<script>alert(1)</script>")
-            rows=[dict(base,id="a"*24,last_seen=now.isoformat()),dict(base,id="b"*24,last_seen=(now-timedelta(days=4)).isoformat())]
+            rows=[dict(base,id="a"*24,last_seen=now.isoformat()),dict(base,id="b"*24,last_seen=(now-timedelta(days=4)).isoformat()),dict(base,id="c"*24,title="International Payroll Analyst",employment_type="",last_seen=now.isoformat()),dict(base,id="d"*24,title="Database Engine Internals",employment_type="",last_seen=now.isoformat())]
             (root/"data/jobs.json").write_text(json.dumps(dict(schema=1,generated_at=now.isoformat(),jobs=rows)))
             subprocess.run([sys.executable,str(root/"site/build.py")],check=True)
             dist=root/"site/dist"
@@ -51,7 +51,7 @@ class StaticBuildTest(unittest.TestCase):
             self.assertFalse((dist/"jobs"/("b"*24)/"index.html").exists())
             self.assertIn("&lt;script&gt;",(dist/"index.html").read_text())
             self.assertNotIn("<script>alert(1)</script>",(dist/"index.html").read_text())
-            self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],1)
+            self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],3)
             self.assertTrue((dist/"sitemap.xml").exists())
             self.assertTrue((dist/"_headers").exists())
             self.assertTrue((dist/"companies/example/index.html").exists())
@@ -63,6 +63,11 @@ class StaticBuildTest(unittest.TestCase):
             self.assertTrue((dist/"tools/index.html").exists())
             self.assertTrue((dist/"tracker/index.html").exists())
             self.assertNotIn("/radar/",(dist/"sitemap.xml").read_text())
+            internship_page=(dist/"internships/index.html").read_text()
+            self.assertNotIn("International Payroll Analyst",internship_page)
+            self.assertNotIn("Database Engine Internals",internship_page)
+            self.assertIn('data-scope="internship"',internship_page)
+            self.assertIn("BreadcrumbList",(dist/"jobs"/("a"*24)/"index.html").read_text())
             self.assertIn("pub-1363188339661193",(dist/"ads.txt").read_text())
             self.assertIn("ca-pub-1363188339661193",(dist/"index.html").read_text())
             self.assertNotIn("/assets/ads.js",(dist/"demo/index.html").read_text())
