@@ -1,0 +1,6 @@
+# Audit execution: priority increment
+Selected improvements from the 258-item audit, not full completion. Existing static architecture, stable URLs and prior decision to remove Hiring Radar are preserved.
+
+Implemented: dedicated internship snapshot; worker-based keyword matching and ranking (UI still applies other filters); synonyms, AND/OR, exclusion and quoted phrases; debounced query, keyboard shortcuts, portable share links, pagination URL; compact overview and known metadata only; modal job preview, local viewed and dismissed state, correction link; application state separated from bookmarks with legacy migration; distinct outcomes, backup/restore, cross-tab tracker refresh and persistent view; settings for theme/density; active navigation; sponsor page and private page banner removal.
+
+Still outstanding: comprehensive sidebar and split-pane redesign, full multi-select and evidence-dependent filters, persistent indexed search, worker handling of all filters, complete mobile stage tabs, IndexedDB, origin isolation, salary/eligibility evidence, advanced analytics, additional tools, cross-browser accessibility/performance and full audit acceptance. No actual production deployment or paid infrastructure.

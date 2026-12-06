@@ -15,7 +15,12 @@ try{
   assert.equal(await page.locator("#results .apply").count(),0);
   await page.locator("#query").fill("Python");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="3 demo jobs");
+  await page.locator("#query").fill("SWE");
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
   await page.locator("#reset").click();
+  await page.locator("#results button").filter({hasText:"View opportunity"}).first().click();
+  assert.equal(await page.locator("#job-preview").evaluate(x=>x.open),true);
+  await page.locator("#close-preview").click();
   await page.locator("#results button").filter({hasText:"Save job"}).first().click();
   assert.equal(await page.locator("#saved-count").textContent(),"1");
   await page.locator("#saved").check();
