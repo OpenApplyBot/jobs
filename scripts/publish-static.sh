@@ -22,7 +22,7 @@ python_bin="${OPENAPPLY_PYTHON:-.venv/bin/python}"
 "$python_bin" scripts/scrape_static.py "$@"
 "$python_bin" site/build.py
 if ((push)); then
-  git add -- data/jobs.json data/reports/
+  git add -- data/jobs.json data/reports/ data/collections/
   if ! git diff --cached --quiet; then
     git commit -m "data: refresh public jobs and scrape report"
     git push origin main

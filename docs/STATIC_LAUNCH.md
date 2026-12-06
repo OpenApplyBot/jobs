@@ -13,7 +13,7 @@ bash scripts/publish-static.sh --sources openai,anthropic
 python3 -m http.server 8080 --directory site/dist
 ```
 
-After reviewing source permission, data and preview, merge the launch branch and use a fresh clean main checkout (the preview scrape changes data/jobs.json and data/reports/). Publish:
+After reviewing source permission, data and preview, merge the launch branch and use a fresh clean main checkout (the preview scrape changes data/jobs.json, data/reports/ and data/collections/). Publish:
 
 ```bash
 bash scripts/publish-static.sh --push
@@ -23,9 +23,22 @@ Run manually every 6 hours initially, or use your own user-level systemd timer w
 
 Review each source's terms and robots directives before collection/publication. The projection accepts only official domain suffixes and a conservative list of common ATS domains; review omissions instead of widening it indiscriminately. Select approved sources with --sources slug1,slug2; default is the registered manifest. Empty or failed scrapes do not prove closure; the scraper retains recent observations for at most 72 hours. Public links must be HTTPS and credential-free. Existing adapters remain unchanged. Check links and source quality before launch.
 
-## Reserve Cloudflare Pages domain
+## Deploy to reserved Cloudflare Pages project
 
-In Cloudflare Dashboard > Workers & Pages > Create > Pages > Connect to Git, select OpenApplyBot/jobs, project name openapplybot, production branch main, root directory repository root, framework preset None, build command python3 site/build.py, output directory site/dist. Use the free plan. Cloudflare assigns openapplybot.pages.dev only if that project name is available; this repo cannot reserve it. If Cloudflare assigns a different name, set SITE_ORIGIN to the actual HTTPS origin in the Pages build environment before publishing. Enable automatic production builds only, and disable preview builds if not needed. This consumes one build per pushed data snapshot; 4/day is about 120/month. No Workers, D1, R2 or paid APIs required.
+The user reserved openapplybot.pages.dev via Wrangler Direct Upload. No native Git integration. For manual UI-only deployment:
+
+```bash
+python3 site/build.py
+npx --yes wrangler@4.171.0 pages deploy site/dist --project-name openapplybot --branch main
+```
+
+For end-to-end publication with authenticated Git and Wrangler:
+
+```bash
+bash scripts/publish-static.sh --push --deploy
+```
+
+Reports and curated GitHub Markdown collections are committed; deployment occurs only after successful build and push. A failed deploy can be retried without scraping.
 
 ## Launch checks
 

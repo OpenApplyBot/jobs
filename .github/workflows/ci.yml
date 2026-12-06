@@ -57,3 +57,6 @@ jobs:
       - run: python3 site/build.py
       - run: node --input-type=module --check < site/assets/app.js
       - run: bash -n scripts/publish-static.sh
+      - run: npm install --prefix site --no-save --no-package-lock playwright
+      - run: npx --prefix site playwright install --with-deps chromium
+      - run: node site/tests/browser.mjs
