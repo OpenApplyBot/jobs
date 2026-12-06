@@ -10,6 +10,7 @@ from collections import defaultdict, Counter
 from job_schema import verified_schema, verified_expired
 from job_classification import classify, is_internship
 from seo import generate as generate_seo
+from versioning import assets as version_assets, json_asset
 from email.utils import format_datetime
 import re
 
@@ -50,11 +51,15 @@ if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir()
 shutil.copytree(SITE/"assets", OUT/"assets")
+asset_urls=version_assets(SITE/"assets",OUT)
 paths = []
 seo_metadata = {}
 def write(path, value):
     file = OUT/path
     file.parent.mkdir(parents=True, exist_ok=True)
+    if str(path).endswith(".html"):
+        for original,versioned in asset_urls.items():
+            value=value.replace(original+'"',versioned+'"').replace(original+"'",versioned+"'")
     file.write_text(value, encoding="utf-8")
 def page(title, description, path, body, index=True, script=False, schema=None):
     canonical = ORIGIN + path
@@ -89,6 +94,12 @@ def save_button(j):
     public={k:j.get(k) for k in ("id","company","title","url","location","last_seen","employment_type","work_mode","level","skills","compensation","favicon_domain","is_internship","first_seen","posted_at")}
     public["detail"]=link(j)
     return f'<button type="button" class="secondary static-save" data-job="{e(json.dumps(public,ensure_ascii=False))}" aria-pressed="false" hidden>Save job</button>'
+# Pin each discovery page to one complete snapshot.
+shard_files=[]
+for i in range(0,len(jobs),500):
+    chunk=[dict(j,detail=link(j)) for j in jobs[i:i+500]]
+    shard_files.append(json_asset(OUT,f"jobs-{i//500}.json",chunk))
+feed_url=json_asset(OUT,"index.json",dict(count=len(jobs),shards=len(shard_files),files=shard_files,generated_at=snapshot.get("generated_at")))
 def cards(rows):
     return "".join(f'<article class="job" data-seen="{e(j["last_seen"])}"><div class="mark" aria-hidden="true">{e(j["company"][:2].upper())}{favicon(j)}</div><div><p class="company">{e(j["company"])}</p><h3><a href="{e(link(j))}">{e(j["title"])}</a></h3><p class="muted">{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Type not supplied")}</p></div><div class="actions"><a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Apply ↗</a>{save_button(j)}</div></article>' for j in rows)
 def filters():
@@ -108,6 +119,7 @@ def demo_jobs():
     ]
     return [dict(id="demo-"+str(i),company=c,company_slug="demo-"+str(i),title=t,location=l,employment_type=k,department="Engineering",work_mode=m,level=lev,skills=skills,compensation=salary,posted_at="",last_seen=now.isoformat(),first_seen=(now-timedelta(hours=i*7)).isoformat(),demo=True,url="",detail="") for i,(c,t,l,k,m,lev,skills,salary) in enumerate(specs)]
 demos=[classify(j) for j in demo_jobs()]
+demo_feed_url=json_asset(OUT,"demo.json",demos)
 def discovery(title, desc, rows, demo=False, scope=""):
     initial = "".join(f'<article class="job"><div class="mark">{e(j["company"][:2])}</div><div><p class="company">DEMO · {e(j["company"])}</p><h3>{e(j["title"])}</h3><p>{e(j["location"])} · {e(j["employment_type"])}</p></div><span class="muted">Example only</span></article>' for j in rows[:5]) if demo else cards(rows[:20])
     if not initial:
@@ -118,10 +130,9 @@ def discovery(title, desc, rows, demo=False, scope=""):
 <div class="overview-grid" aria-label="Snapshot overview"><button class="overview-stat" data-age=""><span>Discoverable jobs</span><strong>{len(rows):,}</strong><small>Browse all</small></button><button class="overview-stat" data-age="24"><span>Newly discovered</span><strong>{new24:,}</strong><small>Last 24 hours</small></button><a class="overview-stat" href="/companies/"><span>Companies</span><strong>{len(set(j["company"] for j in rows))}</strong><small>{'Sample employers' if demo else 'With recent listings'}</small></a><a class="overview-stat" href="{"/demo/tracker/" if demo else "/tracker/"}"><span>Your workspace</span><strong id="saved-count">0</strong><small>Saved applications</small></a></div>
 <section class="searchbar" aria-label="Search jobs"><label for="query">Search jobs</label><input id="query" type="search" placeholder="Search title, skill, company…"><label for="sort">Sort by</label><select id="sort"><option value="relevance">Best match</option><option value="new">Newest posted</option><option value="discovery">Newly discovered</option><option value="seen">Recently observed</option><option value="title">Title A–Z</option></select></section>
 <div class="quick" aria-label="Quick filters"><button id="filter-toggle" class="mobile-filter" aria-expanded="false" aria-controls="filter-panel">☷ Filters</button><button data-quick="internship">Internships</button><button data-quick="entry">Entry level</button><button data-quick="remote">Remote</button><button data-quick="india">India</button><button data-quick="today">New today</button><button id="share-search">Share search ↗</button><button id="save-search">Save search</button></div>
-<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout">{filters()}<section class="results" aria-label="Job results"><div class="result-head"><div><h2>Opportunities</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-feed="{'/data/demo.json' if demo else '/data/index.json'}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript></section><aside class="sponsor"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><div class="ad" aria-label="Sponsorship"><small>SPONSORSHIP</small><h2>Partner with us</h2><p>Reach candidates directly.</p><a href="mailto:openapplybot@gmail.com">Contact us ↗</a></div><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside></div><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog>'''
+<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout">{filters()}<section class="results" aria-label="Job results"><div class="result-head"><div><h2>Opportunities</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-feed="{demo_feed_url if demo else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript></section><aside class="sponsor"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><div class="ad" aria-label="Sponsorship"><small>SPONSORSHIP</small><h2>Partner with us</h2><p>Reach candidates directly.</p><a href="mailto:openapplybot@gmail.com">Contact us ↗</a></div><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside></div><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog>'''
 emit("/", "Find jobs directly from employers", "Discover fresh opportunities, internships and direct company career listings.", discovery("Find your next role.", "Search company careers, track applications and find new opportunities in one place.", jobs or demos, not jobs), bool(jobs), True)
 emit("/demo/", "Interactive demo", "Five fictional listings for testing only.", discovery("Explore the demo.", "Test filters, saves, comparisons and the application tracker.", demos, True), False, True)
-write("data/demo.json",json.dumps(demos))
 write("_redirects","/radar / 301\n/radar/ / 301\n")
 tracker_shell="<section class=\"tracker-shell\" id=\"tracker\" data-demo=\"{demo}\"><div class=\"intro\"><div><p class=\"eyebrow\">YOUR WORKSPACE</p><h1>Application tracker</h1><p>Organize every opportunity, from saved to offer. Private on this device.</p></div><a class=\"secondary\" href=\"{browse}\">Browse jobs ↗</a></div><div class=\"tracker-toolbar\"><div class=\"seg\"><button id=\"board-view\" aria-pressed=\"true\">Board</button><button id=\"list-view\" aria-pressed=\"false\">List</button></div><label class=\"check\"><input id=\"needs-you\" type=\"checkbox\"> Needs attention</label><label class=\"tracker-search\">Search applications<input id=\"tracker-search\" type=\"search\" placeholder=\"Company or role\"></label><button id=\"add-application\" class=\"primary\">＋ Add application</button></div><p id=\"tracker-count\" role=\"status\" class=\"muted\"></p><div id=\"tracker-board\" class=\"tracker-board\" aria-label=\"Application stages\"></div><dialog id=\"tracker-edit\" aria-labelledby=\"edit-title\"><form id=\"tracker-form\"><div class=\"panel-title\"><h2 id=\"edit-title\">Application details</h2><button type=\"button\" id=\"edit-close\">Close</button></div><label for=\"edit-company\">Company</label><input id=\"edit-company\" required maxlength=\"200\"><label for=\"edit-role\">Role</label><input id=\"edit-role\" required maxlength=\"300\"><label for=\"edit-url\">Official listing URL (optional)</label><input id=\"edit-url\" type=\"url\" placeholder=\"https://...\"><label for=\"edit-stage\">Stage</label><select id=\"edit-stage\"></select><label for=\"edit-followup\">Follow-up date</label><input id=\"edit-followup\" type=\"date\"><label for=\"edit-notes\">Private notes</label><textarea id=\"edit-notes\" rows=\"5\"></textarea><div class=\"tracker-dialog-actions\"><button type=\"button\" id=\"edit-delete\" class=\"secondary\">Remove</button><button type=\"submit\" class=\"primary\">Save changes</button></div></form></dialog></section><script type=\"module\" src=\"/assets/tracker.js\"></script>"
 for route,demo_flag in (("/tracker/",False),("/demo/tracker/",True)):
@@ -196,10 +207,6 @@ write("data/indexing-eligible.json",json.dumps({"eligible":eligible_urls,"genera
 emit("/about/","About","How OpenApplyBot collects and presents job listings.",'<div class="content"><h1>About OpenApplyBot</h1><p>Independent discovery of public employer career listings. We show factual metadata and link to the original source, not a guarantee that a role remains open.</p><h2>Corrections and contact</h2><p>Report a listing or propose a source via <a href="https://github.com/OpenApplyBot/jobs/issues">GitHub issues</a>. Do not submit private information there.</p><h2>Sponsorship</h2><p>Advertising will be labeled and separate from organic results. No sponsored ranking is enabled.</p></div>')
 emit("/privacy/","Privacy","How the static website uses local storage.",'<div class="content"><h1>Privacy</h1><p>Job filters and saved application statuses operate in your browser. No account is required. Saved data stays in local storage; clear site data to remove it. Hosting providers may process ordinary request logs. External employer sites have their own privacy policies.</p><p>Public job pages use Google AdSense, which may use cookies and device information to serve and measure ads, subject to applicable consent choices. Company icons may be requested from Google’s favicon service. Private tracker, demo and resume tools do not load ad scripts. Browser storage is not sent to our server; external scripts on public pages execute in the same site origin. Avoid recording sensitive personal information in tracker notes. See <a href="https://policies.google.com/technologies/ads">Google advertising privacy information</a>.</p></div>')
 write("404.html",page("Page not found","Return to current job listings.","/404.html",'<div class="content"><h1>Listing unavailable</h1><p>It may have expired or been removed.</p><a href="/">Browse current listings</a></div>',False))
-for i in range(0,len(jobs),500):
-    chunk=[dict(j,detail=link(j)) for j in jobs[i:i+500]]
-    write(f"data/jobs-{i//500}.json",json.dumps(chunk,ensure_ascii=False,separators=(",",":")))
-write("data/index.json",json.dumps(dict(count=count,shards=(count+499)//500,generated_at=snapshot.get("generated_at"))))
 emit("/explore/","Explore job collections","Browse available job hubs by location, role, skill and employer.",\
      '<div class="content"><h1>Explore job collections</h1><p>Browse indexable collections with real listings.</p><ul>'+''.join(f'<li><a href="{e(p)}">{e(p.strip("/").replace("/"," · ").replace("-"," ").title())}</a></li>' for p in paths if p.startswith(("/locations/","/roles/","/skills/","/internships/","/jobs/remote/","/jobs/india/","/jobs/entry-level/")) and len(p.split("/"))<5)+'</ul></div>',bool(jobs))
 directory_jobs=jobs[:14000]
@@ -213,6 +220,7 @@ for i in range(1,directory_pages+1):
 write("ads.txt","google.com, pub-1363188339661193, DIRECT, f08c47fec0942fa0\n")
 generate_seo(write,OUT,ORIGIN,paths,jobs,snapshot.get("generated_at"),seo_metadata)
 write("_headers",'''/*
+  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
@@ -233,9 +241,13 @@ write("_headers",'''/*
   X-Robots-Tag: noindex
 /data/*.json
   X-Robots-Tag: noindex
-  Cache-Control: public, max-age=300
-/assets/*
-  Cache-Control: public, max-age=3600
+/immutable/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/immutable/data/*
+  X-Robots-Tag: noindex
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 ''')
 files=[p for p in OUT.rglob("*") if p.is_file()]
 if len(files)>19000 or any(p.stat().st_size>24*1024*1024 for p in files):

@@ -49,3 +49,6 @@ Reports and curated GitHub Markdown collections are committed; deployment occurs
 - The user-provided AdSense publisher and ads.txt are configured. Enable Auto ads in the account, request site review, configure certified consent messaging, and test actual ad serving/CSP on the deployed site. No ads in demo or tracker.
 - Add Google JobPosting only with eligible complete and accurate employer data and removal lifecycle.
 - Monitor stale listings, asset limits and repository growth. Existing Docker setup remains for internal legacy use.
+
+## Cache-safe deployments
+HTML and stable metadata/data aliases revalidate on each request. Built HTML references SHA-256 content-fingerprinted assets and pins one versioned data manifest; each shard also has its own fingerprint. Immutable paths cache for one year. Legacy public aliases remain available with revalidation for older clients. Existing localStorage keys are unchanged. A tab kept open across a deployment may need to reload if a previous snapshot is no longer available; search shows a reload action instead of mixing shards. Old cached HTML may require one hard reload during migration. Cloudflare `_headers` uses explicit detach/re-attach rules to avoid conflicting cache directives. Check production response headers after deployment.

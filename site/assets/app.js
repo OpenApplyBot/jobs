@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}};
 const put=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}};
-const demo=$("results")?.dataset.feed==="/data/demo.json";
+const demo=$("results")?.dataset.demo==="1";
 const scope=$("results")?.dataset.scope||"";
 const prefix=demo?"openapply.demo.":"openapply.";
 const saved=read(prefix+"saved.v1",{}), savedRecords=read(prefix+"savedRecords.v1",{}), watched=read(prefix+"watch.v1",[]), searches=read(prefix+"searches.v1",[]);
@@ -56,12 +56,12 @@ $("export").addEventListener("click",()=>{const cell=v=>'"'+String(v??"").replac
 for(const b of document.querySelectorAll("[data-age]"))b.addEventListener("click",()=>{$("age").value=b.dataset.age;change()});
 for(const b of document.querySelectorAll("[data-quick]"))b.addEventListener("click",()=>{const k=b.dataset.quick;if(k==="internship"){if(scope==="internship")return; if(![...$("kind").options].some(o=>o.value==="Internship")){const o=el("option","Internship");o.value="Internship";$("kind").append(o)}$("kind").value="Internship";}if(k==="entry")$("level").value="Entry level";if(k==="remote")$("mode").value="Remote";if(k==="india")$("location").value="India";if(k==="today")$("age").value="24";change()});
 try{
- const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error("snapshot unavailable");return r.json()};
+ const get=async url=>{if(!/^\/immutable\/data\/[a-z0-9-]+\.[a-f0-9]{24}\.json$/.test(url))throw Error("invalid snapshot URL");const r=await fetch(url);if(!r.ok)throw Error("snapshot unavailable");return r.json()};
  const index=await get($("results").dataset.feed);
- if(demo)jobs=index;else{if(!Number.isInteger(index.shards)||index.shards<0||index.shards>1000)throw Error("invalid index");for(let i=0;i<index.shards;i+=4)jobs.push(...(await Promise.all(Array.from({length:Math.min(4,index.shards-i)},(_,n)=>get("/data/jobs-"+(i+n)+".json")))).flat())}
+ if(demo){if(!Array.isArray(index))throw Error("invalid demo");jobs=index;}else{if(!Number.isInteger(index.shards)||index.shards<0||index.shards>1000||!Array.isArray(index.files)||index.files.length!==index.shards)throw Error("invalid index");const loaded=[];for(let i=0;i<index.files.length;i+=4){const parts=await Promise.all(index.files.slice(i,i+4).map(get));if(parts.some(p=>!Array.isArray(p)))throw Error("invalid shard");loaded.push(...parts.flat())}if(loaded.length!==index.count)throw Error("incomplete snapshot");jobs=loaded;}
  if(scope==="internship"){jobs=jobs.filter(j=>j.is_internship===true);$("kind").disabled=true;}
  for(const j of jobs){if(saved[j.id])savedRecords[j.id]=j}put(prefix+"savedRecords.v1",savedRecords);
  for(const [id,key] of [["company","company"],["kind","employment_type"]])for(const v of [...new Set([...jobs.map(j=>j[key]).filter(Boolean),...(id==="kind"?["Internship"]:[])])].sort()){const o=el("option",v);o.value=v;$(id).append(o)}
  applyParams(params);if(scope==="internship")$("kind").value="";for(const id of ids)$(id).addEventListener($(id).tagName==="INPUT"&&!checkbox(id)?"input":"change",change);render()
-}catch{$("status").textContent="Interactive search unavailable. Showing the initial snapshot."}
+}catch{$("status").textContent="Search data unavailable or site updated. Showing the initial listings. ";const reload=el("button","Reload page","secondary");reload.type="button";reload.addEventListener("click",()=>location.reload());$("status").append(reload)}
 }
