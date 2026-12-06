@@ -18,6 +18,8 @@ try{
   await page.locator("#query").fill("SWE");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
   await page.locator("#filter-toggle").click();
+  await page.locator("#mode").selectOption(["Remote","Hybrid"]);
+  assert.equal(await page.locator("#results .job").count(),4);
   await page.locator("#reset").click();
   await page.locator("#results button").filter({hasText:"View opportunity"}).first().click();
   assert.match(await page.locator("#desktop-preview .detail-title").textContent(),/Engineer/);

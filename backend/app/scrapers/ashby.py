@@ -127,7 +127,7 @@ def scrape(token, company=None, known_job_ids=None):
             or job.get("teamExternalName") or job.get("teamName")
         )
         employment_type = job.get("employmentType") or job.get("employmentTypeName")
-        posted_at = job.get("publishedDate") or job.get("publishedAt") or job.get("updatedAt")
+        posted_at = None  # Last published and updated are not original posting dates.
         description = job.get("descriptionHtml") or job.get("description")
         row = normalize(
             job_id, title, job_url, _location(job), department, employment_type,
