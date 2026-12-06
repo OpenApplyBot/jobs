@@ -61,6 +61,9 @@ shutil.copytree(SITE/"assets", OUT/"assets")
 asset_urls=version_assets(SITE/"assets",OUT)
 social_urls={}
 # Bounded to retain Cloudflare free-plan file headroom; all other pages use the default card.
+social_mode=os.environ.get("OPENAPPLY_SOCIAL_MODE","full")
+if social_mode not in ("full","shared"):raise SystemExit("OPENAPPLY_SOCIAL_MODE must be full or shared")
+shared_social=social_card(OUT,"Find your next role.","Direct employer listings · Free job discovery","Discover · Apply · Track")
 social_job_ids={j["id"] for j in jobs[:750]}
 paths = []
 seo_metadata = {}
@@ -73,8 +76,8 @@ def write(path, value):
     file.write_text(value, encoding="utf-8")
 def page(title, description, path, body, index=True, script=False, schema=None):
     canonical = ORIGIN + path
-    image=ORIGIN+asset_urls["/assets/social.svg"]
-    if index and (not re.fullmatch(r"/jobs/[0-9a-f]{24}/",path) or path.split("/")[2] in social_job_ids) and not path.startswith("/job-directory/"):
+    image=ORIGIN+(shared_social or asset_urls["/assets/social.svg"])
+    if social_mode=="full" and index and (not re.fullmatch(r"/jobs/[0-9a-f]{24}/",path) or path.split("/")[2] in social_job_ids) and not path.startswith("/job-directory/"):
         if path not in social_urls and len(social_urls)<1200:
             social_urls[path]=social_card(OUT,title,description,"Discover · Apply · Track")
         if social_urls.get(path):image=ORIGIN+social_urls[path]

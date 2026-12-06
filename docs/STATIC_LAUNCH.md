@@ -29,7 +29,7 @@ The user reserved openapplybot.pages.dev via Wrangler Direct Upload. No native G
 
 ```bash
 python3 site/build.py
-npx --yes wrangler@4.171.0 pages deploy site/dist --project-name openapplybot --branch main
+bash scripts/deploy-pages.sh
 ```
 
 For end-to-end publication with authenticated Git and Wrangler:
@@ -52,3 +52,6 @@ Reports and curated GitHub Markdown collections are committed; deployment occurs
 
 ## Cache-safe deployments
 HTML and stable metadata/data aliases revalidate on each request. Built HTML references SHA-256 content-fingerprinted assets and pins one versioned data manifest; each shard also has its own fingerprint. Immutable paths cache for one year. Legacy public aliases remain available with revalidation for older clients. Existing localStorage keys are unchanged. A tab kept open across a deployment may need to reload if a previous snapshot is no longer available; search shows a reload action instead of mixing shards. Old cached HTML may require one hard reload during migration. Cloudflare `_headers` uses explicit detach/re-attach rules to avoid conflicting cache directives. Check production response headers after deployment.
+
+## Upload troubleshooting
+Run `bash scripts/deploy-pages.sh --check` to inspect file sizes, count and SEO integrity without uploading. Run `bash scripts/deploy-pages.sh --skip-caching --debug` once for differential upload errors. This does not change HTTP/browser caching. Logs are local and private; redact tokens and authorization headers before sharing. If failure persists, check Cloudflare status and the upload error HTTP code. Optional `bash scripts/deploy-pages.sh --shared-social --skip-caching --debug` rebuilds using one shared PNG instead of per-page cards, preserving job pages, data and sitemap. Normal builds retain per-page social cards. Avoid rebuilding after deployment before IndexNow verification. No new service, account or paid plan needed.
