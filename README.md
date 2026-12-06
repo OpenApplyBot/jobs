@@ -1,4 +1,6 @@
-# OpenApplyBot Jobs
+# OpenApplyBot
+
+**Find your next opportunity.**
 
 Independent job discovery from official company careers pages. Local scraping, static public delivery, no user account required.
 
@@ -29,3 +31,6 @@ Explore [the demo](https://openapplybot.pages.dev/demo/) or see [growth and inde
 - [SEO and launch playbook](docs/SEO_LAUNCH.md). Run `python3 scripts/seo_audit.py` after building. IndexNow is opt-in after deployment.
 
 [Growth operator setup](docs/GROWTH_SETUP.md) · [Student resources](https://openapplybot.pages.dev/students/) · [RSS alerts](https://openapplybot.pages.dev/alerts/)
+
+## Brand and press
+[Public press kit](https://openapplybot.pages.dev/press/) · [Brand integration](docs/BRAND_SETUP.md). The supplied v1.0 identity uses violet and theme-aware assets. The full original archive must be imported once with `python3 scripts/import-brand-kit.py /path/to/kit.zip`, then committed; no font files or external services required.
