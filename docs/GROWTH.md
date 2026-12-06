@@ -10,3 +10,14 @@ Production: https://openapplybot.pages.dev. Direct Upload (not Git integration).
 
 ## Data scope
 First observed time preserved across refreshes while record remains stored; existing snapshots without first_seen remain unknown until migration. Skills/levels based on explicit title/department terms, not verified eligibility. Salary only if source supplies compensation. No invented graduation batch, immigration, degree or deadlines. Current analytics reflect one recent snapshot; long-term lifecycle and salary history need historical ingestion. Resume tool is deterministic keyword overlap; salary converter is gross, not tax advice.
+
+## Google Jobs: guarded implementation
+`data/verified-job-details.json` maps actual job IDs to manually verified, redistribution-authorized data: redistribution_allowed=true, source_url matching job.url, datePosted matching original posting date, full plain-text description, address with two-letter addressCountry and addressLocality, optional addressRegion and validThrough ISO timestamp with timezone. Do not fill with dummy or inferred information. The builder only emits JobPosting for qualifying real detail pages, shows the same description on-page, and outputs data/indexing-eligible.json. Expired metadata is rejected. Site owner must verify actual availability, review markup using Rich Results Test, and remove expired vacancies promptly.
+
+After deploying, verify URL-prefix property, enable Indexing API and add authorized service account in Search Console. Keep credentials OUTSIDE repository. Install google-auth and requests into local venv, set GOOGLE_APPLICATION_CREDENTIALS to your private service-account JSON, then run:
+```bash
+.venv/bin/pip install google-auth requests
+.venv/bin/python scripts/google_indexing.py
+.venv/bin/python scripts/google_indexing.py --apply --limit 100
+```
+Dry-run first. Actual notifications check live markup and deduplicate previously sent fingerprints; deleted notifications require HTTP 404/410. Monitor stale or changed live pages manually. No credential, verification, quota grant, indexing submission, or ranking is claimed here.

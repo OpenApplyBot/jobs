@@ -61,3 +61,18 @@ class StaticBuildTest(unittest.TestCase):
             self.assertNotIn("/demo/",(dist/"sitemap.xml").read_text())
             self.assertNotIn("demo-", (dist/"feed.xml").read_text())
             self.assertTrue((dist/"tools/index.html").exists())
+            self.assertEqual(json.loads((dist/"data/indexing-eligible.json").read_text())["eligible"],[])
+            self.assertNotIn('"JobPosting"',(dist/"demo/index.html").read_text())
+
+
+class JobSchemaTest(unittest.TestCase):
+    def test_authorized_only(self):
+        sys.path.insert(0,str(ROOT/"site"))
+        from job_schema import verified_schema
+        now=datetime.now(timezone.utc)
+        job=dict(id="a"*24,title="Backend Developer",company="Example",posted_at=now.date().isoformat(),url="https://example.org/job")
+        details=dict(redistribution_allowed=True,source_url=job["url"],datePosted=job["posted_at"],description="A detailed description supplied and approved by the employer. "*3,address=dict(addressCountry="IN",addressLocality="Pune"))
+        self.assertEqual(verified_schema(job,details,now)["@type"],"JobPosting")
+        self.assertIsNone(verified_schema(dict(job,demo=True),details,now))
+        self.assertIsNone(verified_schema(job,dict(details,redistribution_allowed=False),now))
+        self.assertIsNone(verified_schema(job,dict(details,validThrough=(now-timedelta(days=1)).isoformat()),now))

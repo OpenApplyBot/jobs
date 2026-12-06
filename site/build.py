@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 import shutil
 from urllib.parse import urlsplit
 from collections import defaultdict, Counter
+from job_schema import verified_schema
 from email.utils import format_datetime
 import re
 
@@ -22,6 +23,9 @@ now = datetime.now(timezone.utc)
 cutoff = now-timedelta(days=3)
 manifest = json.loads((ROOT/"backend/app/scrapers/manifest.json").read_text())
 snapshot = json.loads((ROOT/"data/jobs.json").read_text())
+verified_path=ROOT/"data/verified-job-details.json"
+verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
+if not isinstance(verified,dict): raise SystemExit("verified-job-details.json must map IDs to verified metadata")
 def fresh(job):
     try:
         u = urlsplit(job["url"])
@@ -43,13 +47,14 @@ def write(path, value):
     file = OUT/path
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(value, encoding="utf-8")
-def page(title, description, path, body, index=True, script=False):
+def page(title, description, path, body, index=True, script=False, schema=None):
     canonical = ORIGIN + path
+    jsonld = '<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace("<","\\u003c")+'</script>' if schema else ""
     meta = "" if index else '<meta name="robots" content="noindex,follow">'
     js = '<script defer src="/assets/theme.js"></script>' + ('<script type="module" src="/assets/app.js"></script>' if script else "")
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/radar/">Hiring radar</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/?saved=1">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main">{body}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
-def emit(path, title, desc, body, index=True, script=False):
-    write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script))
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/radar/">Hiring radar</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/?saved=1">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main">{body}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
+def emit(path, title, desc, body, index=True, script=False, schema=None):
+    write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script,schema))
     if index:
         paths.append(path)
 def link(j):
@@ -140,9 +145,19 @@ for s in manifest:
     if len(company_interns)>=5:
         hub(f"/companies/{slug}/internships/",s["company_name"]+" internships","Recently observed internships at this employer.",company_interns)
 emit("/companies/","Company directory","Browse monitored employer career sites.",'<div class="content"><h1>Company directory</h1><p>Monitored sources, not hiring guarantees.</p><div class="company-grid">'+ "".join(company_cards)+'</div></div>')
+eligible_urls=[]
 for j in jobs[:14000]:
-    emit("/jobs/"+j["id"]+"/",j["title"]+" at "+j["company"],"See the official listing and recently observed job metadata.",
-         f'<article class="content detail"><a href="/">← All jobs</a><p class="eyebrow">{e(j["company"])}</p><h1>{e(j["title"])}</h1><p>{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Employment type not supplied")}</p><p>Last observed: {e(j["last_seen"][:10])}. Posting date: {e(j.get("posted_at") or "Not supplied")}.</p><p>Read the employer listing for the full description, requirements, deadline and application instructions. Availability may change.</p><a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Open official listing ↗</a></article>', True, True)
+    path="/jobs/"+j["id"]+"/"
+    schema=verified_schema(j,verified.get(j["id"]),now)
+    detail=f'<h2>Employer description</h2><div class="description">{e(schema["description"])}</div>' if schema else '<p>Read the employer listing for the full description, requirements, deadline and application instructions. Availability may change.</p>'
+    if schema:
+        address=schema["jobLocation"]["address"]
+        detail+=f'<p>Verified location: {e(address["addressLocality"])}, {e(address["addressCountry"])}</p>'
+        if schema.get("validThrough"): detail+=f'<p>Application expiry: {e(schema["validThrough"])}</p>'
+        eligible_urls.append(ORIGIN+path)
+    emit(path,j["title"]+" at "+j["company"],"See the official listing and recently observed job metadata.",
+         f'<article class="content detail"><a href="/">← All jobs</a><p class="eyebrow">{e(j["company"])}</p><h1>{e(j["title"])}</h1><p>{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Employment type not supplied")}</p><p>Last observed: {e(j["last_seen"][:10])}. Posting date: {e(j.get("posted_at") or "Not supplied")}.</p>{detail}<a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Open official listing ↗</a></article>',True,True,schema)
+write("data/indexing-eligible.json",json.dumps({"eligible":eligible_urls,"generated_at":now.isoformat()}))
 emit("/about/","About","How OpenApplyBot collects and presents job listings.",'<div class="content"><h1>About OpenApplyBot</h1><p>Independent discovery of public employer career listings. We show factual metadata and link to the original source, not a guarantee that a role remains open.</p><h2>Corrections and contact</h2><p>Report a listing or propose a source via <a href="https://github.com/OpenApplyBot/jobs/issues">GitHub issues</a>. Do not submit private information there.</p><h2>Sponsorship</h2><p>Advertising will be labeled and separate from organic results. No sponsored ranking is enabled.</p></div>')
 emit("/privacy/","Privacy","How the static website uses local storage.",'<div class="content"><h1>Privacy</h1><p>Job filters and saved application statuses operate in your browser. No account is required. Saved data stays in local storage; clear site data to remove it. Hosting providers may process ordinary request logs. External employer sites have their own privacy policies.</p><p>No third-party advertising or analytics scripts are enabled in this build. This policy must be updated before those services are activated.</p></div>')
 write("404.html",page("Page not found","Return to current job listings.","/404.html",'<div class="content"><h1>Listing unavailable</h1><p>It may have expired or been removed.</p><a href="/">Browse current listings</a></div>',False))
