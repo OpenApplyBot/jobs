@@ -67,7 +67,7 @@ emit("/", "Find direct company jobs", "Search recent jobs and internships from o
 company_cards = []
 for s in manifest:
     slug=s["slug"]
-    if not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in slug):
+    if not slug or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for c in slug):
         continue
     rows=companies[slug]
     label=e(s["company_name"])

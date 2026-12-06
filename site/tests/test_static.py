@@ -39,7 +39,7 @@ class StaticBuildTest(unittest.TestCase):
             shutil.copytree(ROOT/"site",root/"site",ignore=shutil.ignore_patterns("dist","__pycache__"))
             (root/"backend/app/scrapers").mkdir(parents=True)
             (root/"data").mkdir()
-            manifest=[dict(slug="example",company_name="Example",official_careers_url="https://example.org/careers")]
+            manifest=[dict(slug="example",company_name="Example",official_careers_url="https://example.org/careers"), dict(slug="another_company",company_name="Another Company",official_careers_url="https://example.org/careers")]
             (root/"backend/app/scrapers/manifest.json").write_text(json.dumps(manifest))
             now=datetime.now(timezone.utc)
             base=dict(company="Example",company_slug="example",location="Pune",employment_type="Internship",department="",posted_at=now.date().isoformat(),url="https://example.org/job",title="<script>alert(1)</script>")
@@ -55,3 +55,4 @@ class StaticBuildTest(unittest.TestCase):
             self.assertTrue((dist/"sitemap.xml").exists())
             self.assertTrue((dist/"_headers").exists())
             self.assertTrue((dist/"companies/example/index.html").exists())
+            self.assertTrue((dist/"companies/another_company/index.html").exists())
