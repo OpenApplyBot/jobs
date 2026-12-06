@@ -29,6 +29,9 @@ try{
   assert.notEqual(await page.locator("html").getAttribute("data-theme"),theme);
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.equal(await page.locator("#filter-panel").isVisible(),false);
+  await page.locator("#filter-toggle").click();
+  assert.equal(await page.locator("#filter-panel").isVisible(),true);
   await page.goto("http://127.0.0.1:8123/tools/");
   await page.locator("#resume").fill("Python Java");
   await page.locator("#jd").fill("Python Java SQL");

@@ -26,3 +26,16 @@ def verified_schema(job, details, now):
     result={"@context":"https://schema.org","@type":"JobPosting","title":job["title"],"description":description.strip(),"datePosted":details["datePosted"],"hiringOrganization":{"@type":"Organization","name":job["company"]},"jobLocation":{"@type":"Place","address":addr},"identifier":{"@type":"PropertyValue","name":job["company"],"value":job["id"]},"url":job["url"]}
     if valid: result["validThrough"]=valid
     return result
+
+
+def verified_expired(job, details, now):
+    """A known, authorized deadline is evidence to stop publishing this listing."""
+    if not isinstance(details,dict) or details.get("redistribution_allowed") is not True or details.get("source_url") != job.get("url"):
+        return False
+    try:
+        valid=details.get("validThrough")
+        if not valid: return False
+        expiry=datetime.fromisoformat(valid.replace("Z","+00:00"))
+        return expiry.tzinfo is not None and expiry<=now
+    except (TypeError,ValueError,AttributeError):
+        return False
