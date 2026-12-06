@@ -15,7 +15,12 @@ try{
   assert.equal(await page.locator("#results .apply").count(),0);
   await page.locator("#query").fill("Python");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="3 demo jobs");
+  await page.locator("#query").fill("SWE");
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
   await page.locator("#reset").click();
+  await page.locator("#results button").filter({hasText:"View opportunity"}).first().click();
+  assert.equal(await page.locator("#job-preview").evaluate(x=>x.open),true);
+  await page.locator("#close-preview").click();
   await page.locator("#results button").filter({hasText:"Save job"}).first().click();
   assert.equal(await page.locator("#saved-count").textContent(),"1");
   await page.locator("#saved").check();
@@ -41,6 +46,11 @@ try{
   await page.locator("#list-view").click();
   assert.equal(await page.locator("#tracker-board").evaluate(x=>x.classList.contains("list-mode")),true);
   await page.reload();
+  assert.equal(await page.locator('[data-stage="interview"] .tracker-card').count(),1);
+  await page.goto("http://127.0.0.1:8123/demo/");
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
+  await page.locator("#results button").filter({hasText:"Saved ✓"}).first().click();
+  await page.goto("http://127.0.0.1:8123/demo/tracker/");
   assert.equal(await page.locator('[data-stage="interview"] .tracker-card').count(),1);
   await page.goto("http://127.0.0.1:8123/tools/");
   await page.locator("#resume").fill("Python Java");

@@ -81,6 +81,8 @@ class StaticBuildTest(unittest.TestCase):
             self.assertNotIn("International Payroll Analyst",internship_page)
             self.assertNotIn("Database Engine Internals",internship_page)
             self.assertIn('data-scope="internship"',internship_page)
+            self.assertEqual(json.loads((dist/"data/internships-index.json").read_text())["count"],1)
+            self.assertTrue((dist/"settings/index.html").exists())
             self.assertIn("BreadcrumbList",(dist/"jobs"/("a"*24)/"index.html").read_text())
             self.assertIn("pub-1363188339661193",(dist/"ads.txt").read_text())
             self.assertIn("ca-pub-1363188339661193",(dist/"index.html").read_text())
