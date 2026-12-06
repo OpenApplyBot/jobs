@@ -143,3 +143,18 @@ class InternshipClassificationTest(unittest.TestCase):
             self.assertFalse(is_internship({"title":title}),title)
         for title in ("Software Engineering Intern","Internship 2026 (International)","Praktikum im internationalen Vertrieb","Data Science Intern (2027 Start)"):
             self.assertTrue(is_internship({"title":title}),title)
+
+
+class IndexNowRequestTest(unittest.TestCase):
+    def test_identifies_client_and_reports_forbidden(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from io import BytesIO
+        spec=importlib.util.spec_from_file_location("indexnow",ROOT/"scripts/indexnow.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        req=module.site_request(module.ORIGIN+"/data/indexnow-manifest.json")
+        self.assertIn("OpenApplyBot-Indexing",req.get_header("User-agent"))
+        with patch.object(module,"urlopen",side_effect=HTTPError(req.full_url,403,"Forbidden",{"CF-Ray":"test-ray"},BytesIO(b"Forbidden"))):
+            with self.assertRaisesRegex(SystemExit,"HTTP 403.*test-ray.*no URLs submitted"):
+                module.fetch(req.full_url)
