@@ -10,7 +10,7 @@ python3 site/build.py
 python3 scripts/seo_audit.py
 python3 -m http.server 8080 --directory site/dist
 ```
-Deploy only after preview: `npx --yes wrangler@4.171.0 pages deploy site/dist --project-name openapplybot --branch main`. Do not rebuild between deployment and IndexNow verification. Keep your existing local snapshot and review dirty files with git status.
+Deploy only after preview: `bash scripts/deploy-pages.sh`. Do not rebuild between deployment and IndexNow verification. Keep your existing local snapshot and review dirty files with git status.
 
 ## IndexNow 403
 After deploying the new build: `python3 scripts/indexnow.py --check`. Confirm the key URL printed returns HTTP 200 and the exact plain-text key without redirects. Add the canonical URL-prefix site in Bing Webmaster Tools (import verified Google Search Console property if available); submit sitemap.xml. Test only one URL: `python3 scripts/indexnow.py --apply --url https://openapplybot.pages.dev/`. If the generic endpoint gives 403, inspect the response body and confirm key reachability in Bing; optionally test the documented Bing endpoint explicitly with `--endpoint bing` once. Do not keep repeating failed submissions. Only batch when a single URL succeeds. 202 means received, verification may be pending, not indexed.

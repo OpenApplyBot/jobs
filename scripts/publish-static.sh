@@ -31,5 +31,5 @@ if ((push)); then
 fi
 
 if ((deploy)); then
-  npx --yes wrangler@4.171.0 pages deploy site/dist --project-name openapplybot --branch main
+  bash scripts/deploy-pages.sh
 fi
