@@ -50,7 +50,7 @@ def generate(write,out,origin,paths,jobs,generated_at,metadata):
     write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n")
     write(KEY+".txt",KEY)
     write("data/indexnow-manifest.json",json.dumps({"origin":origin,"key":KEY,"urls":fingerprints},sort_keys=True,separators=(",",":")))
-    sections=[("Discover jobs","/"),("Internships","/internships/"),("Companies","/companies/"),("Explore collections","/explore/"),("Job directory","/job-directory/"),("Hiring insights","/insights/"),("Career tools","/tools/"),("Data and methodology","/data/"),("About","/about/")]
+    sections=[("Discover jobs","/"),("Internships","/internships/"),("Companies","/companies/"),("Explore collections","/explore/"),("Job directory","/job-directory/"),("Hiring insights","/insights/"),("Career tools","/tools/"),("Data and methodology","/data/"),("About","/about/"),("Press and brand kit","/press/")]
     lines=["# OpenApplyBot",""," > Independent discovery of recently observed public employer vacancies. Always check the official employer listing for availability and eligibility.".strip(),"",f"Snapshot: {generated_at or 'Not yet published'}. {len(jobs):,} recently observed records. Discovery date is not posting date.","","## Main resources"]
     for name,path in sections:
         if path in known:lines.append(f"- [{name}]({origin+path}): {md(metadata[path]['description'])}")

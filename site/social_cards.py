@@ -18,9 +18,14 @@ def card(out,title,subtitle,context=""):
             d.text((85,y),s,font=font(size,bold),fill=color);y+=size+12
         return y
     d.rounded_rectangle((60,55,1140,575),radius=28,outline="#333333",width=2)
-    d.text((85,92),"OpenApplyBot",font=font(42,True),fill="#73efa9")
+    from pathlib import Path
+    mark=Path(__file__).resolve().parent/"assets/brand/app-icon-violet.png"
+    if mark.exists():
+        logo=Image.open(mark).convert("RGBA");logo.thumbnail((66,66));im.paste(logo,(85,80),logo)
+        d.text((170,92),"OpenApplyBot",font=font(42,True),fill="#A99BFF")
+    else:d.text((85,92),"OpenApplyBot",font=font(42,True),fill="#A99BFF")
     y=lines(title,54,3,32,180,"#ffffff",True)
     y=lines(subtitle,27,2,62,min(y+16,437),"#c5c5c5")
-    lines(context,22,1,78,526,"#73efa9")
+    lines(context,22,1,78,526,"#A99BFF")
     buf=BytesIO();im.save(buf,format="PNG",optimize=True)
     return publish(out,"social","card.png",buf.getvalue())
