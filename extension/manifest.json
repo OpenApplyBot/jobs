@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "OpenApplyBot Job Search",
+  "version": "0.1.0",
+  "description": "Open employer-direct job search with a role or skill keyword.",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": []
+}

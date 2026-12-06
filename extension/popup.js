@@ -1,0 +1,1 @@
+document.getElementById("search").addEventListener("submit",e=>{e.preventDefault();chrome.tabs.create({url:"https://openapplybot.pages.dev/?q="+encodeURIComponent(document.getElementById("q").value)});window.close()});
