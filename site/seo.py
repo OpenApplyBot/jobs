@@ -17,7 +17,7 @@ def xml(root,rows,child):
 def group(path):
     if re.fullmatch(r"/jobs/[0-9a-f]{24}/",path):return "jobs"
     if path.startswith("/companies/") and path!="/companies/":return "companies"
-    if path.startswith(("/locations/","/skills/","/roles/","/jobs/","/job-directory/")) or path=="/internships/":return "collections"
+    if path.startswith(("/locations/","/skills/","/roles/","/jobs/","/job-directory/","/internships/","/off-campus/")) or path=="/internships/":return "collections"
     return "pages"
 def date(value):
     try:return datetime.fromisoformat(value.replace("Z","+00:00")).date().isoformat()
