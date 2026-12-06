@@ -87,7 +87,10 @@ def project(row, source, at):
         kind = "Internship"
     return dict(id=ident, company=company, company_slug=source["slug"], title=title,
                 location=clean(row.get("location"), 500), department=clean(row.get("department")),
-                employment_type=kind, url=url, posted_at=date, last_seen=at)
+                employment_type=kind, url=url, posted_at=date, last_seen=at, first_seen=at,
+                work_mode=next((x for x in ("Remote","Hybrid","On-site") if x.lower() in (clean(row.get("location"))+" "+title).lower()),"Unknown"),
+                level="Internship" if kind=="Internship" else "Entry level" if re.search(r"\b(junior|entry.level|graduate|fresher)\b",title,re.I) else "Senior" if re.search(r"\b(senior|staff|principal)\b",title,re.I) else "Unknown",
+                skills=[x for x in ("Python","Java","React","TypeScript","SQL","C++","PyTorch","Go","Rust","JavaScript") if re.search(r"(?<![\w])"+re.escape(x)+r"(?![\w])",title+" "+clean(row.get("department")),re.I)], compensation=clean(row.get("compensation_text"),200))
 
 def child(domain):
     sys.path.insert(0, str(ROOT / "backend"))
@@ -119,6 +122,7 @@ def open_db(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
     db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, last_seen TEXT NOT NULL, payload TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS discoveries (id TEXT PRIMARY KEY, first_seen TEXT NOT NULL)")
     return db
 
 def collect(args):
@@ -137,12 +141,15 @@ def collect(args):
         snapshot = DATA / "jobs.json"
         if snapshot.exists():
             for row in json.loads(snapshot.read_text()).get("jobs", []):
+                db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
                 db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
                            (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             for source, status, rows in pool.map(lambda s: fetch(s, args.timeout), sources):
                 unique = {r["id"]: r for r in rows}
                 for row in unique.values():
+                    db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row["first_seen"]))
+                    row["first_seen"] = db.execute("SELECT first_seen FROM discoveries WHERE id=?",(row["id"],)).fetchone()[0]
                     db.execute("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,payload=excluded.payload",
                                (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
                 db.commit()
@@ -165,6 +172,8 @@ def collect(args):
     with report_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(report, separators=(",", ":")) + "\n")
     atomic(DATA / "jobs.json", dict(schema=1, generated_at=finished, jobs=jobs))
+    from export_collections import generate
+    generate(DATA, jobs, finished)
     print(f"Published {len(jobs)} recent records; report {report_path.relative_to(ROOT)}")
 
 def main():
