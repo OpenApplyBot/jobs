@@ -1,0 +1,41 @@
+{
+  "name": "OpenApplyBot",
+  "colors": {
+    "ink": "#131416",
+    "violet": "#6246F5",
+    "indigo": "#4338CA",
+    "white": "#FFFFFF",
+    "soft-violet": "#F5F4FF",
+    "dark-surface": "#14131B",
+    "muted": "#5B5B6A",
+    "border": "#E5E4ED",
+    "violet-on-dark": "#A99BFF"
+  },
+  "fontFamily": "Inter, system-ui, -apple-system, sans-serif",
+  "typeScalePx": [
+    12,
+    14,
+    16,
+    20,
+    24,
+    32,
+    48,
+    64
+  ],
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "radiusPx": [
+    8,
+    12,
+    20
+  ],
+  "tagline": "Find your next opportunity."
+}
