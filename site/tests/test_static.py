@@ -158,3 +158,20 @@ class IndexNowRequestTest(unittest.TestCase):
         with patch.object(module,"urlopen",side_effect=HTTPError(req.full_url,403,"Forbidden",{"CF-Ray":"test-ray"},BytesIO(b"Forbidden"))):
             with self.assertRaisesRegex(SystemExit,"HTTP 403.*test-ray.*no URLs submitted"):
                 module.fetch(req.full_url)
+
+
+class GrowthMetadataTest(unittest.TestCase):
+    def test_normalization_and_permission(self):
+        sys.path.insert(0,str(ROOT/"site"))
+        from growth_metadata import normalize,eligible_batch,posted_today
+        from authorized_enrichment import authorized_details
+        j=normalize({"location":"Remote - Bangalore, India","work_mode":"Unknown"})
+        self.assertEqual((j["city"],j["country"],j["work_mode"]),("Bengaluru","India","Remote"))
+        self.assertFalse(eligible_batch({"title":"Graduate 2028"},2028))
+        self.assertFalse(posted_today({"posted_at":datetime.now(timezone.utc).date().isoformat()},datetime.now(timezone.utc)))
+        self.assertIsNone(authorized_details({}, {}, {}, datetime.now(timezone.utc)))
+        today=datetime.now(timezone.utc).date().isoformat()
+        job={"title":"Engineer","url":"https://example.org/job","posted_at":today}
+        raw={"@type":"JobPosting","title":"Engineer","url":job["url"],"datePosted":today,"description":"<p>Employer-approved software development role with detailed tasks and requirements for the successful candidate.</p>","jobLocation":{"address":{"addressCountry":"IN","addressLocality":"Pune"}}}
+        self.assertIsNotNone(authorized_details({"raw_payload":raw},job,{"redistribution_allowed":True,"permission_reference":"test permission"},datetime.now(timezone.utc)))
+        self.assertIsNone(authorized_details({"raw_payload":raw},job,{"redistribution_allowed":False},datetime.now(timezone.utc)))

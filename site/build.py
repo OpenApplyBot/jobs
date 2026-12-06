@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from collections import defaultdict, Counter
 from job_schema import verified_schema, verified_expired
 from job_classification import classify, is_internship
+from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_batch, is_offcampus, posted_today
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
 from email.utils import format_datetime
@@ -39,7 +40,7 @@ def fresh(job):
         return False
 domains={s["slug"]:s.get("official_domain","") for s in manifest}
 def enrich(j):
-    row=classify(j)
+    row=normalize(classify(j))
     domain=domains.get(row.get("company_slug"),"")
     row["favicon_domain"]=domain if re.fullmatch(r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",domain) else ""
     return row
@@ -79,7 +80,7 @@ def page(title, description, path, body, index=True, script=False, schema=None):
         crumb_schema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i,"name":name,"item":url} for i,(name,url) in enumerate(crumbs,1)]}
         jsonld+='<script type="application/ld+json">'+json.dumps(crumb_schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
         breadcrumbs=f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{e(title)}</span></nav>'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}<meta property="og:type" content="website"><meta property="og:site_name" content="OpenApplyBot"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta property="og:image:alt" content="OpenApplyBot — Discover, Apply, Track"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{ORIGIN}/assets/social.svg"><link rel="describedby" href="/llms.txt"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/tracker/">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main"><section class="sponsor-banner" aria-label="Sponsorship"><div><span class="sponsor-label">SPONSORSHIP</span><strong>Reach your next generation of talent.</strong></div><a href="mailto:openapplybot@gmail.com">Sponsor OpenApplyBot · openapplybot@gmail.com ↗</a></section>{breadcrumbs}{body}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/explore/">Job collections</a><a href="/job-directory/">Job directory</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}<meta property="og:type" content="website"><meta property="og:site_name" content="OpenApplyBot"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta property="og:image:alt" content="OpenApplyBot — Discover, Apply, Track"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{ORIGIN}/assets/social.svg"><link rel="describedby" href="/llms.txt"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/tracker/">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main">{breadcrumbs}{body}<section class="sponsor-banner" aria-label="Sponsorship"><div><span class="sponsor-label">SPONSORSHIP</span><strong>Reach your next generation of talent.</strong></div><a href="mailto:openapplybot@gmail.com">Sponsor OpenApplyBot · openapplybot@gmail.com ↗</a></section></main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/explore/">Job collections</a><a href="/job-directory/">Job directory</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="/unverified/">Unverified listings</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
 def emit(path, title, desc, body, index=True, script=False, schema=None):
     write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script,schema))
     if index:
@@ -123,7 +124,7 @@ demo_feed_url=json_asset(OUT,"demo.json",demos)
 def discovery(title, desc, rows, demo=False, scope=""):
     initial = "".join(f'<article class="job"><div class="mark">{e(j["company"][:2])}</div><div><p class="company">DEMO · {e(j["company"])}</p><h3>{e(j["title"])}</h3><p>{e(j["location"])} · {e(j["employment_type"])}</p></div><span class="muted">Example only</span></article>' for j in rows[:5]) if demo else cards(rows[:20])
     if not initial:
-        initial='<div class="empty"><h3>No recent listings</h3><p>Try the <a href="/demo/">interactive demo</a> or return after the next scrape.</p></div>'
+        initial='<div class="empty"><h3>No recent listings</h3><p>Browse <a href="/companies/">official company career pages</a> or return after the next scrape.</p></div>'
     new24=sum(1 for j in rows if j.get("first_seen") and j["first_seen"] >= (now-timedelta(hours=24)).isoformat())
     banner='<div class="demo-banner" role="note"><strong>Demo mode</strong> · 5 fictional jobs for testing. These are not real vacancies; application links are disabled.</div>' if demo else ''
     return f'''{banner}<section class="intro"><div><p class="eyebrow">OPENAPPLYBOT / DISCOVER</p><h1>{e(title)}</h1><p>{e(desc)}</p></div><div class="freshness"><span class="dot"></span>{'Sample dataset' if demo else 'Snapshot: '+last_refresh}</div></section>
@@ -131,7 +132,7 @@ def discovery(title, desc, rows, demo=False, scope=""):
 <section class="searchbar" aria-label="Search jobs"><label for="query">Search jobs</label><input id="query" type="search" placeholder="Search title, skill, company…"><label for="sort">Sort by</label><select id="sort"><option value="relevance">Best match</option><option value="new">Newest posted</option><option value="discovery">Newly discovered</option><option value="seen">Recently observed</option><option value="title">Title A–Z</option></select></section>
 <div class="quick" aria-label="Quick filters"><button id="filter-toggle" class="mobile-filter" aria-expanded="false" aria-controls="filter-panel">☷ Filters</button><button data-quick="internship">Internships</button><button data-quick="entry">Entry level</button><button data-quick="remote">Remote</button><button data-quick="india">India</button><button data-quick="today">New today</button><button id="share-search">Share search ↗</button><button id="save-search">Save search</button></div>
 <div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout">{filters()}<section class="results" aria-label="Job results"><div class="result-head"><div><h2>Opportunities</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-feed="{demo_feed_url if demo else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript></section><aside class="sponsor"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><div class="ad" aria-label="Sponsorship"><small>SPONSORSHIP</small><h2>Partner with us</h2><p>Reach candidates directly.</p><a href="mailto:openapplybot@gmail.com">Contact us ↗</a></div><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside></div><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog>'''
-emit("/", "Find jobs directly from employers", "Discover fresh opportunities, internships and direct company career listings.", discovery("Find your next role.", "Search company careers, track applications and find new opportunities in one place.", jobs or demos, not jobs), bool(jobs), True)
+emit("/", "Find jobs directly from employers", "Discover fresh opportunities, internships and direct company career listings.", discovery("Find your next role.", "Search company careers, track applications and find new opportunities in one place.", jobs, False), True, True)
 emit("/demo/", "Interactive demo", "Five fictional listings for testing only.", discovery("Explore the demo.", "Test filters, saves, comparisons and the application tracker.", demos, True), False, True)
 write("_redirects","/radar / 301\n/radar/ / 301\n")
 tracker_shell="<section class=\"tracker-shell\" id=\"tracker\" data-demo=\"{demo}\"><div class=\"intro\"><div><p class=\"eyebrow\">YOUR WORKSPACE</p><h1>Application tracker</h1><p>Organize every opportunity, from saved to offer. Private on this device.</p></div><a class=\"secondary\" href=\"{browse}\">Browse jobs ↗</a></div><div class=\"tracker-toolbar\"><div class=\"seg\"><button id=\"board-view\" aria-pressed=\"true\">Board</button><button id=\"list-view\" aria-pressed=\"false\">List</button></div><label class=\"check\"><input id=\"needs-you\" type=\"checkbox\"> Needs attention</label><label class=\"tracker-search\">Search applications<input id=\"tracker-search\" type=\"search\" placeholder=\"Company or role\"></label><button id=\"add-application\" class=\"primary\">＋ Add application</button></div><p id=\"tracker-count\" role=\"status\" class=\"muted\"></p><div id=\"tracker-board\" class=\"tracker-board\" aria-label=\"Application stages\"></div><dialog id=\"tracker-edit\" aria-labelledby=\"edit-title\"><form id=\"tracker-form\"><div class=\"panel-title\"><h2 id=\"edit-title\">Application details</h2><button type=\"button\" id=\"edit-close\">Close</button></div><label for=\"edit-company\">Company</label><input id=\"edit-company\" required maxlength=\"200\"><label for=\"edit-role\">Role</label><input id=\"edit-role\" required maxlength=\"300\"><label for=\"edit-url\">Official listing URL (optional)</label><input id=\"edit-url\" type=\"url\" placeholder=\"https://...\"><label for=\"edit-stage\">Stage</label><select id=\"edit-stage\"></select><label for=\"edit-followup\">Follow-up date</label><input id=\"edit-followup\" type=\"date\"><label for=\"edit-notes\">Private notes</label><textarea id=\"edit-notes\" rows=\"5\"></textarea><div class=\"tracker-dialog-actions\"><button type=\"button\" id=\"edit-delete\" class=\"secondary\">Remove</button><button type=\"submit\" class=\"primary\">Save changes</button></div></form></dialog></section><script type=\"module\" src=\"/assets/tracker.js\"></script>"
@@ -143,11 +144,11 @@ def hub(path,title,description,rows):
 internships=[j for j in jobs if is_internship(j)]
 emit("/internships/","Internships","Find recently observed internships and check eligibility directly with the employer.",discovery("Find internships.","Discover genuine internship roles and filter by company, location and skills.",internships,False,"internship"),len(internships)>=3,True)
 hub("/jobs/remote/","Remote jobs","Roles with remote workplace explicitly identified in listing metadata.",[j for j in jobs if j.get("work_mode")=="Remote"])
-hub("/jobs/india/","Jobs in India","Explore recent roles with India in employer-supplied location.",[j for j in jobs if "india" in j.get("location","").lower()])
+hub("/jobs/india/","Jobs in India","Explore recent roles with India in employer-supplied location.",[j for j in jobs if j.get("country")=="India"])
 hub("/jobs/entry-level/","Entry-level jobs","Roles with entry-level titles; verify actual experience requirements.",[j for j in jobs if j.get("level")=="Entry level"])
 # Generate limited, useful location and skill pages only when backed by enough real jobs.
-for city in ("Pune","Mumbai","Bengaluru","Bangalore","Hyderabad","Delhi","Chennai","Noida","Gurugram"):
-    rows=[j for j in jobs if re.search(r"\b"+re.escape(city)+r"\b",j.get("location",""),re.I)]
+for city in CITIES:
+    rows=[j for j in jobs if j.get("city")==city]
     if len(rows)>=5: hub("/locations/"+city.lower()+"/",f"Jobs in {city}",f"Recent listings with {city} in employer-supplied locations.",rows)
 for skill in ("Python","Java","React","TypeScript","SQL","C++"):
     rows=[j for j in jobs if skill.lower() in [s.lower() for s in j.get("skills",[])]]
@@ -155,6 +156,26 @@ for skill in ("Python","Java","React","TypeScript","SQL","C++"):
 for role,pattern in (("software-engineering",r"\bsoftware engineer\b"),("backend",r"\bback.end\b"),("frontend",r"\bfront.end\b"),("data-analytics",r"\bdata analyst\b"),("machine-learning",r"\bmachine learning\b")):
     rows=[j for j in jobs if re.search(pattern,j["title"],re.I)]
     if len(rows)>=5: hub("/roles/"+role+"/",role.replace("-"," ").title()+" jobs","Explore relevant job titles from monitored career pages.",rows)
+# Search-intent collections require real evidence, not guessed eligibility.
+for city in CITIES:
+    rows=[j for j in internships if j.get("city")==city]
+    if len(rows)>=5:hub("/internships/"+city.lower()+"/",f"Internships in {city}","Recently observed internship listings in this city.",rows)
+    rows=[j for j in jobs if j.get("city")==city and re.search(r"\bsoftware engineer\b",j["title"],re.I)]
+    if len(rows)>=5:hub("/jobs/software-engineer/"+city.lower()+"/",f"Software engineer jobs in {city}","Recent software engineering listings in this city.",rows)
+for year in range(now.year,now.year+4):
+    rows=[j for j in internships if eligible_batch(j,year)]
+    if len(rows)>=5:hub(f"/internships/{year}-batch/",f"Internships for {year} batch","Employer explicitly specifies this graduation batch.",rows)
+    rows=[j for j in jobs if is_offcampus(j) and eligible_batch(j,year)]
+    if len(rows)>=5:hub(f"/off-campus/{year}-batch/",f"Off-campus jobs for {year} batch","Employer explicitly specifies off-campus hiring and this batch.",rows)
+for path,title,desc,rows in [
+    ("/internships/paid/","Paid internships","Employer explicitly discloses paid status.",[j for j in internships if explicitly_paid(j)]),
+    ("/jobs/freshers/india/","Entry-level and fresher jobs in India","Entry-level title signals; check employer eligibility.",[j for j in jobs if j.get("country")=="India" and j.get("level")=="Entry level"]),
+    ("/jobs/python/remote/","Remote Python jobs","Remote roles mentioning Python.",[j for j in jobs if j.get("work_mode")=="Remote" and "Python" in j.get("skills",[])]),
+    ("/jobs/posted-today/","Jobs posted today","Only genuine, verified employer posting dates (UTC).",[j for j in jobs if posted_today(j,now)]),
+    ("/jobs/visa-sponsorship/","Visa sponsorship jobs","Explicit employer visa sponsorship information; verify conditions.",[j for j in jobs if j.get("visa_sponsorship") is True]),
+    ("/off-campus/","Off-campus jobs","Explicit off-campus hiring notices.",[j for j in jobs if is_offcampus(j)]),
+]:
+    hub(path,title,desc,rows)
 def history_panel():
     days={}
     for path in sorted((ROOT/"data/reports").glob("*.jsonl"))[-90:]:
@@ -187,6 +208,8 @@ for s in manifest:
     emit(f"/companies/{slug}/", s["company_name"]+" careers", "Recent observed listings and official career site.",
          f'<div class="content"><a href="/companies/">← Companies</a><h1>{label} careers</h1><p>{len(rows)} recently observed listings. <a href="{e(s["official_careers_url"])}" rel="noopener noreferrer">Official careers ↗</a></p><div class="listing">{cards(rows) or "<p>No recent listings available.</p>"}</div></div>', len(rows)>=3, True)
     company_interns=[j for j in rows if is_internship(j)]
+    india_rows=[j for j in rows if j.get("country")=="India"]
+    if len(india_rows)>=5:hub(f"/companies/{slug}/india/",s["company_name"]+" jobs in India","Employer listings with Indian locations.",india_rows)
     if len(company_interns)>=5:
         hub(f"/companies/{slug}/internships/",s["company_name"]+" internships","Recently observed internships at this employer.",company_interns)
 emit("/companies/","Company directory","Browse monitored employer career sites.",'<div class="content"><h1>Company directory</h1><p>Monitored sources, not hiring guarantees.</p><div class="company-grid">'+ "".join(company_cards)+'</div></div>')
@@ -194,6 +217,9 @@ eligible_urls=[]
 for j in jobs[:14000]:
     path="/jobs/"+j["id"]+"/"
     schema=verified_schema(j,verified.get(j["id"]),now)
+    related=[r for r in companies[j["company_slug"]] if r["id"]!=j["id"]][:3]
+    related_html="".join('<li><a href="'+e(link(r))+'">'+e(r["title"])+'</a></li>' for r in related)
+    extra_metadata=" · ".join(e(x) for x in (j.get("work_mode"),j.get("level"),j.get("compensation"),", ".join(j.get("skills",[]))) if x and x!="Unknown")
     detail=f'<h2>Employer description</h2><div class="description">{e(schema["description"])}</div>' if schema else '<p>Read the employer listing for the full description, requirements, deadline and application instructions. Availability may change.</p>'
     if schema:
         address=schema["jobLocation"]["address"]
@@ -202,7 +228,7 @@ for j in jobs[:14000]:
         eligible_urls.append(ORIGIN+path)
     description=f'{j["title"]} at {j["company"]} — {j.get("location") or "location not specified"}. {j.get("employment_type") or "Employment type not specified"}. View the official employer listing.'
     emit(path,j["title"]+" at "+j["company"],description,
-         f'<article class="content detail"><a href="/">← All jobs</a><p class="eyebrow">{e(j["company"])}</p><h1>{e(j["title"])}</h1><p>{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Employment type not supplied")}</p><p>Last observed: {e(j["last_seen"][:10])}. Posting date: {e(j.get("posted_at") or "Not supplied")}.</p>{detail}<a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Open official listing ↗</a> {save_button(j)}</article>',True,True,schema)
+         f'<article class="content detail"><a href="/">← All jobs</a><p class="eyebrow">{e(j["company"])}</p><h1>{e(j["title"])}</h1><p>{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Employment type not supplied")}</p><p>Last observed: {e(j["last_seen"][:10])}. Posting date: {e(j.get("posted_at") or "Not supplied")}.</p><p>{extra_metadata}</p>{detail}<a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Open official listing ↗</a> {save_button(j)}<h2>More from this employer</h2><ul>{related_html}</ul></article>',True,True,schema)
 write("data/indexing-eligible.json",json.dumps({"eligible":eligible_urls,"generated_at":now.isoformat()}))
 emit("/about/","About","How OpenApplyBot collects and presents job listings.",'<div class="content"><h1>About OpenApplyBot</h1><p>Independent discovery of public employer career listings. We show factual metadata and link to the original source, not a guarantee that a role remains open.</p><h2>Corrections and contact</h2><p>Report a listing or propose a source via <a href="https://github.com/OpenApplyBot/jobs/issues">GitHub issues</a>. Do not submit private information there.</p><h2>Sponsorship</h2><p>Advertising will be labeled and separate from organic results. No sponsored ranking is enabled.</p></div>')
 emit("/privacy/","Privacy","How the static website uses local storage.",'<div class="content"><h1>Privacy</h1><p>Job filters and saved application statuses operate in your browser. No account is required. Saved data stays in local storage; clear site data to remove it. Hosting providers may process ordinary request logs. External employer sites have their own privacy policies.</p><p>Public job pages use Google AdSense, which may use cookies and device information to serve and measure ads, subject to applicable consent choices. Company icons may be requested from Google’s favicon service. Private tracker, demo and resume tools do not load ad scripts. Browser storage is not sent to our server; external scripts on public pages execute in the same site origin. Avoid recording sensitive personal information in tracker notes. See <a href="https://policies.google.com/technologies/ads">Google advertising privacy information</a>.</p></div>')
@@ -217,6 +243,15 @@ for i in range(1,directory_pages+1):
     rows=directory_jobs[(i-1)*100:i*100]
     pagination='<nav class="quick" aria-label="Pagination"><a class="secondary" href="/job-directory/">Directory</a>'+ (f'<a class="secondary" href="/job-directory/{i-1}/">Previous</a>' if i>1 else '')+(f'<a class="secondary" href="/job-directory/{i+1}/">Next</a>' if i<directory_pages else '')+'</nav>'
     emit(f"/job-directory/{i}/",f"Job directory — page {i}",f"Browse observed employer vacancies {((i-1)*100)+1} to {((i-1)*100)+len(rows)}.",f'<div class="content"><h1>Job directory · Page {i}</h1>{pagination}<div class="listing">{cards(rows)}</div>{pagination}</div>',True,True)
+# Keep a separate, non-indexable list of temporarily unverified records.
+stale_by_id={}
+for j in snapshot.get("unverified",[])+snapshot["jobs"]:
+    try:
+        seen=datetime.fromisoformat(j["last_seen"])
+        if cutoff-timedelta(days=27)<=seen<cutoff and not j.get("demo") and not verified_expired(j,verified.get(j["id"]),now):stale_by_id[j["id"]]=j
+    except (KeyError,TypeError,ValueError):continue
+stale=list(stale_by_id.values())
+emit("/unverified/","Temporarily unverified listings","These records have not been observed recently; closure is not established.",'<div class="content"><h1>Temporarily unverified listings</h1><p>These jobs have not been observed in 72 hours. They are not in active results, Google Jobs markup, or the sitemap. Check employer career pages for current availability.</p><p>'+str(len(stale))+' records retained temporarily.</p><ul>'+''.join('<li>'+e(j.get("title"))+' — '+e(j.get("company"))+' · Last seen '+e(j.get("last_seen"))+'</li>' for j in stale[:200])+'</ul></div>',False)
 write("ads.txt","google.com, pub-1363188339661193, DIRECT, f08c47fec0942fa0\n")
 generate_seo(write,OUT,ORIGIN,paths,jobs,snapshot.get("generated_at"),seo_metadata)
 write("_headers",'''/*
