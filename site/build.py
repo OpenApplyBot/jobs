@@ -11,7 +11,10 @@ from collections import defaultdict
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 OUT = SITE / "dist"
-ORIGIN = "https://openapplybot.pages.dev"
+import os
+ORIGIN = os.environ.get("SITE_ORIGIN", "https://openapplybot.pages.dev").rstrip("/")
+if urlsplit(ORIGIN).scheme != "https" or not urlsplit(ORIGIN).hostname or urlsplit(ORIGIN).path:
+    raise SystemExit("SITE_ORIGIN must be an HTTPS origin")
 e = lambda s: html.escape(str(s or ""), quote=True)
 now = datetime.now(timezone.utc)
 cutoff = now-timedelta(days=3)
@@ -50,14 +53,15 @@ def emit(path, title, desc, body, index=True, script=False):
 def link(j):
     return "/jobs/"+j["id"]+"/" if j["id"] in detail_ids else j["url"]
 def cards(rows):
-    return "".join(f'<article class="job"><div class="mark" aria-hidden="true">{e(j["company"][:2].upper())}</div><div><p class="company">{e(j["company"])}</p><h3><a href="{e(link(j))}">{e(j["title"])}</a></h3><p class="muted">{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Type not supplied")}</p></div><a class="apply" href="{e(j["url"])}" rel="noopener noreferrer">Official listing ↗</a></article>' for j in rows)
+    return "".join(f'<article class="job" data-seen="{e(j["last_seen"])}"><div class="mark" aria-hidden="true">{e(j["company"][:2].upper())}</div><div><p class="company">{e(j["company"])}</p><h3><a href="{e(link(j))}">{e(j["title"])}</a></h3><p class="muted">{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Type not supplied")}</p></div><a class="apply" href="{e(j["url"])}" rel="noopener noreferrer">Official listing ↗</a></article>' for j in rows)
 def filters():
     return '''<aside class="filters" aria-label="Job filters"><h2>Filters</h2><label for="company">Company</label><select id="company"><option value="">All companies</option></select><label for="location">Location</label><input id="location" placeholder="City or country"><label for="kind">Employment type</label><select id="kind"><option value="">All types</option></select><label for="age">Last observed</label><select id="age"><option value="">Any recent listing</option><option value="24">Last 24 hours</option><option value="48">Last 48 hours</option></select><label class="check"><input type="checkbox" id="saved"> Saved jobs only</label><button id="reset" class="secondary">Clear filters</button><p class="muted small">Unknown fields remain unknown. Check eligibility on the employer's page.</p></aside>'''
 count = len(jobs)
+last_refresh = e(snapshot.get("generated_at") or "Not yet published")
 companies = defaultdict(list)
 for j in jobs:
     companies[j["company_slug"]].append(j)
-hero = f'''<section class="hero"><div><p class="eyebrow">DIRECT-TO-EMPLOYER JOB SEARCH</p><h1>Find your next<br>opportunity.</h1><p>Discover jobs from company career websites. No sign-up. No application middleman.</p><div class="stats"><span><strong>{count:,}</strong> recent listings</span><span><strong>{len(companies)}</strong> companies with listings</span></div></div><img src="/assets/hero.svg" width="360" height="240" alt=""></section>'''
+hero = f'''<section class="hero"><div><p class="eyebrow">DIRECT-TO-EMPLOYER JOB SEARCH</p><h1>Find your next<br>opportunity.</h1><p>Discover jobs from company career websites. No sign-up. No application middleman.</p><div class="stats"><span><strong>{count:,}</strong> recent listings</span><span><strong>{len(companies)}</strong> companies with listings</span></div><p class="small">Snapshot: <time id="snapshot-time">{last_refresh}</time></p></div><img src="/assets/hero.svg" width="360" height="240" alt=""></section>'''
 body = hero + '''<section class="searchbar" aria-label="Search jobs"><label for="query">Search roles, companies or skills in titles</label><input id="query" type="search" placeholder="e.g. Software engineer, Python, intern"><label for="sort">Sort</label><select id="sort"><option value="new">Newest posted</option><option value="seen">Recently observed</option><option value="title">Title A–Z</option></select></section><div class="layout">''' + filters() + f'''<section class="results" aria-label="Job results"><div class="result-head"><h2>Explore jobs</h2><p id="status" role="status" aria-live="polite">{count:,} listings</p></div><div id="results">{cards(jobs[:20]) if jobs else '<div class="empty"><h3>No recent listings yet</h3><p>The first local scraper publication is pending. No sample jobs are displayed.</p></div>'}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>Enable JavaScript for search and filters, or browse <a href="/companies/">companies</a>.</p></noscript></section><aside class="sponsor" aria-label="Sponsorship"><div class="ad"><small>SPONSORSHIP</small><h2>Reach job seekers</h2><p>Future advertising space. No ad network is enabled.</p><a href="/about/">Learn more</a></div></aside></div>'''
 emit("/", "Find direct company jobs", "Search recent jobs and internships from official company career websites.", body, bool(jobs), True)
 company_cards = []
@@ -69,7 +73,7 @@ for s in manifest:
     label=e(s["company_name"])
     company_cards.append(f'<article class="company-card"><h2><a href="/companies/{slug}/">{label}</a></h2><p>{len(rows)} recent listings</p></article>')
     emit(f"/companies/{slug}/", s["company_name"]+" careers", "Recent observed listings and official career site.",
-         f'<div class="content"><a href="/companies/">← Companies</a><h1>{label} careers</h1><p>{len(rows)} recently observed listings. <a href="{e(s["official_careers_url"])}" rel="noopener noreferrer">Official careers ↗</a></p><div class="listing">{cards(rows) or "<p>No recent listings available.</p>"}</div></div>', bool(rows))
+         f'<div class="content"><a href="/companies/">← Companies</a><h1>{label} careers</h1><p>{len(rows)} recently observed listings. <a href="{e(s["official_careers_url"])}" rel="noopener noreferrer">Official careers ↗</a></p><div class="listing">{cards(rows) or "<p>No recent listings available.</p>"}</div></div>', bool(rows), True)
 emit("/companies/","Company directory","Browse monitored employer career sites.",'<div class="content"><h1>Company directory</h1><p>Monitored sources, not hiring guarantees.</p><div class="company-grid">'+ "".join(company_cards)+'</div></div>')
 for j in jobs[:14000]:
     emit("/jobs/"+j["id"]+"/",j["title"]+" at "+j["company"],"See the official listing and recently observed job metadata.",

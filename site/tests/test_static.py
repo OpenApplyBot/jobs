@@ -1,0 +1,57 @@
+import importlib.util
+from datetime import datetime, timezone, timedelta
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("scrape_static", ROOT/"scripts/scrape_static.py")
+scrape = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scrape)
+
+class ProjectionTest(unittest.TestCase):
+    def setUp(self):
+        self.source = dict(slug="example", company_name="Example", official_domain="example.org")
+        self.at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.row = dict(source_job_id="1", title="Software Engineer Intern", url="https://jobs.example.org/jobs/1?utm_source=ignore", raw_payload={"secret":"never"}, description="private raw", visa_sponsorship=True)
+    def test_allowlist_and_stable_id(self):
+        j = scrape.project(self.row, self.source, self.at)
+        self.assertEqual(j["employment_type"], "Internship")
+        self.assertEqual(j["url"], "https://jobs.example.org/jobs/1")
+        self.assertNotIn("raw_payload", j)
+        self.assertNotIn("description", j)
+        self.assertNotIn("visa_sponsorship", j)
+        self.assertEqual(j["id"], scrape.project(self.row, self.source, self.at)["id"])
+    def test_unsafe_url(self):
+        for url in ["javascript:alert(1)", "https://user:pass@example.org/jobs/1", "https://example.org/jobs?token=secret", "https://unrelated.test/jobs/1", "https://127.0.0.1/"]:
+            self.assertIsNone(scrape.project(dict(self.row,url=url),self.source,self.at))
+    def test_explicit_ats(self):
+        self.assertIsNotNone(scrape.project(dict(self.row,url="https://jobs.ashbyhq.com/example/123"),self.source,self.at))
+
+class StaticBuildTest(unittest.TestCase):
+    def test_fixture_build_and_expiry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            shutil.copytree(ROOT/"site",root/"site",ignore=shutil.ignore_patterns("dist","__pycache__"))
+            (root/"backend/app/scrapers").mkdir(parents=True)
+            (root/"data").mkdir()
+            manifest=[dict(slug="example",company_name="Example",official_careers_url="https://example.org/careers")]
+            (root/"backend/app/scrapers/manifest.json").write_text(json.dumps(manifest))
+            now=datetime.now(timezone.utc)
+            base=dict(company="Example",company_slug="example",location="Pune",employment_type="Internship",department="",posted_at=now.date().isoformat(),url="https://example.org/job",title="<script>alert(1)</script>")
+            rows=[dict(base,id="a"*24,last_seen=now.isoformat()),dict(base,id="b"*24,last_seen=(now-timedelta(days=4)).isoformat())]
+            (root/"data/jobs.json").write_text(json.dumps(dict(schema=1,generated_at=now.isoformat(),jobs=rows)))
+            subprocess.run([sys.executable,str(root/"site/build.py")],check=True)
+            dist=root/"site/dist"
+            self.assertTrue((dist/"jobs"/("a"*24)/"index.html").exists())
+            self.assertFalse((dist/"jobs"/("b"*24)/"index.html").exists())
+            self.assertIn("&lt;script&gt;",(dist/"index.html").read_text())
+            self.assertNotIn("<script>alert(1)</script>",(dist/"index.html").read_text())
+            self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],1)
+            self.assertTrue((dist/"sitemap.xml").exists())
+            self.assertTrue((dist/"_headers").exists())
+            self.assertTrue((dist/"companies/example/index.html").exists())

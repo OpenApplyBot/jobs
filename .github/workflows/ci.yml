@@ -2,6 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ["data/**"]
   pull_request:
     branches: [main]
 jobs:
@@ -41,3 +42,18 @@ jobs:
           node-version: "22"
       - run: npm install
       - run: npm run build
+
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 -m unittest discover -s site/tests -v
+      - run: python3 site/build.py
+      - run: node --input-type=module --check < site/assets/app.js
+      - run: bash -n scripts/publish-static.sh

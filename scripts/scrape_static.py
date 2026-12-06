@@ -57,15 +57,23 @@ def public_url(value):
 def clean(value, size=300):
     return re.sub(r"\s+", " ", value).strip()[:size] if isinstance(value, str) else ""
 
+ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com", "workable.com", "recruitee.com", "teamtailor.com", "icims.com", "jobvite.com", "oraclecloud.com", "successfactors.com", "phenompeople.com", "eightfold.ai", "ultipro.com", "careers-page.com")
+
+def approved_host(url, source):
+    host = urlsplit(url).hostname or ""
+    official = source["official_domain"].lower().removeprefix("www.")
+    return any(host == suffix or host.endswith("." + suffix) for suffix in (official, *ATS_HOSTS))
+
 def project(row, source, at):
     if not isinstance(row, dict):
         return None
     title, url = clean(row.get("title"), 500), public_url(row.get("url"))
     sid = clean(row.get("source_job_id"))
-    if not title or not url or not sid:
+    if not title or not url or not sid or not approved_host(url, source):
         return None
     # No job descriptions, raw responses, emails, inferred visa eligibility, or secrets.
     company = source["company_name"]
+    # Keep canonical listing links, not arbitrary application redirects.
     ident = hashlib.sha256((source["slug"] + "\0" + sid).encode()).hexdigest()[:24]
     date = clean(row.get("posted_at"), 100)
     try:

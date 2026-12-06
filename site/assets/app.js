@@ -1,10 +1,11 @@
 const $ = id => document.getElementById(id);
-const state = (() => { try { return JSON.parse(localStorage.getItem("openapply.saved.v1") || "{}") || {}; } catch { return {}; } })();
+const state = (() => { try { const parsed=JSON.parse(localStorage.getItem("openapply.saved.v1") || "{}"); return parsed && typeof parsed==="object" && !Array.isArray(parsed) ? parsed : {}; } catch { return {}; } })();
 const save = () => { try { localStorage.setItem("openapply.saved.v1", JSON.stringify(state)); } catch { /* unavailable */ } };
 const fresh = j => Date.parse(j.last_seen) >= Date.now() - 72 * 3600000;
 const make = (tag, text, cls) => { const el=document.createElement(tag); if(text) el.textContent=text; if(cls) el.className=cls; return el; };
 const safeLink = value => { try { const u=new URL(value,location.origin); return u.protocol==="https:" || (u.origin===location.origin && u.protocol==="http:") ? u.href : "#"; } catch { return "#"; } };
 if (!$("results")) {
+  for(const card of document.querySelectorAll("[data-seen]")) if(!fresh({last_seen:card.dataset.seen})) card.hidden=true;
   const detail=document.querySelector(".detail");
   // The static detail page is removed by the next build; warn on old deployments.
   if(detail) {
@@ -43,11 +44,20 @@ if (!$("results")) {
       info.append(make("p",j.company,"company"),title,make("p",(j.location||"Location not supplied")+" · "+(j.employment_type||"Type not supplied"),"muted"),make("p","Observed "+j.last_seen.slice(0,10)+(j.posted_at?" · Posted "+j.posted_at:""),"small muted"));
       const actions=make("div","","actions"), apply=make("a","Official listing ↗","apply");apply.href=safeLink(j.url);apply.rel="noopener noreferrer";
       const b=make("button",state[j.id]?"Saved ✓":"Save","secondary");b.type="button";b.setAttribute("aria-pressed",String(Boolean(state[j.id])));b.setAttribute("aria-label",(state[j.id]?"Remove saved ":"Save ")+j.title);
-      b.addEventListener("click",()=>{if(state[j.id]) delete state[j.id];else state[j.id]="saved";save();if($("saved").checked) render();else{b.textContent=state[j.id]?"Saved ✓":"Save";b.setAttribute("aria-pressed",String(Boolean(state[j.id])));b.setAttribute("aria-label",(state[j.id]?"Remove saved ":"Save ")+j.title);}});
-      actions.append(apply,b);card.append(logo,info,actions);$("results").append(card);
+      b.addEventListener("click",()=>{if(state[j.id]) delete state[j.id];else state[j.id]="saved";save();render();const buttons=[...$("results").querySelectorAll("button")];buttons.find(x=>x.getAttribute("aria-label")===(state[j.id]?"Remove saved ":"Save ")+j.title)?.focus();});
+      actions.append(apply,b);
+      if(state[j.id]){
+        const label=make("label","Application status","small");
+        const status=make("select"); status.setAttribute("aria-label","Application status for "+j.title);
+        for(const v of ["saved","applied","interview","offer","rejected"]){const opt=make("option",v[0].toUpperCase()+v.slice(1));opt.value=v;status.append(opt);}
+        status.value=state[j.id];status.addEventListener("change",()=>{state[j.id]=status.value;save();});
+        label.append(status);actions.append(label);
+      }
+      card.append(logo,info,actions);$("results").append(card);
     }
   }
   function change(){page=0; const p=new URLSearchParams(); if($("query").value)p.set("q",$("query").value);if($("location").value)p.set("location",$("location").value);if($("saved").checked)p.set("saved","1");if($("company").value)p.set("company",$("company").value);if($("kind").value)p.set("kind",$("kind").value);if($("age").value)p.set("age",$("age").value);if($("sort").value!=="new")p.set("sort",$("sort").value);history.replaceState(null,"",location.pathname+(p.size?"?"+p:""));render();}
+  for(const card of document.querySelectorAll("[data-seen]")) if(!fresh({last_seen:card.dataset.seen})) card.hidden=true;
   $("status").textContent="Loading latest snapshot…";
   try{
     const response=await fetch("/data/index.json");if(!response.ok)throw Error("index");
