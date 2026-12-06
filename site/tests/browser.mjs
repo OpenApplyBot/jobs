@@ -32,6 +32,14 @@ try{
   assert.equal(await page.locator("#filter-panel").isVisible(),false);
   await page.locator("#filter-toggle").click();
   assert.equal(await page.locator("#filter-panel").isVisible(),true);
+  await page.goto("http://127.0.0.1:8123/demo/tracker/");
+  assert.equal(await page.locator(".tracker-card").count(),1);
+  await page.locator(".tracker-card select").selectOption("interview");
+  assert.equal(await page.locator('[data-stage="interview"] .tracker-card').count(),1);
+  await page.locator("#list-view").click();
+  assert.equal(await page.locator("#tracker-board").evaluate(x=>x.classList.contains("list-mode")),true);
+  await page.reload();
+  assert.equal(await page.locator('[data-stage="interview"] .tracker-card').count(),1);
   await page.goto("http://127.0.0.1:8123/tools/");
   await page.locator("#resume").fill("Python Java");
   await page.locator("#jd").fill("Python Java SQL");

@@ -1,5 +1,8 @@
 """Generate useful real-only distribution lists on every local publication."""
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"site"))
+from job_classification import is_internship
 import re
 from urllib.parse import quote
 
@@ -12,7 +15,7 @@ def generate(data, jobs, timestamp):
     out.mkdir(parents=True,exist_ok=True)
     jobs=[j for j in jobs if not j.get("demo") and j["url"].startswith("https://")]
     groups=[
-        ("internships","Internships",lambda j:"intern" in (j["title"]+" "+j.get("employment_type","")).lower(),"/internships/"),
+        ("internships","Internships",is_internship,"/internships/"),
         ("india","Jobs in India",lambda j:"india" in j.get("location","").lower(),"/jobs/india/"),
         ("remote","Remote jobs",lambda j:j.get("work_mode")=="Remote","/jobs/remote/"),
         ("entry-level","Entry-level jobs",lambda j:j.get("level")=="Entry level","/jobs/entry-level/"),
@@ -27,4 +30,4 @@ def generate(data, jobs, timestamp):
         if not rows: lines.append("\nNo matching recent listings in this snapshot.")
         (out/(slug+".md")).write_text("\n".join(lines)+"\n",encoding="utf-8")
     recent=sorted(jobs,key=lambda j:j.get("first_seen") or "",reverse=True)[:10]
-    (out/"digest.txt").write_text("OpenApplyBot — latest observed opportunities\n"+timestamp+"\n\n"+"\n\n".join(j["title"]+" — "+j["company"]+"\n"+j["url"] for j in recent)+"\n\n"+ORIGIN+"/radar/\n",encoding="utf-8")
+    (out/"digest.txt").write_text("OpenApplyBot — latest observed opportunities\n"+timestamp+"\n\n"+"\n\n".join(j["title"]+" — "+j["company"]+"\n"+j["url"] for j in recent)+"\n\n"+ORIGIN+"/\n",encoding="utf-8")

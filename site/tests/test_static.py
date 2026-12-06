@@ -43,7 +43,7 @@ class StaticBuildTest(unittest.TestCase):
             (root/"backend/app/scrapers/manifest.json").write_text(json.dumps(manifest))
             now=datetime.now(timezone.utc)
             base=dict(company="Example",company_slug="example",location="Pune",employment_type="Internship",department="",posted_at=now.date().isoformat(),url="https://example.org/job",title="<script>alert(1)</script>")
-            rows=[dict(base,id="a"*24,last_seen=now.isoformat()),dict(base,id="b"*24,last_seen=(now-timedelta(days=4)).isoformat())]
+            rows=[dict(base,id="a"*24,last_seen=now.isoformat()),dict(base,id="b"*24,last_seen=(now-timedelta(days=4)).isoformat()),dict(base,id="c"*24,title="International Payroll Analyst",employment_type="",last_seen=now.isoformat()),dict(base,id="d"*24,title="Database Engine Internals",employment_type="",last_seen=now.isoformat())]
             (root/"data/jobs.json").write_text(json.dumps(dict(schema=1,generated_at=now.isoformat(),jobs=rows)))
             subprocess.run([sys.executable,str(root/"site/build.py")],check=True)
             dist=root/"site/dist"
@@ -51,7 +51,7 @@ class StaticBuildTest(unittest.TestCase):
             self.assertFalse((dist/"jobs"/("b"*24)/"index.html").exists())
             self.assertIn("&lt;script&gt;",(dist/"index.html").read_text())
             self.assertNotIn("<script>alert(1)</script>",(dist/"index.html").read_text())
-            self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],1)
+            self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],3)
             self.assertTrue((dist/"sitemap.xml").exists())
             self.assertTrue((dist/"_headers").exists())
             self.assertTrue((dist/"companies/example/index.html").exists())
@@ -61,6 +61,17 @@ class StaticBuildTest(unittest.TestCase):
             self.assertNotIn("/demo/",(dist/"sitemap.xml").read_text())
             self.assertNotIn("demo-", (dist/"feed.xml").read_text())
             self.assertTrue((dist/"tools/index.html").exists())
+            self.assertTrue((dist/"tracker/index.html").exists())
+            self.assertNotIn("/radar/",(dist/"sitemap.xml").read_text())
+            internship_page=(dist/"internships/index.html").read_text()
+            self.assertNotIn("International Payroll Analyst",internship_page)
+            self.assertNotIn("Database Engine Internals",internship_page)
+            self.assertIn('data-scope="internship"',internship_page)
+            self.assertIn("BreadcrumbList",(dist/"jobs"/("a"*24)/"index.html").read_text())
+            self.assertIn("pub-1363188339661193",(dist/"ads.txt").read_text())
+            self.assertIn("ca-pub-1363188339661193",(dist/"index.html").read_text())
+            self.assertNotIn("/assets/ads.js",(dist/"demo/index.html").read_text())
+            self.assertNotIn("/assets/ads.js",(dist/"tracker/index.html").read_text())
             self.assertEqual(json.loads((dist/"data/indexing-eligible.json").read_text())["eligible"],[])
             self.assertNotIn('"JobPosting"',(dist/"demo/index.html").read_text())
 
@@ -77,3 +88,13 @@ class JobSchemaTest(unittest.TestCase):
         self.assertIsNone(verified_schema(job,dict(details,redistribution_allowed=False),now))
         self.assertIsNone(verified_schema(job,dict(details,validThrough=(now-timedelta(days=1)).isoformat()),now))
         self.assertTrue(verified_expired(job,dict(details,validThrough=(now-timedelta(days=1)).isoformat()),now))
+
+
+class InternshipClassificationTest(unittest.TestCase):
+    def test_whole_words_and_languages(self):
+        sys.path.insert(0,str(ROOT/"site"))
+        from job_classification import is_internship
+        for title in ("International Payroll Analyst","Senior Software Engineer - Database Engine Internals","Internal Mobility Partner","International Growth Marketing Manager","Internship Program Manager"):
+            self.assertFalse(is_internship({"title":title}),title)
+        for title in ("Software Engineering Intern","Internship 2026 (International)","Praktikum im internationalen Vertrieb","Data Science Intern (2027 Start)"):
+            self.assertTrue(is_internship({"title":title}),title)
