@@ -1,0 +1,7 @@
+# Static public site
+
+Build from repository root: `python3 site/build.py`. Output: `site/dist`. Preview: `python3 -m http.server 8080 --directory site/dist`.
+
+The static site is independent of Docker, PostgreSQL, Redis, and FastAPI. Only factual job metadata is published. The initial snapshot is empty, not demo data. No advertising JavaScript is enabled; the labeled sponsorship area is a design placeholder. Job descriptions and JobPosting markup are intentionally omitted until source permissions and Google eligibility are established. Social artwork is SVG; convert it to PNG for reliable social-network previews before launch.
+
+The build caps detail routes at 14,000 and fails before the Pages file/size budget is exceeded. Browser-side search uses 500-record JSON chunks and local saved jobs. The snapshot uses a conservative 72-hour observed freshness window, not a claim that jobs are closed. Rebuild after successful data updates; do not leave a stale deployment indexed indefinitely. No API requests per visitor.

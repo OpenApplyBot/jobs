@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+command -v flock >/dev/null
+mkdir -p "$HOME/.local/share/openapplybot"
+exec 9>"$HOME/.local/share/openapplybot/publish.lock"
+flock -n 9 || { echo "Another scrape/publish is running"; exit 1; }
+push=0
+if [[ "${1:-}" == "--push" ]]; then push=1; shift; fi
+if ((push)); then
+  [[ "$(git branch --show-current)" == main ]] || { echo "Switch to main after the launch PR is merged"; exit 1; }
+  [[ -z "$(git status --porcelain)" ]] || { echo "Commit or stash existing changes first"; exit 1; }
+  git pull --ff-only origin main
+fi
+python_bin="${OPENAPPLY_PYTHON:-.venv/bin/python}"
+[[ -x "$python_bin" ]] || { echo "Create .venv and install backend/requirements.txt first"; exit 1; }
+"$python_bin" scripts/scrape_static.py "$@"
+"$python_bin" site/build.py
+if ((push)); then
+  git add -- data/jobs.json data/reports/
+  if ! git diff --cached --quiet; then
+    git commit -m "data: refresh public jobs and scrape report"
+    git push origin main
+  fi
+fi

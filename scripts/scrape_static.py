@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Local-only ingestion. Public output is an allowlisted projection, never raw payloads."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
+from datetime import datetime, timezone, timedelta
+import hashlib
+import ipaddress
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
+DATA = ROOT / "data"
+TTL = timedelta(days=3)
+
+def now():
+    return datetime.now(timezone.utc)
+
+def stamp():
+    return now().isoformat(timespec="seconds")
+
+def atomic(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+def public_url(value):
+    if not isinstance(value, str) or len(value) > 2000:
+        return None
+    try:
+        p = urlsplit(value)
+        host = p.hostname or ""
+        if p.scheme != "https" or "." not in host or p.username or p.password or host.endswith((".local", ".internal")):
+            return None
+        try:
+            ipaddress.ip_address(host)
+            return None
+        except ValueError:
+            pass
+        query = []
+        for k, v in parse_qsl(p.query, keep_blank_values=True):
+            if re.search(r"token|secret|password|session|auth|signature|api.?key|email|credential", k, re.I):
+                return None
+            if not k.lower().startswith("utm_") and k.lower() not in {"fbclid","gclid"}:
+                query.append((k,v))
+        return urlunsplit((p.scheme, p.netloc, p.path, urlencode(query), ""))
+    except ValueError:
+        return None
+
+def clean(value, size=300):
+    return re.sub(r"\s+", " ", value).strip()[:size] if isinstance(value, str) else ""
+
+def project(row, source, at):
+    if not isinstance(row, dict):
+        return None
+    title, url = clean(row.get("title"), 500), public_url(row.get("url"))
+    sid = clean(row.get("source_job_id"))
+    if not title or not url or not sid:
+        return None
+    # No job descriptions, raw responses, emails, inferred visa eligibility, or secrets.
+    company = source["company_name"]
+    ident = hashlib.sha256((source["slug"] + "\0" + sid).encode()).hexdigest()[:24]
+    date = clean(row.get("posted_at"), 100)
+    try:
+        date = datetime.fromisoformat(date.replace("Z", "+00:00")).date().isoformat()
+        if date > at[:10]:
+            date = ""
+    except ValueError:
+        date = ""
+    kind = clean(row.get("employment_type"), 100)
+    if re.search(r"\bintern(?:ship)?\b", title + " " + kind, re.I):
+        kind = "Internship"
+    return dict(id=ident, company=company, company_slug=source["slug"], title=title,
+                location=clean(row.get("location"), 500), department=clean(row.get("department")),
+                employment_type=kind, url=url, posted_at=date, last_seen=at)
+
+def child(domain):
+    sys.path.insert(0, str(ROOT / "backend"))
+    # Existing adapters can print diagnostics. Keep stdout exclusively JSON.
+    with redirect_stdout(sys.stderr):
+        from app.connectors import fetch_jobs
+        rows = fetch_jobs("company", domain)
+    print(json.dumps(rows, default=str, ensure_ascii=False))
+
+def fetch(source, timeout):
+    try:
+        result = subprocess.run([sys.executable, __file__, "--child", source["official_domain"]],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                timeout=timeout, check=True)
+        if len(result.stdout) > 80_000_000:
+            return source, "oversize", []
+        rows = json.loads(result.stdout)
+        if not isinstance(rows, list):
+            return source, "invalid", []
+        at = stamp()
+        valid = [x for row in rows if (x := project(row, source, at))]
+        return source, ("ok" if valid else "empty_unconfirmed"), valid
+    except subprocess.TimeoutExpired:
+        return source, "timeout", []
+    except (subprocess.CalledProcessError, ValueError, OSError):
+        return source, "error", []
+
+def open_db(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, last_seen TEXT NOT NULL, payload TEXT NOT NULL)")
+    return db
+
+def collect(args):
+    sources = json.loads(MANIFEST.read_text())
+    if args.sources:
+        wanted = set(args.sources.split(","))
+        sources = [s for s in sources if s["slug"] in wanted]
+        if {s["slug"] for s in sources} != wanted:
+            raise SystemExit("Unknown source slug; inspect manifest.json")
+    if not sources:
+        raise SystemExit("No sources selected")
+    started = stamp()
+    results = []
+    with open_db(args.db) as db:
+        # Recover recent published state if the laptop database is new.
+        snapshot = DATA / "jobs.json"
+        if snapshot.exists():
+            for row in json.loads(snapshot.read_text()).get("jobs", []):
+                db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
+                           (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            for source, status, rows in pool.map(lambda s: fetch(s, args.timeout), sources):
+                unique = {r["id"]: r for r in rows}
+                for row in unique.values():
+                    db.execute("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,payload=excluded.payload",
+                               (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
+                db.commit()
+                results.append(dict(source=source["slug"], status=status, count=len(unique)))
+                print(source["slug"], status, len(unique), flush=True)
+        cutoff = (now()-TTL).isoformat(timespec="seconds")
+        # Missing or failed sources are never interpreted as proven closures.
+        db.execute("DELETE FROM jobs WHERE last_seen < ?", (cutoff,))
+        rows = [json.loads(x[0]) for x in db.execute("SELECT payload FROM jobs ORDER BY last_seen DESC,id")]
+    unique = {}
+    for row in rows:
+        unique.setdefault((row["company_slug"], row["url"]), row)
+    jobs = list(unique.values())
+    finished = stamp()
+    report = dict(started_at=started, finished_at=finished, sources=len(sources),
+                  successful=sum(x["status"]=="ok" for x in results), published=len(jobs), results=results)
+    # One append-only report per UTC day; no raw errors or environment data.
+    report_path = DATA / "reports" / (started[:10] + ".jsonl")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    with report_path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(report, separators=(",", ":")) + "\n")
+    atomic(DATA / "jobs.json", dict(schema=1, generated_at=finished, jobs=jobs))
+    print(f"Published {len(jobs)} recent records; report {report_path.relative_to(ROOT)}")
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--child", help=argparse.SUPPRESS)
+    parser.add_argument("--sources", help="Comma-separated manifest slugs; default all")
+    parser.add_argument("--workers", type=int, choices=range(1,9), default=3)
+    parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--db", type=Path, default=Path.home()/".local/share/openapplybot/jobs.sqlite3")
+    args = parser.parse_args()
+    if args.child:
+        child(args.child)
+    else:
+        if not 10 <= args.timeout <= 1800:
+            parser.error("timeout must be 10–1800 seconds")
+        collect(args)
+
+if __name__ == "__main__":
+    main()

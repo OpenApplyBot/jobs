@@ -5,6 +5,9 @@ __pycache__/
 backend/jobs.db
 frontend/node_modules/
 frontend/dist/
+site/dist/
 test.db
 *.log
 backend/test-results/
+data/*.tmp
+*.sqlite3
