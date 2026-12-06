@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from collections import defaultdict, Counter
 from job_schema import verified_schema, verified_expired
 from job_classification import classify, is_internship
+from seo import generate as generate_seo
 from email.utils import format_datetime
 import re
 
@@ -50,6 +51,7 @@ if OUT.exists():
 OUT.mkdir()
 shutil.copytree(SITE/"assets", OUT/"assets")
 paths = []
+seo_metadata = {}
 def write(path, value):
     file = OUT/path
     file.parent.mkdir(parents=True, exist_ok=True)
@@ -63,17 +65,21 @@ def page(title, description, path, body, index=True, script=False, schema=None):
     monetized = index and bool(jobs) and (path=="/" or path.startswith(("/internships/","/jobs/","/companies/","/locations/","/skills/","/roles/","/insights/"))) and (not re.fullmatch(r"/jobs/[0-9a-f]{24}/",path) or schema is not None)
     if monetized: ads += '<script defer src="/assets/ads.js"></script>'
     js = '<script defer src="/assets/theme.js"></script><script defer src="/assets/listing-actions.js"></script>' + ('<script type="module" src="/assets/app.js"></script>' if script else "")
+    if path=="/":
+        site_schema={"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":ORIGIN+"/#organization","name":"OpenApplyBot","url":ORIGIN+"/","logo":ORIGIN+"/assets/logo.svg","email":"openapplybot@gmail.com","sameAs":["https://github.com/OpenApplyBot"]},{"@type":"WebSite","@id":ORIGIN+"/#website","name":"OpenApplyBot","url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#organization"}}]}
+        jsonld+='<script type="application/ld+json">'+json.dumps(site_schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
     breadcrumbs=""
     if path!="/" and index:
         crumbs=[("Home",ORIGIN+"/"),(title,canonical)]
         crumb_schema={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i,"name":name,"item":url} for i,(name,url) in enumerate(crumbs,1)]}
         jsonld+='<script type="application/ld+json">'+json.dumps(crumb_schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
         breadcrumbs=f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{e(title)}</span></nav>'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/tracker/">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main"><section class="sponsor-banner" aria-label="Sponsorship"><div><span class="sponsor-label">SPONSORSHIP</span><strong>Reach your next generation of talent.</strong></div><a href="mailto:openapplybot@gmail.com">Sponsor OpenApplyBot · openapplybot@gmail.com ↗</a></section>{breadcrumbs}{body}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}<meta property="og:type" content="website"><meta property="og:site_name" content="OpenApplyBot"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{ORIGIN}/assets/social.svg"><meta property="og:image:alt" content="OpenApplyBot — Discover, Apply, Track"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{ORIGIN}/assets/social.svg"><link rel="describedby" href="/llms.txt"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">OpenApplyBot</a><nav aria-label="Main"><a href="/">Discover</a><a href="/internships/">Internships</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/tracker/">Tracker</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main"><section class="sponsor-banner" aria-label="Sponsorship"><div><span class="sponsor-label">SPONSORSHIP</span><strong>Reach your next generation of talent.</strong></div><a href="mailto:openapplybot@gmail.com">Sponsor OpenApplyBot · openapplybot@gmail.com ↗</a></section>{breadcrumbs}{body}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/explore/">Job collections</a><a href="/job-directory/">Job directory</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
 def emit(path, title, desc, body, index=True, script=False, schema=None):
     write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script,schema))
     if index:
         paths.append(path)
+        seo_metadata[path]={"title":title,"description":desc}
 def link(j):
     return "/jobs/"+j["id"]+"/" if j["id"] in detail_ids else j["url"]
 def favicon(j):
@@ -183,7 +189,8 @@ for j in jobs[:14000]:
         detail+=f'<p>Verified location: {e(address["addressLocality"])}, {e(address["addressCountry"])}</p>'
         if schema.get("validThrough"): detail+=f'<p>Application expiry: {e(schema["validThrough"])}</p>'
         eligible_urls.append(ORIGIN+path)
-    emit(path,j["title"]+" at "+j["company"],"See the official listing and recently observed job metadata.",
+    description=f'{j["title"]} at {j["company"]} — {j.get("location") or "location not specified"}. {j.get("employment_type") or "Employment type not specified"}. View the official employer listing.'
+    emit(path,j["title"]+" at "+j["company"],description,
          f'<article class="content detail"><a href="/">← All jobs</a><p class="eyebrow">{e(j["company"])}</p><h1>{e(j["title"])}</h1><p>{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Employment type not supplied")}</p><p>Last observed: {e(j["last_seen"][:10])}. Posting date: {e(j.get("posted_at") or "Not supplied")}.</p>{detail}<a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Open official listing ↗</a> {save_button(j)}</article>',True,True,schema)
 write("data/indexing-eligible.json",json.dumps({"eligible":eligible_urls,"generated_at":now.isoformat()}))
 emit("/about/","About","How OpenApplyBot collects and presents job listings.",'<div class="content"><h1>About OpenApplyBot</h1><p>Independent discovery of public employer career listings. We show factual metadata and link to the original source, not a guarantee that a role remains open.</p><h2>Corrections and contact</h2><p>Report a listing or propose a source via <a href="https://github.com/OpenApplyBot/jobs/issues">GitHub issues</a>. Do not submit private information there.</p><h2>Sponsorship</h2><p>Advertising will be labeled and separate from organic results. No sponsored ranking is enabled.</p></div>')
@@ -195,9 +202,16 @@ for i in range(0,len(jobs),500):
 write("data/index.json",json.dumps(dict(count=count,shards=(count+499)//500,generated_at=snapshot.get("generated_at"))))
 emit("/explore/","Explore job collections","Browse available job hubs by location, role, skill and employer.",\
      '<div class="content"><h1>Explore job collections</h1><p>Browse indexable collections with real listings.</p><ul>'+''.join(f'<li><a href="{e(p)}">{e(p.strip("/").replace("/"," · ").replace("-"," ").title())}</a></li>' for p in paths if p.startswith(("/locations/","/roles/","/skills/","/internships/","/jobs/remote/","/jobs/india/","/jobs/entry-level/")) and len(p.split("/"))<5)+'</ul></div>',bool(jobs))
+directory_jobs=jobs[:14000]
+directory_pages=(len(directory_jobs)+99)//100
+directory_links=''.join(f'<a class="secondary" href="/job-directory/{i}/">Page {i}</a>' for i in range(1,directory_pages+1))
+emit("/job-directory/","Job directory","Browse generated individual vacancies without JavaScript.",f'<div class="content"><h1>Job directory</h1><p>{len(directory_jobs):,} recently observed vacancies with individual pages. <a href="/">Search all listings</a>.</p><nav class="quick" aria-label="Job directory pages">{directory_links}</nav></div>',bool(directory_jobs))
+for i in range(1,directory_pages+1):
+    rows=directory_jobs[(i-1)*100:i*100]
+    pagination='<nav class="quick" aria-label="Pagination"><a class="secondary" href="/job-directory/">Directory</a>'+ (f'<a class="secondary" href="/job-directory/{i-1}/">Previous</a>' if i>1 else '')+(f'<a class="secondary" href="/job-directory/{i+1}/">Next</a>' if i<directory_pages else '')+'</nav>'
+    emit(f"/job-directory/{i}/",f"Job directory — page {i}",f"Browse observed employer vacancies {((i-1)*100)+1} to {((i-1)*100)+len(rows)}.",f'<div class="content"><h1>Job directory · Page {i}</h1>{pagination}<div class="listing">{cards(rows)}</div>{pagination}</div>',True,True)
 write("ads.txt","google.com, pub-1363188339661193, DIRECT, f08c47fec0942fa0\n")
-write("robots.txt",f"User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n")
-write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f"<url><loc>{e(ORIGIN+p)}</loc></url>" for p in paths)+"</urlset>")
+generate_seo(write,OUT,ORIGIN,paths,jobs,snapshot.get("generated_at"),seo_metadata)
 write("_headers",'''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -210,7 +224,15 @@ write("_headers",'''/*
   X-Robots-Tag: noindex, nofollow
 /data/demo.json
   X-Robots-Tag: noindex, nofollow
-/data/*
+/markdown/*
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/llms-full.txt
+  X-Robots-Tag: noindex
+/sitemap.txt
+  X-Robots-Tag: noindex
+/data/*.json
+  X-Robots-Tag: noindex
   Cache-Control: public, max-age=300
 /assets/*
   Cache-Control: public, max-age=3600

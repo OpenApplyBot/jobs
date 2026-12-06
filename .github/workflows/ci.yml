@@ -55,6 +55,7 @@ jobs:
           node-version: "22"
       - run: python3 -m unittest discover -s site/tests -v
       - run: python3 site/build.py
+      - run: python3 scripts/seo_audit.py
       - run: node --input-type=module --check < site/assets/app.js
       - run: bash -n scripts/publish-static.sh
       - run: npm install --prefix site --no-save --no-package-lock playwright

@@ -53,6 +53,20 @@ class StaticBuildTest(unittest.TestCase):
             self.assertNotIn("<script>alert(1)</script>",(dist/"index.html").read_text())
             self.assertEqual(json.loads((dist/"data/index.json").read_text())["count"],3)
             self.assertTrue((dist/"sitemap.xml").exists())
+            from xml.etree import ElementTree as ET
+            ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+            index=ET.parse(dist/"sitemap.xml").getroot()
+            self.assertTrue(index.tag.endswith("sitemapindex"))
+            urls=[]
+            for node in index.findall("s:sitemap/s:loc",ns):
+                urls.extend(x.text for x in ET.parse(dist/node.text.rsplit("/",1)[-1]).findall("s:url/s:loc",ns))
+            self.assertEqual(len(urls),len(set(urls)))
+            self.assertFalse(any("/demo/" in u or "/tracker/" in u or "/radar/" in u for u in urls))
+            self.assertIn("https://openapplybot.pages.dev/jobs/"+("a"*24)+"/",urls)
+            self.assertTrue((dist/"job-directory/1/index.html").exists())
+            self.assertTrue((dist/"llms.txt").exists())
+            self.assertTrue((dist/"markdown/collections.md").exists())
+            self.assertEqual(set(json.loads((dist/"data/indexnow-manifest.json").read_text())["urls"]),set(urls))
             self.assertTrue((dist/"_headers").exists())
             self.assertTrue((dist/"companies/example/index.html").exists())
             self.assertTrue((dist/"companies/another_company/index.html").exists())
