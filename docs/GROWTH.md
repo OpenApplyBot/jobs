@@ -24,3 +24,5 @@ Dry-run first. Actual notifications check live markup and deduplicate previously
 
 ## UI and advertising update
 AdSense verification publisher ca-pub-1363188339661193 and ads.txt are included. Live Auto ads script is loaded only on eligible public pages (individual job pages require complete authorized descriptions) on https://openapplybot.pages.dev; private tracker, demo, and local preview do not request ads. Enable Auto ads for this site and configure Google-certified consent messaging in AdSense before monetizing regulated regions. Approval and actual impressions are Google-controlled. Favicons use Google's public favicon service with initials fallback (third-party requests). Tracker data is device-local, including notes and follow-up dates. Internship classification is shared across build, ingestion and collection exports. Old /radar/ redirects to discover.
+
+See [SEO launch playbook](SEO_LAUNCH.md) for sitemap submission, IndexNow, Markdown discovery, off-page outreach and reporting. No external submissions are performed by the build.
