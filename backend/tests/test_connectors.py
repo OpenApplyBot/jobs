@@ -12,7 +12,12 @@ def test_every_connector_is_registered():
     assert set(CONNECTORS)=={"greenhouse","lever","ashby","smartrecruiters","workable","recruitee","workday","remoteok","remotive","arbeitnow","themuse","jobicy","himalayas","jsonld","auto","company"}
 
 def test_all_manifest_company_scrapers_are_loaded():
-    assert len(COMPANY_SCRAPERS)==500
+    import json
+    from pathlib import Path
+    manifest = json.loads((Path(__file__).resolve().parents[1]/'app/scrapers/manifest.json').read_text())
+    domains = [row['official_domain'].lower() for row in manifest]
+    assert len(domains) == len(set(domains))
+    assert set(COMPANY_SCRAPERS) == set(domains)
     assert all(callable(scrape) for scrape in COMPANY_SCRAPERS.values())
 
 def test_greenhouse(monkeypatch):
@@ -195,6 +200,8 @@ def test_apple_search_page_returns_jobs(monkeypatch):
 
     monkeypatch.setattr(apple_com, "_post", fake_post)
     monkeypatch.setattr(apple_com, "FETCH_DETAILS", False)
+    # Exercise dispatch with a mocked adapter without restoring an unvalidated production source.
+    monkeypatch.setitem(COMPANY_SCRAPERS, "apple.com", apple_com.scrape)
     rows = fetch_jobs("company", "apple.com")
     assert rows[0]["source_job_id"] == "123"
     assert rows[0]["title"] == "Platform Engineer"
