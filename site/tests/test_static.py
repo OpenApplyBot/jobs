@@ -56,3 +56,8 @@ class StaticBuildTest(unittest.TestCase):
             self.assertTrue((dist/"_headers").exists())
             self.assertTrue((dist/"companies/example/index.html").exists())
             self.assertTrue((dist/"companies/another_company/index.html").exists())
+            self.assertEqual(len(json.loads((dist/"data/demo.json").read_text())),5)
+            self.assertIn("noindex",(dist/"demo/index.html").read_text())
+            self.assertNotIn("/demo/",(dist/"sitemap.xml").read_text())
+            self.assertNotIn("demo-", (dist/"feed.xml").read_text())
+            self.assertTrue((dist/"tools/index.html").exists())

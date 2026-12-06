@@ -87,7 +87,10 @@ def project(row, source, at):
         kind = "Internship"
     return dict(id=ident, company=company, company_slug=source["slug"], title=title,
                 location=clean(row.get("location"), 500), department=clean(row.get("department")),
-                employment_type=kind, url=url, posted_at=date, last_seen=at)
+                employment_type=kind, url=url, posted_at=date, last_seen=at, first_seen=at,
+                work_mode=next((x for x in ("Remote","Hybrid","On-site") if x.lower() in (clean(row.get("location"))+" "+title).lower()),"Unknown"),
+                level="Internship" if kind=="Internship" else "Entry level" if re.search(r"\b(junior|entry.level|graduate|fresher)\b",title,re.I) else "Senior" if re.search(r"\b(senior|staff|principal)\b",title,re.I) else "Unknown",
+                skills=[x for x in ("Python","Java","React","TypeScript","SQL","C++","PyTorch","Go","Rust","JavaScript") if re.search(r"(?<![\w])"+re.escape(x)+r"(?![\w])",title+" "+clean(row.get("department")),re.I)], compensation=clean(row.get("compensation_text"),200))
 
 def child(domain):
     sys.path.insert(0, str(ROOT / "backend"))
@@ -143,6 +146,10 @@ def collect(args):
             for source, status, rows in pool.map(lambda s: fetch(s, args.timeout), sources):
                 unique = {r["id"]: r for r in rows}
                 for row in unique.values():
+                    prior = db.execute("SELECT payload FROM jobs WHERE id=?", (row["id"],)).fetchone()
+                    if prior:
+                        old = json.loads(prior[0])
+                        row["first_seen"] = old.get("first_seen") or old["last_seen"]
                     db.execute("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,payload=excluded.payload",
                                (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
                 db.commit()
