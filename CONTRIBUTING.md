@@ -1,25 +1,47 @@
-# Contributing
+# Contributing to OpenApplyBot
 
-Thanks for helping improve OpenApplyBot Jobs. Changes should be reproducible locally and should not depend on GitHub Actions.
+Thanks for helping make employer-direct job discovery more useful. Contributions to search, accessibility, data accuracy, scraping adapters and documentation are welcome.
+
+## Before starting
+
+- Search existing issues and discuss substantial changes before implementing them.
+- Work in a focused branch. Keep changes small and explain the problem, approach and test results.
+- By submitting a contribution, you agree to license your original contribution under AGPL-3.0-only, and confirm you have the right to submit it. Preserve third-party notices; do not submit code or assets you cannot license or redistribute.
 
 ## Scraper requirements
 
-- Use the employer's official careers site or its public ATS listing endpoint.
-- Keep one company-specific module per company under backend/app/scrapers/companies/.
-- Reuse shared adapters and normalization helpers instead of duplicating HTTP, parsing, or validation logic.
-- Support pagination where the source provides it; stop safely when no new listings are returned.
-- Return normalized records with a non-empty title and valid source URL. Never fabricate jobs or application links.
-- Use bounded timeouts, handle expected HTTP/JSON/HTML errors, and avoid aggressive request rates.
-- Do not store credentials, session cookies, or personal data in source code.
+- Use official employer career pages or authorized public ATS endpoints. Review source terms and applicable permissions.
+- Keep company-specific modules in `backend/app/scrapers/companies/`; reuse shared adapters.
+- Use bounded timeouts, conservative request rates and pagination safeguards. Respect access controls; do not circumvent authentication or blocking.
+- Return accurate titles, stable identifiers and official HTTPS application links. Never fabricate listings, salaries, eligibility or posting dates.
+- Do not publish raw payloads, credentials, personal information or unauthorized descriptions.
+- Validate empty results separately from errors; register sources only after local checks. Update source coverage documentation.
 
-## Local verification
+## Verify locally
 
-1. Run the target scraper by itself using the repository's existing local scraper test runner.
-2. Confirm that it returns at least one valid job when the source currently has public listings.
-3. Check pagination, deduplication, canonical URLs, and empty/error handling.
-4. Register or re-enable the source in backend/app/scrapers/manifest.json only after it passes.
-5. Update docs/DOMAINS_COVERED.md when active source coverage changes.
+```bash
+source .venv/bin/activate
+pip install -r backend/requirements.txt -r site/requirements.txt
+python3 -m unittest discover -s site/tests -v
+python3 site/build.py
+python3 scripts/seo_audit.py
+bash scripts/deploy-pages.sh --check
+```
 
-## Repository hygiene
+For browser tests:
 
-Do not commit .env files, local databases, logs, generated test reports, caches, virtual environments, node_modules, or build outputs. Keep changes focused and update the README when developer commands or architecture change.
+```bash
+npm install --prefix site --no-save --no-package-lock playwright
+npx --prefix site playwright install chromium
+node site/tests/browser.mjs
+```
+
+For scraper changes, test a small authorized source subset before full runs. For UI changes, include screenshots of light and dark themes and mobile layouts where relevant. Do not claim a passing check that was not run.
+
+## Pull requests
+
+Include the affected paths, test evidence, known limitations, and whether the change affects data licensing, privacy, SEO or deployment. Do not deploy to production as part of an ordinary contribution.
+
+Keep credentials, virtual environments, local databases, logs, generated builds, browser profiles and personal data out of commits.
+
+Security vulnerabilities should be reported using [SECURITY.md](SECURITY.md), not public issues.

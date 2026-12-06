@@ -1,36 +1,119 @@
-# OpenApplyBot
+<div align="center">
 
-**Find your next opportunity.**
+<img src="site/assets/brand/horizontal-primary.svg#gh-light-mode-only" alt="OpenApplyBot" width="320">
+<img src="site/assets/brand/horizontal-reverse.svg#gh-dark-mode-only" alt="OpenApplyBot" width="320">
 
-Independent job discovery from official company careers pages. Local scraping, static public delivery, no user account required.
+# Find your next opportunity.
 
-**Website:** https://openapplybot.pages.dev (reserved Direct Upload project; deploy using Wrangler).
+**Employer-direct job discovery, internships and application tracking.**
 
-## Architecture
+[Explore jobs](https://openapplybot.pages.dev/) · [Internships](https://openapplybot.pages.dev/internships/) · [Application tracker](https://openapplybot.pages.dev/tracker/) · [Press kit](https://openapplybot.pages.dev/press/)
 
-Ubuntu Python scrapers → local SQLite → public metadata snapshot + append-only sanitized reports → GitHub → Cloudflare Pages static website. Browser-side filtering and saved jobs. No production database, API, queue, or paid service is required. The existing Docker-based stack remains available for internal development.
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-6246F5)](LICENSE)
+[![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/website-openapplybot.pages.dev-4338CA)](https://openapplybot.pages.dev/)
 
-## Start
+</div>
+
+[![OpenApplyBot promotional artwork — not a product screenshot](site/assets/brand/github-social-preview.png)](https://openapplybot.pages.dev/)
+
+## Discover opportunities, not another application portal
+
+OpenApplyBot brings recently observed public vacancies from monitored employer career sites into a searchable website. Search for a role, explore companies, save opportunities and organize applications on your device. Apply directly through the original employer listing.
+
+No mandatory account, paid AI API or production application database is required for the public website.
+
+## Explore
+
+| Feature | What you can do |
+| --- | --- |
+| [Job discovery](https://openapplybot.pages.dev/) | Search titles, skills and companies; filter by location, experience, employment type and workplace. |
+| [Internships](https://openapplybot.pages.dev/internships/) | Explore internship-specific results and student-friendly collections. |
+| [Companies](https://openapplybot.pages.dev/companies/) | Browse monitored employers and their recently observed opportunities. |
+| [Application tracker](https://openapplybot.pages.dev/tracker/) | Organize applications across stages, add notes and follow-up dates, and export or restore a local backup. |
+| [Career tools](https://openapplybot.pages.dev/tools/) | Compare resume keywords and estimate gross or take-home compensation using local tools. |
+| [Hiring insights](https://openapplybot.pages.dev/insights/) | Explore snapshot statistics for monitored sources, not the entire labor market. |
+| [Alerts & feeds](https://openapplybot.pages.dev/alerts/) | Subscribe to RSS feeds and revisit saved searches or watched companies. |
+
+Try the [interactive demo](https://openapplybot.pages.dev/demo/) with five clearly labeled fictional jobs. Demo data stays separate from real listings.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Employer careers / ATS] --> B[Local Python scrapers]
+    B --> C[(Local SQLite)]
+    C --> D[Public job snapshots and reports]
+    D --> E[Static site generator]
+    E --> F[Cloudflare Pages]
+    F --> G[Browser search and tracker]
+    E --> H[Sitemaps and RSS]
+```
+
+The static production architecture separates scraping from delivery. Scrapers run on an operator's computer; public metadata is published as versioned snapshots. Browser search uses a Web Worker for keyword matching. Content-hashed assets help prevent mixed-version caches. The optional legacy backend and React frontend are retained for development, not required for public static hosting.
+
+## Run locally
+
+Requirements: Git, Python 3.12+ and a virtual environment. Node.js and npm are needed for browser tests or Wrangler deployments, not for the basic local preview.
 
 ```bash
+git clone https://github.com/OpenApplyBot/jobs.git
+cd jobs
 python3 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
-bash scripts/publish-static.sh --sources openai,anthropic
+source .venv/bin/activate
+pip install -r backend/requirements.txt -r site/requirements.txt
+python3 site/build.py
 python3 -m http.server 8080 --directory site/dist
 ```
 
-Review source permissions and output before publishing. To publish from a clean, authenticated main checkout: `bash scripts/publish-static.sh --push --deploy`. See [launch instructions](docs/STATIC_LAUNCH.md) and [registered sources](docs/DOMAINS_COVERED.md). The source manifest reflects historic validation, not a guarantee of current availability. No demo jobs, raw scrape payloads, credentials or personal data should be committed.
+Open [localhost:8080](http://localhost:8080/) or [the local demo](http://localhost:8080/demo/). The existing snapshot may age out; a local scrape refreshes it.
 
-No license file is currently defined; all rights remain with the copyright holder unless the maintainers add a license.
+```bash
+# Run a small local scrape first; inspect results before publishing.
+bash scripts/publish-static.sh --sources openai,anthropic
 
-Explore [the demo](https://openapplybot.pages.dev/demo/) or see [growth and indexing instructions](docs/GROWTH.md). Demo records are fictional and never exported as jobs.
+# Validate the site without uploading.
+python3 -m unittest discover -s site/tests -v
+python3 scripts/seo_audit.py
+bash scripts/deploy-pages.sh --check
+```
 
-## Search and syndication
-- [Sitemap index](https://openapplybot.pages.dev/sitemap.xml) · [RSS](https://openapplybot.pages.dev/feed.xml) · [Job directory](https://openapplybot.pages.dev/job-directory/)
-- [LLM overview](https://openapplybot.pages.dev/llms.txt) · [Public collections](https://openapplybot.pages.dev/explore/) · [Hiring insights](https://openapplybot.pages.dev/insights/)
-- [SEO and launch playbook](docs/SEO_LAUNCH.md). Run `python3 scripts/seo_audit.py` after building. IndexNow is opt-in after deployment.
+Deploy only to a Pages project you control, using your own credentials and appropriate project/domain configuration. See the [deployment guide](docs/STATIC_LAUNCH.md) and [operator setup](docs/GROWTH_SETUP.md).
 
-[Growth operator setup](docs/GROWTH_SETUP.md) · [Student resources](https://openapplybot.pages.dev/students/) · [RSS alerts](https://openapplybot.pages.dev/alerts/)
+## Repository
 
-## Brand and press
-[Public press kit](https://openapplybot.pages.dev/press/) · [Brand integration](docs/BRAND_SETUP.md). The supplied v1.0 identity uses violet and theme-aware assets. The full original archive must be imported once with `python3 scripts/import-brand-kit.py /path/to/kit.zip`, then committed; no font files or external services required.
+| Path | Purpose |
+| --- | --- |
+| `site/` | Static website, search worker, UI, SEO generator and tests |
+| `backend/` | Employer scrapers, adapters and optional legacy API |
+| `data/` | Public snapshots, sanitized scraping reports and curated collections |
+| `scripts/` | Local scraping, deployment, validation and publishing utilities |
+| `extension/` | Basic unpacked browser search launcher |
+| `site/brand-kit/` | Brand guidelines and press resources |
+| `frontend/` | Legacy React development interface |
+
+## Data, freshness and privacy
+
+Listings are observations, not guarantees of active vacancies. Check availability, compensation and eligibility with the original employer. Missing information is not inferred as a qualification. Employer descriptions are published only through the documented authorization workflow. Public snapshots are not a blanket license to republish third-party content.
+
+The tracker uses browser storage. Optional public-page advertising and analytics are described in the [privacy notice](https://openapplybot.pages.dev/privacy/). Do not store sensitive personal details in application notes. No sponsored ranking is enabled.
+
+## Contribute
+
+Help improve adapters, data quality, accessibility, search and documentation. Read [CONTRIBUTING.md](CONTRIBUTING.md), report [bugs or source suggestions](https://github.com/OpenApplyBot/jobs/issues/new/choose), or follow [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
+## License
+
+Original project software is licensed under the [GNU Affero General Public License, version 3 only (AGPL-3.0-only)](LICENSE). Covered modifications and redistribution must comply with its terms, including the source-offer requirement for modified network-accessible versions. Third-party components retain their own terms.
+
+The [NOTICE](NOTICE.md) explains the scope of the software license, employer content and brand identity. The [press kit](https://openapplybot.pages.dev/press/) provides media assets, not a grant of trademark rights.
+
+---
+
+<div align="center">
+
+[Website](https://openapplybot.pages.dev/) · [GitHub](https://github.com/OpenApplyBot/jobs) · [RSS](https://openapplybot.pages.dev/feed.xml) · [Sitemap](https://openapplybot.pages.dev/sitemap.xml) · [Media & sponsorship](mailto:openapplybot@gmail.com)
+
+Independent job discovery. Apply directly with employers.
+
+</div>
