@@ -7,6 +7,8 @@ try{
   for(let i=0;i<30;i++){try{const r=await fetch("http://127.0.0.1:8123/demo/");if(r.ok)break}catch{}await new Promise(r=>setTimeout(r,200))}
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const legacyRequests=[];
+  page.on("request",r=>{const p=new URL(r.url()).pathname;if(/^\/assets\/|^\/data\/(index|demo|jobs-\d+)\.json$/.test(p))legacyRequests.push(p)});
   await page.goto("http://127.0.0.1:8123/demo/");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
   assert.equal(await page.locator("#results .job").count(),5);
@@ -45,5 +47,6 @@ try{
   await page.locator("#jd").fill("Python Java SQL");
   await page.locator("#match").click();
   assert.match(await page.locator("#match-output").textContent(),/67%/);
+  assert.deepEqual(legacyRequests,[],"No current page may request legacy cache-prone asset/data aliases");
   console.log("Browser smoke: demo, filter, save, compare, themes, mobile and career tool passed");
 }finally{await browser?.close();server.kill()}

@@ -84,10 +84,41 @@ class StaticBuildTest(unittest.TestCase):
             self.assertIn("BreadcrumbList",(dist/"jobs"/("a"*24)/"index.html").read_text())
             self.assertIn("pub-1363188339661193",(dist/"ads.txt").read_text())
             self.assertIn("ca-pub-1363188339661193",(dist/"index.html").read_text())
-            self.assertNotIn("/assets/ads.js",(dist/"demo/index.html").read_text())
-            self.assertNotIn("/assets/ads.js",(dist/"tracker/index.html").read_text())
+            self.assertNotRegex((dist/"demo/index.html").read_text(),r"/immutable/assets/ads\.[a-f0-9]+\.js")
+            self.assertNotRegex((dist/"tracker/index.html").read_text(),r"/immutable/assets/ads\.[a-f0-9]+\.js")
             self.assertEqual(json.loads((dist/"data/indexing-eligible.json").read_text())["eligible"],[])
             self.assertNotIn('"JobPosting"',(dist/"demo/index.html").read_text())
+
+            import re
+            from hashlib import sha256
+            homepage=(dist/"index.html").read_text()
+            css_url=re.search(r'href="(/immutable/assets/style\.[a-f0-9]{24}\.css)"',homepage).group(1)
+            js_url=re.search(r'src="(/immutable/assets/app\.[a-f0-9]{24}\.js)"',homepage).group(1)
+            feed=re.search(r'data-feed="([^"]+)"',homepage).group(1)
+            self.assertNotIn('/assets/style.css"',homepage)
+            self.assertNotIn('/assets/app.js"',homepage)
+            self.assertIn('/immutable/assets/ads.',homepage)
+            data=json.loads((dist/feed.lstrip("/")).read_text())
+            self.assertEqual(data,json.loads((dist/"data/index.json").read_text()))
+            self.assertEqual(sum(len(json.loads((dist/p.lstrip("/")).read_text())) for p in data["files"]),3)
+            for url in (css_url,js_url,feed,*data["files"]):
+                content=(dist/url.lstrip("/")).read_bytes()
+                self.assertIn(sha256(content).hexdigest()[:24],url)
+            headers=(dist/"_headers").read_text()
+            self.assertIn("Cache-Control: public, max-age=0, must-revalidate",headers)
+            self.assertIn("/immutable/assets/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable",headers)
+            self.assertNotIn("max-age=3600\n",headers)
+            with (root/"site/assets/style.css").open("a") as f:f.write("\n/* regression release */")
+            rows[0]["title"]="Updated internship title"
+            (root/"data/jobs.json").write_text(json.dumps(dict(schema=1,generated_at=now.isoformat(),jobs=rows)))
+            subprocess.run([sys.executable,str(root/"site/build.py")],check=True)
+            updated=(dist/"index.html").read_text()
+            self.assertNotIn(css_url,updated)
+            self.assertIn(js_url,updated)
+            self.assertNotIn(feed,updated)
+            new_feed=re.search(r'data-feed="([^"]+)"',updated).group(1)
+            self.assertEqual(json.loads((dist/new_feed.lstrip("/")).read_text())["count"],3)
+
 
 
 class JobSchemaTest(unittest.TestCase):
@@ -112,3 +143,18 @@ class InternshipClassificationTest(unittest.TestCase):
             self.assertFalse(is_internship({"title":title}),title)
         for title in ("Software Engineering Intern","Internship 2026 (International)","Praktikum im internationalen Vertrieb","Data Science Intern (2027 Start)"):
             self.assertTrue(is_internship({"title":title}),title)
+
+
+class IndexNowRequestTest(unittest.TestCase):
+    def test_identifies_client_and_reports_forbidden(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from io import BytesIO
+        spec=importlib.util.spec_from_file_location("indexnow",ROOT/"scripts/indexnow.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        req=module.site_request(module.ORIGIN+"/data/indexnow-manifest.json")
+        self.assertIn("OpenApplyBot-Indexing",req.get_header("User-agent"))
+        with patch.object(module,"urlopen",side_effect=HTTPError(req.full_url,403,"Forbidden",{"CF-Ray":"test-ray"},BytesIO(b"Forbidden"))):
+            with self.assertRaisesRegex(SystemExit,"HTTP 403.*test-ray.*no URLs submitted"):
+                module.fetch(req.full_url)

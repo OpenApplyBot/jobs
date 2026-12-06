@@ -3,13 +3,23 @@
 import argparse,json
 from pathlib import Path
 from urllib.request import Request,urlopen
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 ORIGIN="https://openapplybot.pages.dev"
 STATE=Path.home()/".local/share/openapplybot/indexnow-state.json"
+USER_AGENT="OpenApplyBot-Indexing/1.0 (+https://openapplybot.pages.dev/about/)"
+def site_request(url):
+    return Request(url,headers={"User-Agent":USER_AGENT,"Accept":"application/json, text/plain, text/html;q=0.8, */*;q=0.1","Cache-Control":"no-cache"})
 def fetch(url):
-    with urlopen(url,timeout=30) as r:return r.read()
+    try:
+        with urlopen(site_request(url),timeout=30) as r:return r.read()
+    except HTTPError as exc:
+        ray=exc.headers.get("CF-Ray","not supplied")
+        detail=exc.read(200).decode("utf-8",errors="replace")
+        raise SystemExit(f"Production verification failed: HTTP {exc.code} for {url}. CF-Ray: {ray}. Response: {detail!r}. Check public access and Cloudflare security events; no URLs submitted.") from None
+    except URLError as exc:
+        raise SystemExit(f"Production verification failed for {url}: {exc.reason}. No URLs submitted.") from None
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--apply",action="store_true")
@@ -29,13 +39,17 @@ def main():
     pending=(removed+changed)[:args.limit]
     print(f"{len(changed)} new/changed; {len(removed)} removed; {len(pending)} selected. Dry run={not args.apply}")
     if not args.apply or not pending:return
-    if json.loads(fetch(ORIGIN+"/data/indexnow-manifest.json"))!=current:raise SystemExit("Local and deployed manifests differ. Deploy first.")
+    try:
+        live=json.loads(fetch(ORIGIN+"/data/indexnow-manifest.json"))
+    except (ValueError,UnicodeError):
+        raise SystemExit("Production did not return a valid JSON manifest. Check for a challenge or HTML error; no URLs submitted.") from None
+    if live!=current:raise SystemExit("Local and deployed manifests differ. Deploy the current build first; no URLs submitted.")
     if fetch(ORIGIN+"/"+key+".txt").decode().strip()!=key:raise SystemExit("Key file mismatch")
     confirmed=[]
     for u in pending:
         if u in urls:confirmed.append(u);continue
         try:
-            with urlopen(u,timeout=15) as response:
+            with urlopen(site_request(u),timeout=15) as response:
                 body=response.read(100000)
                 if "noindex" in response.headers.get("X-Robots-Tag","").lower() or b'content="noindex' in body:confirmed.append(u)
         except HTTPError as exc:
@@ -43,10 +57,16 @@ def main():
             else:print("Skipped",u,exc.code)
     if not confirmed:return
     payload={"host":urlsplit(ORIGIN).netloc,"key":key,"keyLocation":ORIGIN+"/"+key+".txt","urlList":confirmed}
-    req=Request("https://api.indexnow.org/indexnow",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json; charset=utf-8"},method="POST")
-    with urlopen(req,timeout=60) as response:
-        if response.status not in (200,202):raise RuntimeError(response.status)
-        print("IndexNow accepted HTTP",response.status,"for",len(confirmed),"URLs; indexing is not guaranteed.")
+    req=Request("https://api.indexnow.org/indexnow",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json; charset=utf-8","User-Agent":USER_AGENT},method="POST")
+    try:
+        with urlopen(req,timeout=60) as response:
+            if response.status not in (200,202):raise SystemExit(f"Unexpected IndexNow status: {response.status}")
+            print("IndexNow accepted HTTP",response.status,"for",len(confirmed),"URLs; indexing is not guaranteed.")
+    except HTTPError as exc:
+        retry=exc.headers.get("Retry-After","not supplied")
+        raise SystemExit(f"IndexNow rejected request: HTTP {exc.code}. Retry-After: {retry}. Local notification state unchanged.") from None
+    except URLError as exc:
+        raise SystemExit(f"IndexNow connection failed: {exc.reason}. Local notification state unchanged.") from None
     for u in confirmed:
         if u in urls:prior[u]=urls[u]
         else:prior.pop(u,None)

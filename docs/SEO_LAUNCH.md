@@ -54,3 +54,6 @@ Hello, OpenApplyBot aggregates recently observed public employer career listings
 ## Weekly metrics
 
 Record indexed URLs, impressions, clicks, CTR, top queries, referral visits, stale listing reports, source coverage and earned links. Publish original monitored-source trends, not unsupported market claims. Track apply clicks only with consent-aware analytics. Do not submit empty collections or fictional jobs.
+
+### Troubleshooting IndexNow verification
+If fetching the site's manifest returns HTTP 403, the production preflight failed before any URL submission. The utility identifies itself with an explicit OpenApplyBot user agent and requests revalidation. Check the manifest URL with curl and inspect the returned Cloudflare ray ID/security events if blocked. Do not bypass ownership verification or disable security globally. The script must confirm both the live manifest and key file. HTTP 429 from IndexNow itself is a separate error; respect Retry-After.
