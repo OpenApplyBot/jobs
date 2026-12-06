@@ -17,7 +17,7 @@ def xml(root,rows,child):
 def group(path):
     if re.fullmatch(r"/jobs/[0-9a-f]{24}/",path):return "jobs"
     if path.startswith("/companies/") and path!="/companies/":return "companies"
-    if path.startswith(("/locations/","/skills/","/roles/","/jobs/","/job-directory/")) or path=="/internships/":return "collections"
+    if path.startswith(("/locations/","/skills/","/roles/","/jobs/","/job-directory/","/internships/","/off-campus/")) or path=="/internships/":return "collections"
     return "pages"
 def date(value):
     try:return datetime.fromisoformat(value.replace("Z","+00:00")).date().isoformat()
@@ -48,7 +48,7 @@ def generate(write,out,origin,paths,jobs,generated_at,metadata):
     write("sitemap.xml",xml("sitemapindex",children,"sitemap"))
     write("sitemap.txt","\n".join(origin+p for p in paths)+"\n")
     write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n")
-    write(KEY+".txt",KEY+"\n")
+    write(KEY+".txt",KEY)
     write("data/indexnow-manifest.json",json.dumps({"origin":origin,"key":KEY,"urls":fingerprints},sort_keys=True,separators=(",",":")))
     sections=[("Discover jobs","/"),("Internships","/internships/"),("Companies","/companies/"),("Explore collections","/explore/"),("Job directory","/job-directory/"),("Hiring insights","/insights/"),("Career tools","/tools/"),("Data and methodology","/data/"),("About","/about/")]
     lines=["# OpenApplyBot",""," > Independent discovery of recently observed public employer vacancies. Always check the official employer listing for availability and eligibility.".strip(),"",f"Snapshot: {generated_at or 'Not yet published'}. {len(jobs):,} recently observed records. Discovery date is not posting date.","","## Main resources"]

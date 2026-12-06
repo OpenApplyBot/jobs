@@ -47,6 +47,16 @@ try{
   await page.locator("#jd").fill("Python Java SQL");
   await page.locator("#match").click();
   assert.match(await page.locator("#match-output").textContent(),/67%/);
+  await page.goto("http://127.0.0.1:8123/tools/ctc-calculator/");
+  await page.locator("#ctc").fill("600000");
+  await page.locator("#ctc-deduct").fill("120000");
+  await page.locator("#ctc-calc").click();
+  assert.match(await page.locator("#ctc-output").textContent(),/40,000/);
+  await page.goto("http://127.0.0.1:8123/tools/resume-checker/");
+  await page.locator("#resume").fill("Python");
+  await page.locator("#jd").fill("Python SQL");
+  await page.locator("#match").click();
+  assert.match(await page.locator("#match-output").textContent(),/50%/);
   assert.deepEqual(legacyRequests,[],"No current page may request legacy cache-prone asset/data aliases");
   console.log("Browser smoke: demo, filter, save, compare, themes, mobile and career tool passed");
 }finally{await browser?.close();server.kill()}

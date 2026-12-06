@@ -27,3 +27,5 @@ Explore [the demo](https://openapplybot.pages.dev/demo/) or see [growth and inde
 - [Sitemap index](https://openapplybot.pages.dev/sitemap.xml) · [RSS](https://openapplybot.pages.dev/feed.xml) · [Job directory](https://openapplybot.pages.dev/job-directory/)
 - [LLM overview](https://openapplybot.pages.dev/llms.txt) · [Public collections](https://openapplybot.pages.dev/explore/) · [Hiring insights](https://openapplybot.pages.dev/insights/)
 - [SEO and launch playbook](docs/SEO_LAUNCH.md). Run `python3 scripts/seo_audit.py` after building. IndexNow is opt-in after deployment.
+
+[Growth operator setup](docs/GROWTH_SETUP.md) · [Student resources](https://openapplybot.pages.dev/students/) · [RSS alerts](https://openapplybot.pages.dev/alerts/)

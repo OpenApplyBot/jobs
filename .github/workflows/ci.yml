@@ -53,6 +53,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: pip install "Pillow>=11,<13"
       - run: python3 -m unittest discover -s site/tests -v
       - run: python3 site/build.py
       - run: python3 scripts/seo_audit.py

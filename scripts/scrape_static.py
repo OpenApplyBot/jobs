@@ -17,9 +17,13 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"site"))
 from job_classification import is_internship
+from growth_metadata import normalize
+from authorized_enrichment import authorized_details
 MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
 DATA = ROOT / "data"
 TTL = timedelta(days=3)
+RETENTION = timedelta(days=30)
+POLICY = ROOT / "data/source-permissions.json"
 
 def now():
     return datetime.now(timezone.utc)
@@ -113,7 +117,19 @@ def fetch(source, timeout):
         if not isinstance(rows, list):
             return source, "invalid", []
         at = stamp()
-        valid = [x for row in rows if (x := project(row, source, at))]
+        policy=json.loads(POLICY.read_text()).get(source["slug"],{}) if POLICY.exists() else {}
+        valid=[]
+        for row in rows:
+            x=project(row,source,at)
+            if not x:continue
+            x=normalize(x)
+            details=authorized_details(row,x,policy,now())
+            if details:
+                x["_authorized_details"]=details
+                x["posted_date_verified"]=True
+                for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline"):
+                    if key in details:x[key]=details[key]
+            valid.append(x)
         return source, ("ok" if valid else "empty_unconfirmed"), valid
     except subprocess.TimeoutExpired:
         return source, "timeout", []
@@ -138,11 +154,14 @@ def collect(args):
         raise SystemExit("No sources selected")
     started = stamp()
     results = []
+    verified_path=DATA/"verified-job-details.json"
+    verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
     with open_db(args.db) as db:
         # Recover recent published state if the laptop database is new.
         snapshot = DATA / "jobs.json"
         if snapshot.exists():
-            for row in json.loads(snapshot.read_text()).get("jobs", []):
+            old_snapshot=json.loads(snapshot.read_text())
+            for row in old_snapshot.get("jobs", [])+old_snapshot.get("unverified",[]):
                 db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
                 db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
                            (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
@@ -150,6 +169,9 @@ def collect(args):
             for source, status, rows in pool.map(lambda s: fetch(s, args.timeout), sources):
                 unique = {r["id"]: r for r in rows}
                 for row in unique.values():
+                    detail=row.pop("_authorized_details",None)
+                    if detail:verified[row["id"]]=detail
+                    elif row["id"] in verified and (verified[row["id"]].get("automatic") or verified[row["id"]].get("source_url")!=row["url"]):verified.pop(row["id"],None)
                     db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row["first_seen"]))
                     row["first_seen"] = db.execute("SELECT first_seen FROM discoveries WHERE id=?",(row["id"],)).fetchone()[0]
                     db.execute("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,payload=excluded.payload",
@@ -159,21 +181,29 @@ def collect(args):
                 print(source["slug"], status, len(unique), flush=True)
         cutoff = (now()-TTL).isoformat(timespec="seconds")
         # Missing or failed sources are never interpreted as proven closures.
-        db.execute("DELETE FROM jobs WHERE last_seen < ?", (cutoff,))
+        db.execute("DELETE FROM jobs WHERE last_seen < ?", ((now()-RETENTION).isoformat(timespec="seconds"),))
         rows = [json.loads(x[0]) for x in db.execute("SELECT payload FROM jobs ORDER BY last_seen DESC,id")]
     unique = {}
     for row in rows:
         unique.setdefault((row["company_slug"], row["url"]), row)
-    jobs = list(unique.values())
+    active=[];unverified=[]
+    for row in unique.values():
+        row=normalize(row)
+        if row["last_seen"]>=cutoff:active.append(row)
+        else:unverified.append(dict(row,lifecycle="unverified"))
+    jobs=active
+    active_ids={j["id"] for j in jobs}
+    verified={k:v for k,v in verified.items() if k in active_ids}
     finished = stamp()
     report = dict(started_at=started, finished_at=finished, sources=len(sources),
-                  successful=sum(x["status"]=="ok" for x in results), published=len(jobs), results=results)
+                  successful=sum(x["status"]=="ok" for x in results), published=len(jobs), unverified=len(unverified), results=results)
     # One append-only report per UTC day; no raw errors or environment data.
     report_path = DATA / "reports" / (started[:10] + ".jsonl")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     with report_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(report, separators=(",", ":")) + "\n")
-    atomic(DATA / "jobs.json", dict(schema=1, generated_at=finished, jobs=jobs))
+    atomic(DATA / "jobs.json", dict(schema=1, generated_at=finished, jobs=jobs, unverified=unverified))
+    atomic(verified_path,verified)
     from export_collections import generate
     generate(DATA, jobs, finished)
     print(f"Published {len(jobs)} recent records; report {report_path.relative_to(ROOT)}")

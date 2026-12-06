@@ -158,3 +158,41 @@ class IndexNowRequestTest(unittest.TestCase):
         with patch.object(module,"urlopen",side_effect=HTTPError(req.full_url,403,"Forbidden",{"CF-Ray":"test-ray"},BytesIO(b"Forbidden"))):
             with self.assertRaisesRegex(SystemExit,"HTTP 403.*test-ray.*no URLs submitted"):
                 module.fetch(req.full_url)
+
+
+class GrowthMetadataTest(unittest.TestCase):
+    def test_normalization_and_permission(self):
+        sys.path.insert(0,str(ROOT/"site"))
+        from growth_metadata import normalize,eligible_batch,posted_today
+        from authorized_enrichment import authorized_details
+        j=normalize({"location":"Remote - Bangalore, India","work_mode":"Unknown"})
+        self.assertEqual((j["city"],j["country"],j["work_mode"]),("Bengaluru","India","Remote"))
+        self.assertFalse(eligible_batch({"title":"Graduate 2028"},2028))
+        self.assertFalse(posted_today({"posted_at":datetime.now(timezone.utc).date().isoformat()},datetime.now(timezone.utc)))
+        self.assertIsNone(authorized_details({}, {}, {}, datetime.now(timezone.utc)))
+        today=datetime.now(timezone.utc).date().isoformat()
+        job={"title":"Engineer","url":"https://example.org/job","posted_at":today}
+        raw={"@type":"JobPosting","title":"Engineer","url":job["url"],"datePosted":today,"description":"<p>Employer-approved software development role with detailed tasks and requirements for the successful candidate.</p>","jobLocation":{"address":{"addressCountry":"IN","addressLocality":"Pune"}}}
+        self.assertIsNotNone(authorized_details({"raw_payload":raw},job,{"redistribution_allowed":True,"permission_reference":"test permission"},datetime.now(timezone.utc)))
+        self.assertIsNone(authorized_details({"raw_payload":raw},job,{"redistribution_allowed":False},datetime.now(timezone.utc)))
+
+
+class GrowthIndexingAndEmptyTest(unittest.TestCase):
+    def test_empty_homepage_stays_real_and_indexable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            shutil.copytree(ROOT/"site",root/"site",ignore=shutil.ignore_patterns("dist","__pycache__","node_modules"))
+            (root/"backend/app/scrapers").mkdir(parents=True)
+            (root/"data").mkdir()
+            (root/"backend/app/scrapers/manifest.json").write_text("[]")
+            (root/"data/jobs.json").write_text('{"jobs":[]}')
+            subprocess.run([sys.executable,str(root/"site/build.py")],check=True)
+            dist=root/"site/dist";home=(dist/"index.html").read_text()
+            self.assertNotIn('content="noindex',home)
+            self.assertIn('data-demo="0"',home)
+            self.assertNotIn("Northstar Studio",home)
+            self.assertIn("https://openapplybot.pages.dev/",(dist/"sitemap.txt").read_text().splitlines())
+            self.assertTrue((dist/"feeds/internships.xml").exists())
+            self.assertTrue((dist/"tools/resume-checker/index.html").exists())
+            self.assertTrue((dist/"tools/ctc-calculator/index.html").exists())
+            self.assertTrue((dist/"students/index.html").exists())

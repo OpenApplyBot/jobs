@@ -21,12 +21,13 @@ python_bin="${OPENAPPLY_PYTHON:-.venv/bin/python}"
 [[ -x "$python_bin" ]] || { echo "Create .venv and install backend/requirements.txt first"; exit 1; }
 "$python_bin" scripts/scrape_static.py "$@"
 "$python_bin" site/build.py
+"$python_bin" scripts/seo_audit.py
 if ((push)); then
-  git add -- data/jobs.json data/reports/ data/collections/
+  git add -- data/jobs.json data/reports/ data/collections/ data/verified-job-details.json
   if ! git diff --cached --quiet; then
     git commit -m "data: refresh public jobs and scrape report"
-    git push origin main
   fi
+  git push origin main
 fi
 
 if ((deploy)); then
