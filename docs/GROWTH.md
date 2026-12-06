@@ -21,3 +21,6 @@ After deploying, verify URL-prefix property, enable Indexing API and add authori
 .venv/bin/python scripts/google_indexing.py --apply --limit 100
 ```
 Dry-run first. Actual notifications check live markup and deduplicate previously sent fingerprints; deleted notifications require HTTP 404/410. Monitor stale or changed live pages manually. No credential, verification, quota grant, indexing submission, or ranking is claimed here.
+
+## UI and advertising update
+AdSense verification publisher ca-pub-1363188339661193 and ads.txt are included. Live Auto ads script is loaded only on eligible public pages on https://openapplybot.pages.dev; private tracker, demo, and local preview do not request ads. Enable Auto ads for this site and configure Google-certified consent messaging in AdSense before monetizing regulated regions. Approval and actual impressions are Google-controlled. Favicons use Google's public favicon service with initials fallback (third-party requests). Tracker data is device-local, including notes and follow-up dates. Internship classification is shared across build, ingestion and collection exports. Old /radar/ redirects to discover.

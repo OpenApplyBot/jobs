@@ -15,6 +15,8 @@ import sys
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"site"))
+from job_classification import is_internship
 MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
 DATA = ROOT / "data"
 TTL = timedelta(days=3)
@@ -83,7 +85,7 @@ def project(row, source, at):
     except ValueError:
         date = ""
     kind = clean(row.get("employment_type"), 100)
-    if re.search(r"\bintern(?:ship)?\b", title + " " + kind, re.I):
+    if is_internship({"title":title,"employment_type":kind}):
         kind = "Internship"
     return dict(id=ident, company=company, company_slug=source["slug"], title=title,
                 location=clean(row.get("location"), 500), department=clean(row.get("department")),
