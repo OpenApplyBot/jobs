@@ -26,8 +26,8 @@ if ((push)); then
   git add -- data/jobs.json data/reports/ data/collections/ data/verified-job-details.json
   if ! git diff --cached --quiet; then
     git commit -m "data: refresh public jobs and scrape report"
-    git push origin main
   fi
+  git push origin main
 fi
 
 if ((deploy)); then

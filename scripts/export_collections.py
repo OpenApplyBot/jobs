@@ -29,5 +29,7 @@ def generate(data, jobs, timestamp):
             lines.append(f"| {md(j['title'])} | {md(j['company'])} | {md(j.get('location'))} | [Apply]({url}) |")
         if not rows: lines.append("\nNo matching recent listings in this snapshot.")
         (out/(slug+".md")).write_text("\n".join(lines)+"\n",encoding="utf-8")
+    fresh_interns=sorted([j for j in jobs if is_internship(j)],key=lambda j:j.get("posted_at") or "",reverse=True)[:50]
+    (out/"top-50-internships.md").write_text("# Latest internships\n\n"+timestamp+"\n\n"+"\n".join("- "+md(j["title"])+" — "+md(j["company"])+" · "+md(j.get("location"))+" · [Official listing]("+quote(j["url"],safe=":/?&=%#;+@!,$~")+")" for j in fresh_interns)+"\n\n"+ORIGIN+"/internships/latest/\n",encoding="utf-8")
     recent=sorted(jobs,key=lambda j:j.get("first_seen") or "",reverse=True)[:10]
     (out/"digest.txt").write_text("OpenApplyBot — latest observed opportunities\n"+timestamp+"\n\n"+"\n\n".join(j["title"]+" — "+j["company"]+"\n"+j["url"] for j in recent)+"\n\n"+ORIGIN+"/\n",encoding="utf-8")

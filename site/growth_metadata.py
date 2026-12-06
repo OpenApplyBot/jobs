@@ -11,7 +11,8 @@ def normalize(job):
     city=next((name for name,aliases in CITIES.items() if any(word(loc,x) for x in aliases)),"")
     # Short country codes are recognized only as standalone uppercase labels.
     country=next((name for name,aliases in COUNTRIES.items() if any((x.upper() in re.split(r"[,;/\s]+",loc) if len(x)<=2 else word(loc,x)) for x in aliases)),"")
-    if city and city!="Hyderabad" and not country:country="India"
+    if city and city not in ("Hyderabad","Delhi") and not country:country="India"
+    if city and country and country!="India":city=""
     j["city"]=city
     j["country"]=country
     j["location_search"]=" ".join([loc,city,country]+list(CITIES.get(city,())))

@@ -37,14 +37,22 @@ def authorized_details(row,projected,policy,now):
     if not isinstance(address,dict) or not re.fullmatch(r"[A-Z]{2}",str(address.get("addressCountry",""))) or not address.get("addressLocality"):return None
     desc=plain(obj.get("description"))
     if not 100<=len(desc)<=30000:return None
-    # Reject contact emails and telephone-like strings from automatic publication.
+    # Reject embedded contact emails from automatic publication.
     if re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",desc):return None
-    out={"redistribution_allowed":True,"source_url":projected["url"],"datePosted":posted,"description":desc,"address":{k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}}
+    out={"redistribution_allowed":True,"automatic":True,"source_url":projected["url"],"datePosted":posted,"description":desc,"address":{k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}}
+    batches=set()
+    for match in re.finditer(r"\b(?:graduating|graduation|graduation year|batch of|class of)\s*(?:in\s+|of\s+|:\s*)?((?:20[2-4]\d)(?:\s*(?:,|/|or|and)\s*20[2-4]\d)*)",desc,re.I):
+        batches.update(int(x) for x in re.findall(r"20[2-4]\d",match.group(1)))
+    if batches:out["graduation_batches"]=sorted(batches)
+    if re.search(r"\b(?:this is a paid internship|paid internship program|internship is paid)\b",desc,re.I) and not re.search(r"\b(?:unpaid|not paid)\b",desc,re.I):out["paid"]=True
+    if re.search(r"\boff[- ]campus (?:hiring|recruitment|drive)\b",desc,re.I):out["off_campus"]=True
+    if re.search(r"\b(?:we (?:offer|provide) (?:visa |work visa )sponsorship|visa sponsorship is available)\b",desc,re.I) and not re.search(r"\b(?:no sponsorship|not sponsor|not available|cannot sponsor)\b",desc,re.I):out["visa_sponsorship"]=True
     valid=obj.get("validThrough")
     if valid:
         try:
             expiry=datetime.fromisoformat(str(valid).replace("Z","+00:00"))
             if expiry.tzinfo is None:return None
             out["validThrough"]=expiry.isoformat()
+            out["deadline"]=expiry.date().isoformat()
         except ValueError:return None
     return out

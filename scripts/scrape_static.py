@@ -124,7 +124,11 @@ def fetch(source, timeout):
             if not x:continue
             x=normalize(x)
             details=authorized_details(row,x,policy,now())
-            if details:x["_authorized_details"]=details;x["posted_date_verified"]=True
+            if details:
+                x["_authorized_details"]=details
+                x["posted_date_verified"]=True
+                for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline"):
+                    if key in details:x[key]=details[key]
             valid.append(x)
         return source, ("ok" if valid else "empty_unconfirmed"), valid
     except subprocess.TimeoutExpired:
@@ -156,7 +160,8 @@ def collect(args):
         # Recover recent published state if the laptop database is new.
         snapshot = DATA / "jobs.json"
         if snapshot.exists():
-            for row in json.loads(snapshot.read_text()).get("jobs", []):
+            old_snapshot=json.loads(snapshot.read_text())
+            for row in old_snapshot.get("jobs", [])+old_snapshot.get("unverified",[]):
                 db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
                 db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
                            (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
@@ -166,7 +171,7 @@ def collect(args):
                 for row in unique.values():
                     detail=row.pop("_authorized_details",None)
                     if detail:verified[row["id"]]=detail
-                    elif row["id"] in verified and verified[row["id"]].get("source_url")!=row["url"]:verified.pop(row["id"],None)
+                    elif row["id"] in verified and (verified[row["id"]].get("automatic") or verified[row["id"]].get("source_url")!=row["url"]):verified.pop(row["id"],None)
                     db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row["first_seen"]))
                     row["first_seen"] = db.execute("SELECT first_seen FROM discoveries WHERE id=?",(row["id"],)).fetchone()[0]
                     db.execute("INSERT INTO jobs VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,payload=excluded.payload",
@@ -187,7 +192,8 @@ def collect(args):
         if row["last_seen"]>=cutoff:active.append(row)
         else:unverified.append(dict(row,lifecycle="unverified"))
     jobs=active
-    verified={k:v for k,v in verified.items() if k in {j["id"] for j in jobs}}
+    active_ids={j["id"] for j in jobs}
+    verified={k:v for k,v in verified.items() if k in active_ids}
     finished = stamp()
     report = dict(started_at=started, finished_at=finished, sources=len(sources),
                   successful=sum(x["status"]=="ok" for x in results), published=len(jobs), unverified=len(unverified), results=results)
