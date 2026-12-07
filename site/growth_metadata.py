@@ -8,6 +8,19 @@ def word(text,term):
 def normalize(job):
     j=dict(job)
     loc=j.get("location") or ""
+    if not isinstance(loc,str):loc=""
+    # Strip leaked serialized schema.org country objects without guessing unknown fields.
+    loc=re.sub(r",?\s*\{[^{}]*['\"]@type['\"]\s*:\s*['\"]Country['\"][^{}]*\}", "", loc)
+    parts=[p.strip() for p in loc.split(",") if p.strip() and p.strip().lower() not in ("undefined","null","none")]
+    country_codes={"IN":"India","US":"United States","GB":"United Kingdom","UK":"United Kingdom","SE":"Sweden","DE":"Germany","FR":"France","CA":"Canada","AU":"Australia","SG":"Singapore","CN":"China","JP":"Japan","NL":"Netherlands","IE":"Ireland"}
+    if parts and parts[-1].upper() in country_codes and len(parts[-1])==2:parts[-1]=country_codes[parts[-1].upper()]
+    loc=", ".join(parts)
+    j["location"]=loc
+    employment=j.get("employment_type")
+    if isinstance(employment,str):
+        key=re.sub(r"[^a-z]","",employment.lower())
+        types={"fulltime":"Full-time","parttime":"Part-time","intern":"Internship","internship":"Internship","contract":"Contract","contractor":"Contract","temporary":"Temporary","fixedterm":"Temporary","apprentice":"Apprenticeship","apprenticeship":"Apprenticeship"}
+        j["employment_type"]=types.get(key,employment.strip())
     city=next((name for name,aliases in CITIES.items() if any(word(loc,x) for x in aliases)),"")
     # Short country codes are recognized only as standalone uppercase labels.
     country=next((name for name,aliases in COUNTRIES.items() if any((x.upper() in re.split(r"[,;/\s]+",loc) if len(x)<=2 else word(loc,x)) for x in aliases)),"")
