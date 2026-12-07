@@ -3,7 +3,7 @@ const {candidates,matcher,bucket,run}=require("../assets/catalog-worker.js");
 (async()=>{
  const f={q:"python",scope:"",now:Date.parse("2026-12-07T00:00:00Z"),hidden:[],viewed:[],watched:[],saved:[],applied:[],company:[],kind:[],mode:[],level:[],sort:"relevance"};
  const j={id:"a",title:"Python Engineer",company:"Example",last_seen:"2026-12-07T00:00:00Z",first_seen:"2026-12-07T00:00:00Z"};
- assert.notEqual(matcher(f)(j),null);assert.equal(matcher(f)({...j,title:"Java Engineer"}),null);
+ assert.notEqual(matcher(f)(j),null);assert.notEqual(matcher({...f,geo:["City|Pune"],department:["Engineering"]})({...j,location_choices:["City|Pune","Country|India"],department:"Engineering"}),null);assert.equal(matcher({...f,geo:["City|Mumbai"]})({...j,location_choices:["City|Pune"]}),null);assert.equal(matcher(f)({...j,title:"Java Engineer"}),null);
  const buckets=Array.from({length:64},(_,i)=>String(i));
  const data={};for(const g of ["pyt","yth","tho","hon"]){(data[bucket(g)]??={})[g]=[1]}
  const idx={files:["a","b","c"],search:{buckets,facets:[{}, {}, {}]}};

@@ -28,3 +28,11 @@ class ATSFactsTest(unittest.TestCase):
         self.assertIn("description",x)
         self.assertNotIn("datePosted",x)
         self.assertIn("experience_text",x)
+
+    def test_source_location_facets(self):
+        from discovery_metadata import location_choices
+        choices=location_choices({"address":{"addressCountry":"IN","addressRegion":"Maharashtra","addressLocality":"Pune"},"location":"Pune, India"})
+        self.assertIn("State / region|Maharashtra",choices)
+        self.assertIn("City|Pune",choices)
+        self.assertNotIn("State / region|India",choices)
+        self.assertEqual(location_choices({}),[])
