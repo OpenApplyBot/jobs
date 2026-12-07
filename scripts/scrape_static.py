@@ -19,6 +19,7 @@ sys.path.insert(0,str(ROOT/"site"))
 from job_classification import is_internship
 from growth_metadata import normalize
 from authorized_enrichment import authorized_details
+from ats_facts import public_facts, skills
 MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
 DATA = ROOT / "data"
 TTL = timedelta(days=3)
@@ -91,12 +92,14 @@ def project(row, source, at):
     kind = clean(row.get("employment_type"), 100)
     if is_internship({"title":title,"employment_type":kind}):
         kind = "Internship"
-    return dict(id=ident, company=company, company_slug=source["slug"], title=title,
+    projected=dict(id=ident, company=company, company_slug=source["slug"], title=title,
                 location=clean(row.get("location"), 500), department=clean(row.get("department")),
                 employment_type=kind, url=url, posted_at=date, last_seen=at, first_seen=at,
                 work_mode=next((x for x in ("Remote","Hybrid","On-site") if x.lower() in (clean(row.get("location"))+" "+title).lower()),"Unknown"),
                 level="Internship" if kind=="Internship" else "Entry level" if re.search(r"\b(junior|entry.level|graduate|fresher)\b",title,re.I) else "Senior" if re.search(r"\b(senior|staff|principal)\b",title,re.I) else "Unknown",
                 skills=[x for x in ("Python","Java","React","TypeScript","SQL","C++","PyTorch","Go","Rust","JavaScript") if re.search(r"(?<![\w])"+re.escape(x)+r"(?![\w])",title+" "+clean(row.get("department")),re.I)], compensation=clean(row.get("compensation_text"),200))
+    projected.update(public_facts(row,projected,at))
+    return projected
 
 def child(domain):
     sys.path.insert(0, str(ROOT / "backend"))
@@ -126,8 +129,9 @@ def fetch(source, timeout):
             details=authorized_details(row,x,policy,now())
             if details:
                 x["_authorized_details"]=details
-                x["posted_date_verified"]=True
-                for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline"):
+                if details.get("datePosted") and details.get("datePosted")==x.get("posted_at"):x["posted_date_verified"]=True
+                x["skills"]=skills(x["title"]+" "+x.get("department","")+" "+details["description"])
+                for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline","experience_text","education_text"):
                     if key in details:x[key]=details[key]
             valid.append(x)
         return source, ("ok" if valid else "empty_unconfirmed"), valid

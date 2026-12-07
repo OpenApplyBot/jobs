@@ -1,0 +1,30 @@
+import sys
+from pathlib import Path
+from datetime import datetime,timezone
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from ats_facts import public_facts
+from authorized_enrichment import authorized_details
+class ATSFactsTest(unittest.TestCase):
+    def test_greenhouse_dates(self):
+        job={"url":"https://boards.greenhouse.io/example/jobs/1","title":"Python Engineer","department":""}
+        x=public_facts({"raw_payload":{"updated_at":"2026-01-01"}},job,"2026-12-01")
+        self.assertEqual(x["posted_at"],"")
+        self.assertFalse(x["posted_date_verified"])
+        x=public_facts({"raw_payload":{"first_published":"2026-01-01"}},job,"2026-12-01")
+        self.assertTrue(x["posted_date_verified"])
+    def test_lever_salary(self):
+        job={"url":"https://jobs.lever.co/example/1","title":"Engineer"}
+        x=public_facts({"raw_payload":{"workplaceType":"hybrid","createdAt":1700000000000,"salaryRange":{"min":100000,"max":130000,"currency":"USD","interval":"per-year-salary"}}},job,"2026-12-01")
+        self.assertEqual(x["work_mode"],"Hybrid")
+        self.assertEqual(x["salary_min"],100000)
+        self.assertFalse(x["posted_date_verified"])
+    def test_permission_and_description_independent_of_schema(self):
+        job={"url":"https://jobs.lever.co/example/1","title":"Engineer","posted_at":""}
+        row={"source_job_id":"1","url":job["url"],"raw_payload":{"id":"1","hostedUrl":job["url"],"descriptionPlain":"This role requires at least 3 years of professional experience. A bachelor's degree is expected. Build and maintain reliable systems."}}
+        now=datetime.now(timezone.utc)
+        self.assertIsNone(authorized_details(row,job,{},now))
+        x=authorized_details(row,job,{"redistribution_allowed":True,"permission_reference":"fixture"},now)
+        self.assertIn("description",x)
+        self.assertNotIn("datePosted",x)
+        self.assertIn("experience_text",x)

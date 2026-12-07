@@ -5,6 +5,9 @@ Never invent dates from scrape time, eligibility from generic terms, or source p
 from html.parser import HTMLParser
 from datetime import date,datetime,timezone
 import re
+from html import unescape
+from urllib.parse import urlsplit
+from ats_facts import provider
 
 class Plain(HTMLParser):
     def __init__(self):
@@ -17,29 +20,45 @@ class Plain(HTMLParser):
     def handle_data(self,d):
         if not self.skip:self.parts.append(d)
 def plain(value):
-    p=Plain();p.feed(str(value or ""));return "\n".join(x.strip() for x in "".join(p.parts).splitlines() if x.strip())
+    p=Plain();p.feed(unescape(str(value or "")));return "\n".join(x.strip() for x in "".join(p.parts).splitlines() if x.strip())
 def authorized_details(row,projected,policy,now):
     if not isinstance(policy,dict) or policy.get("redistribution_allowed") is not True or not str(policy.get("permission_reference","")).strip():return None
     raw=row.get("raw_payload")
     if not isinstance(raw,dict):return None
     obj=raw
-    if obj.get("@type")!="JobPosting":return None
-    if str(obj.get("title","")).strip()!=projected["title"]:return None
-    raw_url=obj.get("url")
-    if raw_url!=projected["url"]:return None
-    posted=str(obj.get("datePosted") or "")[:10]
-    try:
-        if date.fromisoformat(posted)>now.date() or posted!=projected.get("posted_at"):return None
-    except ValueError:return None
-    loc=obj.get("jobLocation")
-    if not isinstance(loc,dict):return None
-    address=loc.get("address")
-    if not isinstance(address,dict) or not re.fullmatch(r"[A-Z]{2}",str(address.get("addressCountry",""))) or not address.get("addressLocality"):return None
-    desc=plain(obj.get("description"))
+    kind=provider(projected["url"])
+    schema=obj.get("@type")=="JobPosting" or isinstance(obj.get("@type"),list) and "JobPosting" in obj["@type"]
+    if schema:
+        if str(obj.get("title","")).strip()!=projected["title"] or obj.get("url")!=projected["url"]:return None
+        desc=plain(obj.get("description"))
+    elif kind=="greenhouse" and str(obj.get("id"))==str(row.get("source_job_id")) and obj.get("absolute_url")==row.get("url"):
+        desc=plain(obj.get("content"))
+    elif kind=="lever" and str(obj.get("id"))==str(row.get("source_job_id")) and obj.get("hostedUrl")==row.get("url"):
+        sections=[plain(obj.get("descriptionPlain") or obj.get("description"))]
+        for item in obj.get("lists") or []:
+            if isinstance(item,dict):sections.extend([plain(item.get("text")),plain(item.get("content"))])
+        sections.append(plain(obj.get("additionalPlain") or obj.get("additional")))
+        desc="\n\n".join(s for s in sections if s)
+    elif kind=="ashby" and str(obj.get("id") or obj.get("jobPostingId") or obj.get("jobId"))==str(row.get("source_job_id")):
+        desc=plain(obj.get("descriptionPlain") or obj.get("descriptionHtml") or obj.get("description"))
+    else:return None
     if not 100<=len(desc)<=30000:return None
-    # Reject embedded contact emails from automatic publication.
     if re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",desc):return None
-    out={"redistribution_allowed":True,"automatic":True,"source_url":projected["url"],"datePosted":posted,"description":desc,"address":{k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}}
+    out={"redistribution_allowed":True,"automatic":True,"source_url":projected["url"],"description":desc}
+    if schema or projected.get("posted_date_verified") is True:
+        posted=str(obj.get("datePosted") if schema else projected.get("posted_at") or "")[:10]
+        try:
+            if date.fromisoformat(posted)<=now.date() and posted==projected.get("posted_at"):out["datePosted"]=posted
+        except ValueError:pass
+    if schema:
+        loc=obj.get("jobLocation")
+        address=loc.get("address") if isinstance(loc,dict) else None
+        if isinstance(address,dict) and re.fullmatch(r"[A-Z]{2}",str(address.get("addressCountry",""))) and address.get("addressLocality"):
+            out["address"]={k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}
+    experience=re.search(r"\b(?:minimum of |at least )?(\d{1,2}(?:\s*[-–]\s*\d{1,2}|\+)?\s+years? of (?:professional |relevant |work )?experience)\b",desc,re.I)
+    if experience:out["experience_text"]=experience.group(1)
+    education=re.search(r"\b(?:bachelor['’]?s|master['’]?s|doctoral) degree\b",desc,re.I)
+    if education:out["education_text"]=education.group(0)
     batches=set()
     for match in re.finditer(r"\b(?:graduating|graduation|graduation year|batch of|class of)\s*(?:in\s+|of\s+|:\s*)?((?:20[2-4]\d)(?:\s*(?:,|/|or|and)\s*20[2-4]\d)*)",desc,re.I):
         batches.update(int(x) for x in re.findall(r"20[2-4]\d",match.group(1)))
@@ -47,7 +66,7 @@ def authorized_details(row,projected,policy,now):
     if re.search(r"\b(?:this is a paid internship|paid internship program|internship is paid)\b",desc,re.I) and not re.search(r"\b(?:unpaid|not paid)\b",desc,re.I):out["paid"]=True
     if re.search(r"\boff[- ]campus (?:hiring|recruitment|drive)\b",desc,re.I):out["off_campus"]=True
     if re.search(r"\b(?:we (?:offer|provide) (?:visa |work visa )sponsorship|visa sponsorship is available)\b",desc,re.I) and not re.search(r"\b(?:no sponsorship|not sponsor|not available|cannot sponsor)\b",desc,re.I):out["visa_sponsorship"]=True
-    valid=obj.get("validThrough")
+    valid=obj.get("validThrough") if schema else None
     if valid:
         try:
             expiry=datetime.fromisoformat(str(valid).replace("Z","+00:00"))
