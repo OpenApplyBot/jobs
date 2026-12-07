@@ -47,6 +47,13 @@ try{
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
   assert.equal(await page.locator("#results .job").count(),5);
   assert.equal(await page.locator("#results .apply").count(),0);
+  await page.locator('[data-filter-jump="kind"]').click();
+  await page.locator('#quick-filter-popover input[value="Internship"]').check();
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="2 demo jobs");
+  assert.equal(await page.locator('[data-filter-jump="kind"] .quick-count').textContent(),"1");
+  await page.locator("#quick-filter-popover .quick-clear").click();
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
+  await page.keyboard.press("Escape");
   await page.locator("#filter-toggle").click();
   await page.locator('[data-options-for="geo"] input[value="City|Pune"]').check();
   await page.locator("#filter-done").click();
