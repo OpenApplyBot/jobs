@@ -26,7 +26,7 @@ class ShardIndex:
         idx=len(self.facets)
         for term in terms:
             self.postings[term].append(idx)
-        self.facets.append({k:sorted({j.get(k) or ("Unknown" if k in ("work_mode","level") else "") for j in rows}) for k in ("company","employment_type","work_mode","level")})
+        self.facets.append({k:sorted({j.get(k) or ("Unknown" if k in ("work_mode","level","employment_type") else "Other / unclassified" if k=="category" else "") for j in rows}) for k in ("company","employment_type","work_mode","level","category")})
     def publish(self,out,prefix):
         buckets=[{} for _ in range(64)]
         for term,ids in self.postings.items():
@@ -39,6 +39,6 @@ class ShardIndex:
 SEARCH_FIELDS=("id","title","company","location","location_search","department","level",
                "work_mode","skills","employment_type","first_seen","last_seen","posted_at",
                "posted_date_verified","compensation","graduation_batches","off_campus",
-               "visa_sponsorship","is_internship","location_choices")
+               "visa_sponsorship","is_internship","location_choices","category")
 def compact_rows(rows):
     return [[bool(j.get(k)) if k=="compensation" else j.get(k) for k in SEARCH_FIELDS] for j in rows]

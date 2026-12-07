@@ -30,6 +30,7 @@ try{
   assert.equal(await page.locator('input[name="interest"][value="Resume matching"]').isChecked(),true);
   assert.equal(await page.locator("#waitlist-email").getAttribute("type"),"email");
   assert.equal(await page.locator("#waitlist-form button[type=submit]").isDisabled(),true);
+  for(const feature of ["applybot","tracker","resumes","inbox"]){await page.goto("http://127.0.0.1:8123/"+feature+"/");assert.equal(await page.locator(".feature-gate").count(),1);assert.equal(await page.locator(".feature-gate .primary").getAttribute("href"),"/sign-in/?feature="+feature)}
   await page.goto("http://127.0.0.1:8123/jobs/tracker/");
   assert.equal(await page.locator(".locked-workspace").count(),1);
   assert.equal(await page.locator("#tracker-board").count(),0);
