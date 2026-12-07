@@ -23,3 +23,7 @@ Listings are recently observed records, not guarantees of current vacancies. Che
 ## Existing material
 
 Original supplied brand-kit documents are retained as supplied; older proposed press copy may predate the software license decision. This NOTICE and LICENSE describe the current repository licensing scope. The maintainers must verify rights in any pre-existing contributions or third-party assets before licensing or redistributing them.
+
+## Lucide icons
+
+Selected SVG icons are vendored into the static product stylesheet from [Lucide](https://github.com/lucide-icons/lucide) at commit `e284334dbe0a2d4ec1d6656f829b9c86355b9d8a`, under the ISC license and applicable Feather notices. See `site/assets/THIRD-PARTY-LUCIDE.txt`.

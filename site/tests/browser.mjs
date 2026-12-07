@@ -1,6 +1,8 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
+import {mkdir,writeFile} from "node:fs/promises";
+import AxeBuilder from "@axe-core/playwright";
 const server=spawn("python3",["-m","http.server","8123","--directory","site/dist"],{stdio:"ignore"});
 let browser;
 try{
@@ -111,6 +113,24 @@ try{
   await page.locator("#jd").fill("Python SQL");
   await page.locator("#match").click();
   assert.match(await page.locator("#match-output").textContent(),/50%/);
-  assert.deepEqual(legacyRequests,[],"No current page may request legacy cache-prone asset/data aliases");
+  await mkdir("site/test-artifacts",{recursive:true});
+  const accessibility=[];
+  for(const [route,name] of [["/","home"],["/jobs/demo/","discovery"],["/jobs/demo/tracker/","tracker"],["/jobs/companies/","companies"],["/jobs/insights/","insights"],["/jobs/tools/","tools"],["/jobs/settings/","settings"],["/press/","press"]]){
+    for(const [width,height,device] of [[1440,900,"desktop"],[390,844,"mobile"]]){
+      await page.setViewportSize({width,height});
+      for(const theme of ["light","dark"]){
+        await page.goto("http://127.0.0.1:8123"+route);
+        await page.evaluate(t=>localStorage.setItem("openapply.theme",t),theme);
+        await page.reload();
+        await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+        if(name==="discovery")await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="5 demo jobs");
+        await page.screenshot({path:"site/test-artifacts/"+name+"-"+device+"-"+theme+".png",animations:"disabled"});
+        const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+        accessibility.push({route,device,theme,violations:results.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+      }
+    }
+  }
+  await writeFile("site/test-artifacts/accessibility.json",JSON.stringify(accessibility,null,2));
+    assert.deepEqual(legacyRequests,[],"No current page may request legacy cache-prone asset/data aliases");
   console.log("Browser smoke: demo, filter, save, compare, themes, mobile and career tool passed");
 }finally{await browser?.close();server.kill()}
