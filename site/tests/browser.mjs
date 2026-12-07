@@ -23,6 +23,12 @@ try{
   await page.goto("http://127.0.0.1:8123/sign-in/");
   assert.equal(await page.locator("#waitlist-form").count(),1);
   assert.equal(await page.locator("#waitlist-email").getAttribute("type"),"email");
+  assert.equal(await page.locator("#waitlist-form button[type=submit]").isDisabled(),true);
+  await page.goto("http://127.0.0.1:8123/jobs/tracker/");
+  assert.equal(await page.locator(".locked-workspace").count(),1);
+  assert.equal(await page.locator("#tracker-board").count(),0);
+  await page.goto("http://127.0.0.1:8123/jobs/?saved=1");
+  await page.waitForURL("**/sign-in/");
   await page.goto("http://127.0.0.1:8123/jobs/demo/");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
   assert.equal(await page.locator("#results .job").count(),5);
