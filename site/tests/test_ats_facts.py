@@ -46,3 +46,12 @@ class ATSFactsTest(unittest.TestCase):
         self.assertIn("Country|India",location_choices(result))
         self.assertEqual(result["salary_period"],"month")
         self.assertEqual(result["work_mode"],"Remote")
+
+    def test_workday_authorized_description(self):
+        job={"url":"https://example.wd1.myworkdayjobs.com/jobs/job/Engineer","title":"Engineer","posted_at":""}
+        row={"source_job_id":"R1","url":job["url"],"raw_payload":{"jobPostingInfo":{"jobReqId":"R1","title":"Engineer","jobDescription":"<h2>Requirements</h2><p>At least 3 years of professional experience building reliable distributed systems and supporting production services.</p><h2>Benefits</h2><p>Health insurance</p>"}}}
+        policy={"redistribution_allowed":True,"permission_reference":"fixture"}
+        self.assertIsNone(authorized_details(row,job,{},datetime.now(timezone.utc)))
+        result=authorized_details(row,job,policy,datetime.now(timezone.utc))
+        self.assertIn("description",result)
+        self.assertIn("Health insurance",result["benefits"])

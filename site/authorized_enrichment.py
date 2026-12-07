@@ -14,9 +14,10 @@ class Plain(HTMLParser):
         super().__init__(convert_charrefs=True);self.parts=[];self.skip=0
     def handle_starttag(self,t,a):
         if t in ("script","style"):self.skip+=1
-        if t in ("p","br","li","div"):self.parts.append("\n")
+        if t in ("p","br","li","div","h1","h2","h3","h4","h5","h6"):self.parts.append("\n")
     def handle_endtag(self,t):
         if t in ("script","style"):self.skip=max(0,self.skip-1)
+        if t in ("p","li","div","h1","h2","h3","h4","h5","h6"):self.parts.append("\n")
     def handle_data(self,d):
         if not self.skip:self.parts.append(d)
 def plain(value):
@@ -41,6 +42,15 @@ def authorized_details(row,projected,policy,now):
         desc="\n\n".join(s for s in sections if s)
     elif kind=="ashby" and str(obj.get("id") or obj.get("jobPostingId") or obj.get("jobId"))==str(row.get("source_job_id")):
         desc=plain(obj.get("descriptionPlain") or obj.get("descriptionHtml") or obj.get("description"))
+    elif kind=="workday":
+        detail=obj.get("jobPostingInfo")
+        if not isinstance(detail,dict) or str(detail.get("jobReqId") or "")!=str(row.get("source_job_id")) or str(detail.get("title") or "").strip()!=projected["title"]:return None
+        desc=plain(detail.get("jobDescription"))
+    elif kind=="smartrecruiters" and str(obj.get("id") or "")==str(row.get("source_job_id")) and obj.get("ref")==row.get("url"):
+        ad=obj.get("jobAd")
+        sections=ad.get("sections") if isinstance(ad,dict) else None
+        if not isinstance(sections,dict):return None
+        desc="\n\n".join(label+"\n"+plain(sections[key].get("text")) for key,label in (("jobDescription","Responsibilities"),("qualifications","Qualifications"),("additionalInformation","Additional information")) if isinstance(sections.get(key),dict) and sections[key].get("text"))
     else:return None
     if not 100<=len(desc)<=30000:return None
     if re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",desc):return None
@@ -57,7 +67,7 @@ def authorized_details(row,projected,policy,now):
             out["address"]={k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}
     # Only extract explicit headings from an authorized description; no generated claims.
     current=None
-    headings={"requirements":"requirements","qualifications":"requirements","minimum qualifications":"requirements","responsibilities":"responsibilities","what you will do":"responsibilities","benefits":"benefits","what we offer":"benefits"}
+    headings={"requirements":"requirements","qualifications":"requirements","minimum qualifications":"requirements","required qualifications":"requirements","preferred qualifications":"requirements","responsibilities":"responsibilities","key responsibilities":"responsibilities","what you will do":"responsibilities","benefits":"benefits","what we offer":"benefits","additional information":None,"about us":None}
     for line in desc.splitlines():
         key=line.strip().lower().rstrip(":")
         if key in headings:current=headings[key];continue

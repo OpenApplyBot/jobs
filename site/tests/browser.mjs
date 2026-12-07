@@ -38,7 +38,7 @@ try{
   assert.equal(await page.locator("#quick-filter-popover").evaluate(x=>x.matches(":popover-open")),true);
   await page.keyboard.press("Escape");
   await page.locator("#filter-toggle").click();
-  assert.ok(await page.locator("#filter-panel").evaluate(x=>Math.abs(x.getBoundingClientRect().right-innerWidth)<2));
+  await page.waitForFunction(()=>Math.abs(document.getElementById("filter-panel").getBoundingClientRect().right-innerWidth)<2);
   await page.keyboard.press("Escape");
   assert.equal(await page.locator('[aria-label^="Hide "]').count(),0);
   await page.goto("http://127.0.0.1:8123/jobs/?saved=1");

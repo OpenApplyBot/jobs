@@ -3,7 +3,7 @@ import json
 import os
 import re
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse, parse_qs
+from urllib.parse import urljoin, urlparse, parse_qs, urldefrag
 from .common import get, normalize, location_text, same_site, clean
 
 
@@ -111,6 +111,10 @@ def _anchor_job_rows(root, page, anchors):
         if not query_job_id and tail in {"jobs", "job", "careers", "career", "positions", "position", "openings", "opening", "search"}:
             continue
         title = clean(anchor.get("text") or anchor.get("title"))
+        location=department=None
+        if title:
+            labeled=re.fullmatch(r"(.+?)\s+Location:\s*(.+?)\s+Category:\s*(.+)",title,re.I)
+            if labeled:title,location,department=(part.strip() for part in labeled.groups())
         if not title or len(title) < 8 or len(title) > 220 or title.lower() in generic_labels:
             continue
         if re.search(r"^(?:apply now|learn more|view (?:all )?(?:jobs|positions|details)|read more)$", title, re.I):
@@ -120,7 +124,7 @@ def _anchor_job_rows(root, page, anchors):
             tail = segments[-2]
         job_id = str(query_job_id or tail or target)
         row = normalize(
-            job_id, title, target, company=company,
+            job_id, title, target, location=location, department=department, company=company,
             raw_payload={"source": "official_careers_html_anchor", "anchor_text": title},
             apply_url=target,
         )
@@ -167,7 +171,7 @@ def scrape(url):
                     job.get("occupationalCategory"), job.get("employmentType"),
                     job.get("description"), job.get("datePosted"),
                     org.get("name") if isinstance(org, dict) else None,
-                    raw_payload=job, apply_url=job.get("url"),
+                    raw_payload={**job,"url":urljoin(page,job.get("url") or page)}, apply_url=urljoin(page,job.get("url") or page),
                 )
                 if row:
                     out.append(row)
@@ -222,8 +226,10 @@ def scrape(url):
 
     # Structured JobPosting data always wins over the less detailed card fallback.
     structured = {row["source_job_id"]: row for row in out}
-    if structured:
-        for row in fallback:
-            structured.setdefault(row["source_job_id"], row)
-        return list(structured.values())
-    return list({row["source_job_id"]: row for row in fallback}.values())
+    urls={urldefrag(row["url"])[0].rstrip("/") for row in structured.values()}
+    for row in fallback:
+        key=urldefrag(row["url"])[0].rstrip("/")
+        if key not in urls and row["source_job_id"] not in structured:
+            structured[row["source_job_id"]]=row
+            urls.add(key)
+    return list(structured.values())

@@ -7,7 +7,7 @@ from math import isfinite
 SKILLS=("Python","Java","JavaScript","TypeScript","SQL","C++","C#",".NET","Go","Rust","Kotlin","Swift","React","Angular","Vue","Node.js","FastAPI","Django","Flask","PostgreSQL","MySQL","Redis","Docker","Kubernetes","AWS","Azure","GCP","Terraform","GraphQL","Selenium","Playwright","Machine Learning","Deep Learning","PyTorch","TensorFlow","Excel","Tableau","Power BI","SAP","Salesforce","Figma","AutoCAD","Linux","DevOps","Cybersecurity")
 def provider(url):
     host=urlsplit(url).hostname or ""
-    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters")):
+    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters"),("myworkdayjobs.com","workday")):
         if host==suffix or host.endswith("."+suffix):return name
     return ""
 def date_value(value,at):
@@ -63,6 +63,13 @@ def public_facts(row,job,at):
         out["posted_at"]=""
         date=date_value(raw.get("publishedAt") or raw.get("publishedDate"),at)
         if date:out["source_published_at"]=date
+    if kind=="workday":
+        detail=raw.get("jobPostingInfo")
+        if isinstance(detail,dict):
+            time_type=detail.get("timeType")
+            if isinstance(time_type,str) and time_type.strip():out["employment_type"]=time_type.strip()[:100]
+            family=detail.get("jobFamily")
+            if isinstance(family,str) and family.strip():out["department"]=family.strip()[:150]
     if kind=="smartrecruiters":
         loc=raw.get("location")
         if isinstance(loc,dict):
