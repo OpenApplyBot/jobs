@@ -85,7 +85,7 @@ def main():
             if count:
                 source["verification_status"]="Passed local live scrape test ("+stamp()[:10]+")"
                 passed.append(source)
-    report=ROOT/"data/active/source-expansion-report.json"
+    report=Path.home()/".local/share/openapplybot/source-expansion-report.json"
     atomic(report,{"checked":len(sources),"passed":len(passed),"results":results})
     if args.activate and passed:
         active=json.loads(MANIFEST.read_text())

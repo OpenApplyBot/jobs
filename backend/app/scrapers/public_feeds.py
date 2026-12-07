@@ -6,8 +6,10 @@ from .common import get, normalize, clean
 
 HOSTS={"personio":("jobs.personio.de","jobs.personio.com"),"breezy":("breezy.hr",),"bamboohr":("bamboohr.com",),"teamtailor":("teamtailor.com",),"rippling":("ats.rippling.com",)}
 def identify(url):
-    p=urlsplit(url)
-    if p.scheme!="https" or p.username or p.password or p.port not in (None,443):return None
+    try:
+        p=urlsplit(url)
+        if p.scheme!="https" or p.username or p.password or p.port not in (None,443):return None
+    except (TypeError,ValueError):return None
     h=p.hostname or ""
     for kind,suffixes in HOSTS.items():
         if any(h==s or h.endswith("."+s) for s in suffixes):

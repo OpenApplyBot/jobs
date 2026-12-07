@@ -73,7 +73,7 @@ The competitor also advertises Google, Meta, Apple and Amazon, plus LinkedIn, We
 
 `python3 scripts/expand_company_sources.py --activate --workers 3 --timeout 180`
 
-This validates dormant repository wrappers, checks public listing URLs against the existing allowlist, and appends only successful candidates to the local manifest. Sources with zero valid jobs remain unactivated. The report is local. Review the manifest diff before committing it. Run the usual local scraper afterward. This does not discover the competitor's private employer inventory or use its paid API.
+This validates dormant repository wrappers, checks public listing URLs against the existing allowlist, and appends only successful candidates to the local manifest. Sources with zero valid jobs remain unactivated. The report is local at ~/.local/share/openapplybot/source-expansion-report.json and survives a job-catalog reset. Review the manifest diff before committing it. Run the usual local scraper afterward. This does not discover the competitor's private employer inventory or use its paid API.
 
 ## Data fields
 

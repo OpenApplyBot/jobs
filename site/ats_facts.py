@@ -7,7 +7,7 @@ from math import isfinite
 SKILLS=("Python","Java","JavaScript","TypeScript","SQL","C++","C#",".NET","Go","Rust","Kotlin","Swift","React","Angular","Vue","Node.js","FastAPI","Django","Flask","PostgreSQL","MySQL","Redis","Docker","Kubernetes","AWS","Azure","GCP","Terraform","GraphQL","Selenium","Playwright","Machine Learning","Deep Learning","PyTorch","TensorFlow","Excel","Tableau","Power BI","SAP","Salesforce","Figma","AutoCAD","Linux","DevOps","Cybersecurity")
 def provider(url):
     host=urlsplit(url).hostname or ""
-    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters"),("myworkdayjobs.com","workday"),("jobs.personio.de","personio"),("jobs.personio.com","personio"),("breezy.hr","breezy"),("bamboohr.com","bamboohr"),("teamtailor.com","teamtailor"),("ats.rippling.com","rippling")):
+    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters"),("myworkdayjobs.com","workday"),("jobs.personio.de","personio"),("jobs.personio.com","personio"),("breezy.hr","breezy"),("bamboohr.com","bamboohr"),("teamtailor.com","teamtailor"),("ats.rippling.com","rippling"),("workable.com","workable"),("recruitee.com","recruitee")):
         if host==suffix or host.endswith("."+suffix):return name
     return ""
 def date_value(value,at):
@@ -88,6 +88,23 @@ def public_facts(row,job,at):
         m={"remote":"Remote","hybrid":"Hybrid","onsite":"On-site","on-site":"On-site"}.get(mode.lower())
         if m:out.update(work_mode=m,work_mode_source="ATS workplaceType")
     if kind=="ashby" and raw.get("isRemote") is True and not out.get("work_mode"):out.update(work_mode="Remote",work_mode_source="ATS isRemote")
+    if kind in ("workable","recruitee"):
+        addr={}
+        for key,src in (("addressLocality","city"),("addressRegion","state"),("addressCountry","country" if kind=="workable" else "country_code")):
+            value=raw.get(src)
+            if isinstance(value,str) and 0<len(value.strip())<=180:addr[key]=value.strip()
+        if addr:out["addresses"]=[addr]
+        if (kind=="workable" and raw.get("telecommuting") is True) or (kind=="recruitee" and raw.get("remote") is True):out.update(work_mode="Remote",work_mode_source=kind+" remote flag")
+        if kind=="recruitee" and raw.get("hybrid") is True:out.update(work_mode="Hybrid",work_mode_source="Recruitee hybrid flag")
+    if kind=="ashby":
+        comp=raw.get("compensation")
+        components=comp.get("summaryComponents") if isinstance(comp,dict) else None
+        if isinstance(components,list):
+            salary_components=[x for x in components if isinstance(x,dict) and str(x.get("compensationType","")).lower()=="salary"]
+            if len(salary_components)==1:
+                v=salary_components[0];low,high=v.get("minValue"),v.get("maxValue");currency=v.get("currencyCode");period={"year":"year","annual":"year","month":"month","hour":"hour"}.get(str(v.get("interval","")).lower())
+                if all(isinstance(x,(int,float)) and not isinstance(x,bool) and isfinite(x) and 0<=x<=1e9 for x in (low,high)) and low<=high and isinstance(currency,str) and re.fullmatch(r"[A-Z]{3}",currency) and period:
+                    out.update(salary_min=low,salary_max=high,salary_currency=currency,salary_period=period,compensation=f"{currency} {low:,.0f} – {high:,.0f} / {period}")
     salary=raw.get("salaryRange") if kind=="lever" else None
     if isinstance(salary,dict):
         low,high=salary.get("min"),salary.get("max")
