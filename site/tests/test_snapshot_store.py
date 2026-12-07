@@ -10,7 +10,7 @@ class SnapshotStoreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             rows=[{"id":"a"},{"id":"b"}]
-            write_snapshot(root,{"generated_at":"2026-01-01T00:00:00+00:00","jobs":rows,"unverified":[]})
+            write_snapshot(root,{"generated_at":"2026-01-01T00:00:00+00:00","jobs":iter(rows),"unverified":iter(())})
             result=read_snapshot(root)
             self.assertEqual(result["jobs"],rows)
             header=snapshot_header(root)

@@ -147,6 +147,7 @@ def fetch(source, timeout):
 def open_db(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
+    db.execute("PRAGMA temp_store=FILE")
     db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, last_seen TEXT NOT NULL, payload TEXT NOT NULL)")
     db.execute("CREATE INDEX IF NOT EXISTS jobs_seen_idx ON jobs(last_seen)")
     db.execute("CREATE TABLE IF NOT EXISTS discoveries (id TEXT PRIMARY KEY, first_seen TEXT NOT NULL)")
@@ -201,37 +202,55 @@ def collect(args):
                 results.append(dict(source=source["slug"], status=status, count=len(unique)))
                 print(f"[{len(results):04d}/{len(sources):04d}] {source['slug']:<30} {status:<18} {len(unique):>7,} jobs", flush=True)
         cutoff = (now()-TTL).isoformat(timespec="seconds")
-        # Missing or failed sources are never interpreted as proven closures.
         db.execute("DELETE FROM jobs WHERE last_seen < ?", ((now()-RETENTION).isoformat(timespec="seconds"),))
-        unique = {}
-        for (payload,) in db.execute("SELECT payload FROM jobs ORDER BY last_seen DESC,id"):
-            row=json.loads(payload)
-            unique.setdefault((row["company_slug"], row["url"]), row)
-    active=[];unverified=[]
-    for row in unique.values():
-        row=normalize(row)
-        if row["last_seen"]>=cutoff:active.append(row)
-        else:unverified.append(dict(row,lifecycle="unverified"))
-    jobs=active
-    active_ids={j["id"] for j in jobs}
-    verified={k:v for k,v in verified.items() if k in active_ids}
-    finished = stamp()
-    report = dict(started_at=started, finished_at=finished, sources=len(sources),
-                  successful=sum(x["status"]=="ok" for x in results), published=len(jobs), unverified=len(unverified), results=results)
-    # One append-only report per UTC day; no raw errors or environment data.
-    report_path = DATA / "active" / "reports" / (started[:10] + ".jsonl")
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    with report_path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(report, separators=(",", ":")) + "\n")
-    if args.fresh and report["successful"] < max(1, (len(sources)+1)//2):
-        raise SystemExit("Fresh scrape returned valid jobs for fewer than half the sources; previous public snapshot retained.")
-    if not report["successful"]:
-        raise SystemExit("No source returned valid listings; previous public snapshot retained.")
-    write_snapshot(DATA, dict(generated_at=finished, jobs=jobs, unverified=unverified))
-    atomic(verified_path,verified)
-    from export_collections import generate
-    generate(DATA/"active", jobs, finished)
-    print(f"Published {len(jobs)} recent records; report {report_path.relative_to(ROOT)}")
+        # Keep the large deduplication/sort in SQLite's disk-backed temporary storage.
+        db.execute("DROP TABLE IF EXISTS temp.snapshot_ids")
+        db.execute("""CREATE TEMP TABLE snapshot_ids AS
+            SELECT id,last_seen FROM (
+                SELECT id,last_seen,ROW_NUMBER() OVER (
+                    PARTITION BY json_extract(payload,'$.company_slug'),json_extract(payload,'$.url')
+                    ORDER BY last_seen DESC,id
+                ) AS n FROM jobs
+            ) WHERE n=1""")
+        db.execute("CREATE INDEX temp.snapshot_seen ON snapshot_ids(last_seen,id)")
+        published=db.execute("SELECT COUNT(*) FROM snapshot_ids WHERE last_seen>=?",(cutoff,)).fetchone()[0]
+        unverified=db.execute("SELECT COUNT(*) FROM snapshot_ids WHERE last_seen<?",(cutoff,)).fetchone()[0]
+        finished=stamp()
+        report=dict(started_at=started,finished_at=finished,sources=len(sources),
+                    successful=sum(x["status"]=="ok" for x in results),published=published,unverified=unverified,results=results)
+        report_path=DATA/"active"/"reports"/(started[:10]+".jsonl")
+        report_path.parent.mkdir(parents=True,exist_ok=True)
+        with report_path.open("a",encoding="utf-8") as f:
+            f.write(json.dumps(report,separators=(",",":"))+"\n")
+        if args.fresh and report["successful"] < max(1,(len(sources)+1)//2):
+            raise SystemExit("Fresh scrape returned valid jobs for fewer than half the sources; previous public snapshot retained.")
+        if not report["successful"]:
+            raise SystemExit("No source returned valid listings; previous public snapshot retained.")
+
+        def stream(active):
+            query="""SELECT j.payload FROM snapshot_ids s JOIN jobs j ON j.id=s.id
+                     WHERE s.last_seen """+(">=" if active else "<")+""" ?
+                     ORDER BY s.last_seen DESC,s.id"""
+            for (payload,) in db.execute(query,(cutoff,)):
+                row=normalize(json.loads(payload))
+                if not active:
+                    row["lifecycle"]="unverified"
+                yield row
+
+        # Only the small, authorized enrichment map is retained in Python memory.
+        if verified:
+            current={}
+            for row in stream(True):
+                if row["id"] in verified:
+                    current[row["id"]]=verified[row["id"]]
+            verified=current
+        manifest=write_snapshot(DATA,dict(generated_at=finished,jobs=stream(True),unverified=stream(False)))
+        if manifest["counts"]!={"jobs":published,"unverified":unverified}:
+            raise RuntimeError("Snapshot counts do not match deduplicated SQLite rows")
+        atomic(verified_path,verified)
+        from export_collections import generate
+        generate(DATA/"active",stream(True),finished)
+    print(f"Published {published} recent records; report {report_path.relative_to(ROOT)}")
 
 def main():
     parser = argparse.ArgumentParser()

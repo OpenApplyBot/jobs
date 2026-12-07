@@ -54,7 +54,7 @@ fresh(){
 case "$mode" in
   scrape)
     sync; setup
-    if [[ "${1:-}" == "--audit" ]]; then shift; PATH="$(dirname "$python_bin" | xargs realpath):$PATH" bash scripts/audit-scrapers-local.sh "$@"; exit; fi
+    if [[ "${1:-}" == "--audit" ]]; then shift; "$python_bin" scripts/audit_production.py "$@"; exit; fi
     rc=0; capacity || rc=$?
     if ((rc==10)); then fresh "$@"; elif ((rc==0)); then
       step "Scrape sources" "$python_bin" scripts/scrape_static.py --db "$db" "$@"

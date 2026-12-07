@@ -64,9 +64,10 @@ def write_snapshot(data, snapshot):
     parts, counts, keep = {}, {}, set()
     for kind in ("jobs", "unverified"):
         rows = snapshot.get(kind, [])
-        counts[kind] = len(rows)
+        counts[kind] = 0
         parts[kind] = []
         for batch in chunks(rows):
+            counts[kind] += len(batch)
             content = encode(batch)
             digest = hashlib.sha256(content).hexdigest()
             name = kind + "-" + digest + ".json"
@@ -80,3 +81,4 @@ def write_snapshot(data, snapshot):
     for p in (data/"active").glob("*.json"):
         if p.name not in keep and p.name not in {"manifest.json", "verified-job-details.json"}:
             p.unlink()
+    return manifest
