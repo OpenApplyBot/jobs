@@ -66,6 +66,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
   await page.keyboard.press("Escape");
   await page.locator("#filter-toggle").click();
+  await page.locator('[data-options-for="geo"] .geo-tabs button',{hasText:"City"}).click();
   await page.locator('[data-options-for="geo"] input[value="City|Pune"]').check();
   await page.locator("#filter-done").click();
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
