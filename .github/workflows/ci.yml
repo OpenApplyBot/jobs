@@ -66,6 +66,9 @@ jobs:
       - run: python3 scripts/benchmark_catalog.py --jobs 1000000
       - run: bash -n scripts/operator.sh
       - run: node --check site/assets/tracker.js
+      - run: node --check site/assets/product.js
+      - run: node --check site/assets/preferences.js
+      - run: python3 -m py_compile scripts/cache_company_icons.py
       - run: bash -n scripts/publish-static.sh
       - run: npm install --prefix site --no-save --no-package-lock playwright
       - run: npx --prefix site playwright install --with-deps chromium

@@ -65,6 +65,11 @@ try{
   assert.notEqual(await page.locator("html").getAttribute("data-theme"),theme);
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator("#mobile-nav-toggle").click();
+  assert.equal(await page.locator("#main-nav").isVisible(),true);
+  await page.locator("#mobile-nav-toggle").click();
+  assert.equal(await page.locator("#main-nav").isVisible(),false);
+  assert.equal(await page.locator(".mobile-bottom").isVisible(),true);
   assert.equal(await page.locator("#filter-panel").isVisible(),false);
   await page.locator("#filter-toggle").click();
   assert.equal(await page.locator("#filter-panel").isVisible(),true);
@@ -79,6 +84,9 @@ try{
   assert.equal(await page.locator(".tracker-card").count(),1);
   await page.locator(".tracker-card select").selectOption("interview");
   assert.equal(await page.locator('[data-stage="interview"] .tracker-card').count(),1);
+  await page.locator("#tracker-undo").click();
+  assert.equal(await page.locator('[data-stage="saved"] .tracker-card').count(),1);
+  await page.locator(".tracker-card select").selectOption("interview");
   await page.locator("#list-view").click();
   assert.equal(await page.locator("#tracker-board").evaluate(x=>x.classList.contains("list-mode")),true);
   await page.reload();
