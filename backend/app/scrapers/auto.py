@@ -208,6 +208,10 @@ def scrape(url, known_job_ids=None):
         parsed = urlparse(url)
         host = (parsed.hostname or "").lower()
 
+    if host in ("boards.greenhouse.io","job-boards.greenhouse.io","jobs.greenhouse.io"):
+        parts = [part for part in urlparse(url).path.split("/") if part]
+        if parts and parts[0] not in _SKIP_TOKENS and parts[0] != "embed":
+            return greenhouse.scrape(parts[0])
     if host == "jobs.ashbyhq.com":
         parts = [part for part in urlparse(url).path.split("/") if part]
         if parts:

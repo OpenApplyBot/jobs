@@ -13,7 +13,7 @@ CSV_RANK = 38
 PAGE_SIZE = max(1, min(100, int(os.getenv("APPLIED_MATERIALS_PAGE_SIZE", "20"))))
 MAX_PAGES = max(1, min(100, int(os.getenv("APPLIED_MATERIALS_MAX_PAGES", "2"))))
 
-def scrape(token: str | None = None):
+def _workday(token: str | None = None):
     output, seen = [], set()
     headers = {**HEADERS, "Accept": "application/json", "Content-Type": "application/json", "Origin": "https://amat.wd1.myworkdayjobs.com", "Referer": CAREERS_URL}
     with requests.Session() as session:
@@ -49,3 +49,14 @@ def scrape(token: str | None = None):
     if not output: raise RuntimeError("Applied Materials Workday API returned no normalized jobs")
     print(f"[Applied Materials] Complete: {len(output)} jobs")
     return output
+
+
+def scrape(token: str | None = None):
+    from .jsonld import scrape as html_scrape
+    try:
+        rows = _workday(token)
+        if rows:
+            return rows
+    except (requests.RequestException, ValueError, RuntimeError):
+        pass
+    return html_scrape("https://jobs.appliedmaterials.com/en/search-jobs")

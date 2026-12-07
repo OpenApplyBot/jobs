@@ -13,7 +13,7 @@
     "company_name": "Netflix",
     "slug": "netflix",
     "module": "netflix_com.py",
-    "official_careers_url": "https://jobs.netflix.com/",
+    "official_careers_url": "https://explore.jobs.netflix.net/careers?domain=netflix.com",
     "official_domain": "netflix.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -454,7 +454,7 @@
     "company_name": "Waymo",
     "slug": "waymo",
     "module": "waymo_com.py",
-    "official_careers_url": "https://waymo.com/careers",
+    "official_careers_url": "https://careers.withwaymo.com/jobs/search",
     "official_domain": "waymo.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -553,7 +553,7 @@
     "company_name": "GitHub",
     "slug": "github",
     "module": "github_com.py",
-    "official_careers_url": "https://github.careers/",
+    "official_careers_url": "https://www.github.careers/careers-home/jobs",
     "official_domain": "github.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -994,7 +994,7 @@
     "company_name": "CrowdStrike",
     "slug": "crowdstrike",
     "module": "crowdstrike_com.py",
-    "official_careers_url": "https://crowdstrike.com/careers",
+    "official_careers_url": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers",
     "official_domain": "crowdstrike.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1282,7 +1282,7 @@
     "company_name": "Darktrace",
     "slug": "darktrace",
     "module": "darktrace_com.py",
-    "official_careers_url": "https://darktrace.com/careers",
+    "official_careers_url": "https://darktrace.wd3.myworkdayjobs.com/DarktaceExternal",
     "official_domain": "darktrace.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },

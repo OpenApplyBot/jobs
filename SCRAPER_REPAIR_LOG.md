@@ -21,3 +21,7 @@ This log records code repairs and verification evidence. A source/ATS URL being 
 - Static Python syntax compilation was run successfully for the Canva, Figma, and Publicis Sapient module source after the first edits.
 - The live audit is **not yet complete**: the existing run is stuck in the old `Set up Python` step and checked out a commit from before the updated self-hosted workflow. Do not infer runtime success from the source verification.
 - Next step: run the current manual self-hosted audit against the latest `main`, then fix each reported `ERROR`, `EMPTY`, or invalid-row case and rerun the affected scraper.
+
+## December 7, 2026 — latest stored production report
+
+The report at data/reports/2026-12-06.jsonl recorded 115 successful sources out of 152, 37 empty/error/timeout. Fixed source-specific host approval for Netflix, GitHub, Waymo; updated Waymo, CrowdStrike and Darktrace routes using official links; added Applied Materials HTML fallback and Lyft board fallback; xAI now attempts only confirmed SpaceXSI roles from the redirected careers page rather than importing all SpaceX jobs. Generic Greenhouse URL dispatch and filtered-result diagnostics improved. Official URLs were verified, but these changes are not live-scraper PASS evidence. Run the full local audit and retry any remaining failures.

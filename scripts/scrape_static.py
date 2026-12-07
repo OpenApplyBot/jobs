@@ -68,10 +68,12 @@ def clean(value, size=300):
 
 ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com", "workable.com", "recruitee.com", "teamtailor.com", "icims.com", "jobvite.com", "oraclecloud.com", "successfactors.com", "phenompeople.com", "eightfold.ai", "ultipro.com", "careers-page.com")
 
+OFFICIAL_ALIASES = {"netflix": ("explore.jobs.netflix.net", "jobs.netflix.net"), "github": ("github.careers",), "waymo": ("careers.withwaymo.com",), "xai": ("spacexsi.com",)}
+
 def approved_host(url, source):
     host = urlsplit(url).hostname or ""
     official = source["official_domain"].lower().removeprefix("www.")
-    return any(host == suffix or host.endswith("." + suffix) for suffix in (official, *ATS_HOSTS))
+    return any(host == suffix or host.endswith("." + suffix) for suffix in (official, *OFFICIAL_ALIASES.get(source.get("slug"), ()), *ATS_HOSTS))
 
 def project(row, source, at):
     if not isinstance(row, dict):
@@ -136,7 +138,7 @@ def fetch(source, timeout):
                 for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline","experience_text","education_text"):
                     if key in details:x[key]=details[key]
             valid.append(x)
-        return source, ("ok" if valid else "empty_unconfirmed"), valid
+        return source, ("ok" if valid else "filtered_unconfirmed" if rows else "empty_unconfirmed"), valid
     except subprocess.TimeoutExpired:
         return source, "timeout", []
     except (subprocess.CalledProcessError, ValueError, OSError):

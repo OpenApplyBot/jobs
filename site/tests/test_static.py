@@ -29,6 +29,11 @@ class ProjectionTest(unittest.TestCase):
     def test_unsafe_url(self):
         for url in ["javascript:alert(1)", "https://user:pass@example.org/jobs/1", "https://example.org/jobs?token=secret", "https://unrelated.test/jobs/1", "https://127.0.0.1/"]:
             self.assertIsNone(scrape.project(dict(self.row,url=url),self.source,self.at))
+    def test_employer_specific_alias(self):
+        source=dict(self.source,slug="github",official_domain="github.com")
+        self.assertTrue(scrape.approved_host("https://www.github.careers/careers-home/jobs/123",source))
+        self.assertFalse(scrape.approved_host("https://www.github.careers/careers-home/jobs/123",self.source))
+        self.assertFalse(scrape.approved_host("https://github.careers.evil.test/jobs/123",source))
     def test_explicit_ats(self):
         self.assertIsNotNone(scrape.project(dict(self.row,url="https://jobs.ashbyhq.com/example/123"),self.source,self.at))
 

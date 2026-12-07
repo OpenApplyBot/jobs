@@ -122,6 +122,12 @@
     "bayer.com": "https://bayer.eightfold.ai/careers?query=&location=&hl=en",
     "inditexpeople.com": "https://www.inditexpeople.com/us/en/joinus/offers",
     "coke.wd1.myworkdayjobs.com": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
-    "seeacareerwithus.com": "https://www.seeacareerwithus.com/search-jobs#search-results"
+    "seeacareerwithus.com": "https://www.seeacareerwithus.com/search-jobs#search-results",
+    "crowdstrike.com": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers",
+    "darktrace.com": "https://darktrace.wd3.myworkdayjobs.com/DarktaceExternal",
+    "waymo.com": "https://careers.withwaymo.com/jobs/search",
+    "github.com": "https://www.github.careers/careers-home/jobs",
+    "appliedmaterials.com": "https://jobs.appliedmaterials.com/en/search-jobs",
+    "f5.com": "https://www.f5.com/company/careers"
   }
 }
