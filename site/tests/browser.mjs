@@ -34,6 +34,13 @@ try{
   const gutter=await page.locator("main").evaluate(n=>({left:n.getBoundingClientRect().left,right:innerWidth-n.getBoundingClientRect().right}));assert.ok(Math.abs(gutter.left-gutter.right)<2);
   assert.equal(await page.locator(".compact-toolbar").count(),1);
   assert.equal(await page.locator(".result-sort #sort").count(),1);
+  await page.locator('[data-filter-jump="kind"]').click();
+  assert.equal(await page.locator("#quick-filter-popover").evaluate(x=>x.matches(":popover-open")),true);
+  await page.keyboard.press("Escape");
+  await page.locator("#filter-toggle").click();
+  assert.ok(await page.locator("#filter-panel").evaluate(x=>Math.abs(x.getBoundingClientRect().right-innerWidth)<2));
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator('[aria-label^="Hide "]').count(),0);
   await page.goto("http://127.0.0.1:8123/jobs/?saved=1");
   await page.waitForURL("**/sign-in/");
   await page.goto("http://127.0.0.1:8123/jobs/demo/");
