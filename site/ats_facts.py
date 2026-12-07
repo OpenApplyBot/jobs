@@ -7,7 +7,7 @@ from math import isfinite
 SKILLS=("Python","Java","JavaScript","TypeScript","SQL","C++","C#",".NET","Go","Rust","Kotlin","Swift","React","Angular","Vue","Node.js","FastAPI","Django","Flask","PostgreSQL","MySQL","Redis","Docker","Kubernetes","AWS","Azure","GCP","Terraform","GraphQL","Selenium","Playwright","Machine Learning","Deep Learning","PyTorch","TensorFlow","Excel","Tableau","Power BI","SAP","Salesforce","Figma","AutoCAD","Linux","DevOps","Cybersecurity")
 def provider(url):
     host=urlsplit(url).hostname or ""
-    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters"),("myworkdayjobs.com","workday")):
+    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters"),("myworkdayjobs.com","workday"),("jobs.personio.de","personio"),("jobs.personio.com","personio"),("breezy.hr","breezy"),("bamboohr.com","bamboohr"),("teamtailor.com","teamtailor"),("ats.rippling.com","rippling")):
         if host==suffix or host.endswith("."+suffix):return name
     return ""
 def date_value(value,at):
@@ -63,6 +63,14 @@ def public_facts(row,job,at):
         out["posted_at"]=""
         date=date_value(raw.get("publishedAt") or raw.get("publishedDate"),at)
         if date:out["source_published_at"]=date
+    if kind in ("personio","breezy","bamboohr","teamtailor","rippling") and raw.get("provider")==kind and raw.get("url")==row.get("url") and str(raw.get("id"))==str(row.get("source_job_id")):
+        addresses=[]
+        for addr in (raw.get("addresses") or [])[:30]:
+            if isinstance(addr,dict):
+                safe={k:v.strip() for k,v in addr.items() if k in ("addressLocality","addressRegion","addressCountry") and isinstance(v,str) and 0<len(v.strip())<=180}
+                if safe:addresses.append(safe)
+        if addresses:out["addresses"]=addresses
+        if raw.get("work_mode") in ("Remote","Hybrid","On-site"):out.update(work_mode=raw["work_mode"],work_mode_source=kind+" explicit workplace")
     if kind=="workday":
         detail=raw.get("jobPostingInfo")
         if isinstance(detail,dict):

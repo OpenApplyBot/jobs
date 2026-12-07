@@ -42,6 +42,8 @@ def authorized_details(row,projected,policy,now):
         desc="\n\n".join(s for s in sections if s)
     elif kind=="ashby" and str(obj.get("id") or obj.get("jobPostingId") or obj.get("jobId"))==str(row.get("source_job_id")):
         desc=plain(obj.get("descriptionPlain") or obj.get("descriptionHtml") or obj.get("description"))
+    elif kind in ("personio","teamtailor") and obj.get("provider")==kind and str(obj.get("id"))==str(row.get("source_job_id")) and obj.get("url")==row.get("url") and obj.get("title")==projected["title"]:
+        desc=plain(obj.get("description"))
     elif kind=="workday":
         detail=obj.get("jobPostingInfo")
         if not isinstance(detail,dict) or str(detail.get("jobReqId") or "")!=str(row.get("source_job_id")) or str(detail.get("title") or "").strip()!=projected["title"]:return None

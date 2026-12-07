@@ -6,7 +6,7 @@ import json
 import re
 
 from .common import get
-from . import greenhouse, lever, ashby, smartrecruiters, workable, recruitee, jsonld, workday
+from . import greenhouse, lever, ashby, smartrecruiters, workable, recruitee, jsonld, workday, public_feeds
 
 # Keep this list explicit: only use a board token when it was actually present in
 # the employer's own page or its redirect target.
@@ -120,6 +120,11 @@ def _provider_targets(page_url, html):
         except (TypeError, ValueError):
             continue
 
+        feed=public_feeds.identify(candidate)
+        if feed:
+            key=("public_feed",feed[1])
+            if key not in seen:seen.add(key);found.append(key)
+            continue
         if any(host == suffix or host.endswith("." + suffix) for suffix in _GENERIC_JOB_HOSTS):
             key = ("jsonld", candidate.split("#", 1)[0])
             if key not in seen:
@@ -170,7 +175,9 @@ def _provider_targets(page_url, html):
 def _run_targets(targets):
     for provider, token in targets:
         try:
-            if provider == "jsonld":
+            if provider == "public_feed":
+                rows=public_feeds.scrape(token)
+            elif provider == "jsonld":
                 rows = jsonld.scrape(token)
             elif provider == "workday":
                 rows = workday.scrape(token)
@@ -209,6 +216,7 @@ def scrape(url, known_job_ids=None):
         parsed = urlparse(url)
         host = (parsed.hostname or "").lower()
 
+    if public_feeds.identify(url):return public_feeds.scrape(url)
     if host in ("boards.greenhouse.io","job-boards.greenhouse.io","jobs.greenhouse.io"):
         parts = [part for part in urlparse(url).path.split("/") if part]
         if parts and parts[0] not in _SKIP_TOKENS and parts[0] != "embed":
@@ -243,6 +251,10 @@ def scrape(url, known_job_ids=None):
 
         final_url = getattr(response, "url", None) or candidate
         final_host = _safe_host(final_url)
+        feed=public_feeds.identify(final_url)
+        if feed:
+            rows=_run_targets([("public_feed",feed[1])])
+            if rows:return rows
         if final_host.endswith(".myworkdayjobs.com"):
             rows = _run_targets([("workday", final_url)])
             if rows:

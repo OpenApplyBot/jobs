@@ -68,7 +68,7 @@ def public_url(value):
 def clean(value, size=300):
     return re.sub(r"\s+", " ", value).strip()[:size] if isinstance(value, str) else ""
 
-ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com", "workable.com", "recruitee.com", "teamtailor.com", "icims.com", "jobvite.com", "oraclecloud.com", "successfactors.com", "phenompeople.com", "eightfold.ai", "ultipro.com", "careers-page.com")
+ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com", "workable.com", "recruitee.com", "teamtailor.com", "icims.com", "jobvite.com", "oraclecloud.com", "successfactors.com", "phenompeople.com", "eightfold.ai", "ultipro.com", "careers-page.com", "jobs.personio.de", "jobs.personio.com", "breezy.hr", "bamboohr.com", "ats.rippling.com")
 
 OFFICIAL_ALIASES = {
     "netflix": ("jobs.netflix.net",), "github": ("github.careers",),
