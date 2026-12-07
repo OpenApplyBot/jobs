@@ -19,10 +19,19 @@ try{
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
   await page.locator("#filter-toggle").click();
   await page.locator("#mode").selectOption(["Remote","Hybrid"]);
+  // The SWE keyword is still active: filters across dimensions combine with AND.
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
+  assert.equal(await page.locator("#results .job").count(),1);
+  // Clear only the keyword. Remote and Hybrid within the same dimension combine with OR.
+  await page.locator("#query").fill("");
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="4 demo jobs");
   assert.equal(await page.locator("#results .job").count(),4);
+  assert.deepEqual(await page.locator("#mode").evaluate(s=>[...s.selectedOptions].map(o=>o.value)),["Remote","Hybrid"]);
   await page.locator("#reset").click();
+  await page.waitForFunction(()=>document.querySelector("#status").textContent==="5 demo jobs");
+  const firstTitle=await page.locator("#results .job-title-button").first().textContent();
   await page.locator("#results button").filter({hasText:"View opportunity"}).first().click();
-  assert.match(await page.locator("#desktop-preview .detail-title").textContent(),/Engineer/);
+  assert.equal(await page.locator("#desktop-preview .detail-title").textContent(),firstTitle);
   await page.locator("#results button").filter({hasText:"Save job"}).first().click();
   assert.equal(await page.locator("#saved-count").textContent(),"1");
   await page.locator("#saved").check();
