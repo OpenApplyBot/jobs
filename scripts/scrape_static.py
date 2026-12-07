@@ -148,14 +148,35 @@ def safe_error(stderr):
         codes=re.findall(r"\b([45]\d{2})\s+error responses",text,re.I)
     return {"exception": classes[-1] if classes else "child_exit", "http_status": int(codes[-1]) if codes else None}
 
-def fetch(source, timeout, diagnostics=None):
+def fetch(source, timeout, diagnostics=None, stop_event=None):
     diag = diagnostics if diagnostics is not None else {}
     diag.clear()
     try:
         with tempfile.TemporaryFile() as errors:
-            result = subprocess.run([sys.executable, __file__, "--child", source["official_domain"]],
-                                    stdout=subprocess.PIPE, stderr=errors,
-                                    timeout=timeout, check=False)
+            command=[sys.executable, __file__, "--child", source["official_domain"]]
+            if stop_event is None:
+                result=subprocess.run(command,stdout=subprocess.PIPE,stderr=errors,timeout=timeout,check=False)
+            else:
+                if stop_event.is_set():return source,"cancelled",[]
+                with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=errors,start_new_session=True) as proc:
+                    deadline=time.monotonic()+timeout
+                    try:
+                        while True:
+                            if stop_event.is_set():
+                                proc.kill(); proc.communicate()
+                                return source,"cancelled",[]
+                            remaining=deadline-time.monotonic()
+                            if remaining<=0:raise subprocess.TimeoutExpired(command,timeout)
+                            try:
+                                stdout,_=proc.communicate(timeout=min(.25,remaining))
+                                break
+                            except subprocess.TimeoutExpired:
+                                continue
+                    except BaseException:
+                        if proc.poll() is None:proc.kill()
+                        proc.communicate()
+                        raise
+                    result=subprocess.CompletedProcess(command,proc.returncode,stdout)
             if result.returncode:
                 errors.seek(max(0, errors.tell() - 32768))
                 diag.update(safe_error(errors.read(32768)))
