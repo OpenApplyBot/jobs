@@ -13,6 +13,7 @@ from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_b
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
 from snapshot_store import read_snapshot
+from shard_search import ShardIndex
 from social_cards import card as social_card
 from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
@@ -62,7 +63,7 @@ def enrich(j):
 jobs = [enrich(j) for j in snapshot["jobs"] if fresh(j) and not j.get("demo") and not verified_expired(j,verified.get(j["id"]),now)]
 jobs.sort(key=lambda j: (j.get("posted_at") or "",j["last_seen"],j["id"]), reverse=True)
 # Cap generated detail pages to preserve headroom for Cloudflare's 20k-file limit.
-detail_limit = min(14000, max(1000, 14000 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
+detail_limit = min(14000, max(1000, 13500 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
 detail_ids = {j["id"] for j in jobs[:detail_limit]}
 if OUT.exists():
     shutil.rmtree(OUT)
@@ -153,16 +154,27 @@ for i in range(0,len(detail_rows),100):
 for j in jobs:
     if j["id"] in detail_rows:j["description_feed"]=detail_rows[j["id"]]["feed"]
 # Pin each discovery page to one complete snapshot.
-shard_files=[]
-for i in range(0,len(jobs),500):
-    chunk=[dict(j,detail=link(j)) for j in jobs[i:i+500]]
-    shard_files.append(json_asset(OUT,f"jobs-{i//500}.json",chunk))
-feed_url=json_asset(OUT,"index.json",dict(count=len(jobs),shards=len(shard_files),files=shard_files,generated_at=snapshot.get("generated_at"),facets={"company":sorted({j["company"] for j in jobs}),"employment_type":sorted({j.get("employment_type") or "" for j in jobs})}))
+def build_feed(rows,prefix):
+    # For the large catalog, default browsing follows discovery order.
+    large=len(rows)>10000
+    if large:
+        rows=sorted(rows,key=lambda j:(j.get("first_seen") or "",j["id"]),reverse=True)
+    search=ShardIndex() if large else None
+    files=[]
+    for i in range(0,len(rows),500):
+        batch=rows[i:i+500]
+        chunk=[dict(j,detail=link(j)) for j in batch]
+        files.append(json_asset(OUT,f"{prefix}-{i//500}.json",chunk,alias=not large))
+        if search:search.add(batch)
+    meta=dict(count=len(rows),shards=len(files),files=files,generated_at=snapshot.get("generated_at"),
+              oldest_seen=min((j["last_seen"] for j in rows),default=""),
+              facets={"company":sorted({j["company"] for j in rows}),"employment_type":sorted({j.get("employment_type") or "" for j in rows})})
+    if search:meta["search"]=search.publish(OUT,prefix)
+    name="index.json" if prefix=="jobs" else "internships-index.json"
+    return json_asset(OUT,name,meta)
+feed_url=build_feed(jobs,"jobs")
 intern_rows=[j for j in jobs if j.get("is_internship") is True]
-intern_files=[]
-for i in range(0,len(intern_rows),500):
-    intern_files.append(json_asset(OUT,f"internships-{i//500}.json",[dict(j,detail=link(j)) for j in intern_rows[i:i+500]]))
-intern_feed_url=json_asset(OUT,"internships-index.json",dict(count=len(intern_rows),shards=len(intern_files),files=intern_files,generated_at=snapshot.get("generated_at"),facets={"company":sorted({j["company"] for j in intern_rows}),"employment_type":["Internship"]}))
+intern_feed_url=build_feed(intern_rows,"internships")
 def cards(rows):
     return "".join(f'<article class="job" data-seen="{e(j["last_seen"])}"><div class="mark" aria-hidden="true">{e(j["company"][:2].upper())}{favicon(j)}</div><div><p class="company">{e(j["company"])}</p><h3><a href="{e(link(j))}">{e(j["title"])}</a></h3><p class="muted">{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Type not supplied")}</p></div><div class="actions"><a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Apply ↗</a>{save_button(j)}</div></article>' for j in rows)
 def filters():
@@ -193,7 +205,7 @@ def discovery(title, desc, rows, demo=False, scope=""):
 <section class="searchbar" aria-label="Search jobs"><label for="query">Search jobs</label><input id="query" type="search" list="query-suggestions" autocomplete="off" placeholder="Search title, skill, company…"><datalist id="query-suggestions"></datalist><label for="location">Location</label><input id="location" placeholder="City, region or country" list="location-suggestions"><datalist id="location-suggestions"></datalist><label for="sort">Sort by</label><select id="sort"><option value="relevance">Best match</option><option value="new">Newest posted</option><option value="discovery">Newly discovered</option><option value="seen">Recently observed</option><option value="title">Title A–Z</option></select></section>
 <div class="quick filter-strip" aria-label="Quick filters"><button type="button" data-filter-jump="posted-age">Date posted ▾</button><button type="button" data-filter-jump="company">Company ▾</button><button type="button" data-filter-jump="mode">Workplace ▾</button><button type="button" data-filter-jump="level">Experience ▾</button><button type="button" data-filter-jump="kind">Employment type ▾</button><button id="filter-toggle" class="mobile-filter all-filters" aria-expanded="false" aria-controls="filter-panel">All filters</button><button data-quick="internship">Internships</button><button data-quick="entry">Entry level</button><button data-quick="remote">Remote</button><button data-quick="india">India</button><button data-quick="today">New today</button><button id="share-search">Share search ↗</button><button id="since-visit">New since last visit</button></div>
 <div class="overview-grid" aria-label="Snapshot overview"><button class="overview-stat" data-age=""><span>Discoverable jobs</span><strong>{len(rows):,}</strong><small>Browse all</small></button><button class="overview-stat" data-age="24"><span>Newly discovered</span><strong>{new24:,}</strong><small>Last 24 hours</small></button><a class="overview-stat" href="/companies/"><span>Companies</span><strong>{len(set(j["company"] for j in rows))}</strong><small>{'Sample employers' if demo else 'With recent listings'}</small></a><a class="overview-stat" href="{"/demo/tracker/" if demo else "/tracker/"}"><span>Your workspace</span><strong id="saved-count">0</strong><small>Saved applications</small></a></div>
-{filters()}<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout job-workspace"><section class="results" aria-label="Job results"><div class="result-head"><div><h2>Search results</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-worker="{asset_urls["/assets/search-worker.js"]}" data-feed="{demo_feed_url if demo else intern_feed_url if scope=="internship" else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript><div class="search-save-bar"><span>Save this search on your device</span><button id="save-search" role="switch" aria-checked="false" aria-label="Save this search"><span></span></button></div></section><aside id="desktop-preview" class="detail-pane" aria-label="Selected opportunity"><p class="muted">Select an opportunity to see its details.</p></aside></div><aside class="sponsor discovery-resources"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog><dialog id="job-preview" aria-labelledby="preview-title"><div class="panel-title"><h2 id="preview-title">Opportunity</h2><button id="close-preview">Close</button></div><div id="preview-body"></div></dialog>'''
+{filters()}<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout job-workspace"><section class="results" aria-label="Job results"><div class="result-head"><div><h2>Search results</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-worker="{asset_urls["/assets/search-worker.js"]}" data-catalog-worker="{asset_urls["/assets/catalog-worker.js"]}" data-feed="{demo_feed_url if demo else intern_feed_url if scope=="internship" else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript><div class="search-save-bar"><span>Save this search on your device</span><button id="save-search" role="switch" aria-checked="false" aria-label="Save this search"><span></span></button></div></section><aside id="desktop-preview" class="detail-pane" aria-label="Selected opportunity"><p class="muted">Select an opportunity to see its details.</p></aside></div><aside class="sponsor discovery-resources"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog><dialog id="job-preview" aria-labelledby="preview-title"><div class="panel-title"><h2 id="preview-title">Opportunity</h2><button id="close-preview">Close</button></div><div id="preview-body"></div></dialog>'''
 emit("/", "Find your next opportunity", "Discover employer-direct jobs, internships and free application tracking.", home(count,len(companies),snapshot.get("generated_at") or "Not yet published")+'<script defer src="/assets/legacy-search.js"></script>', True)
 emit("/jobs/", "Discover jobs", "Search recently observed employer vacancies and manage opportunities.", discovery("Discover jobs", "Search direct employer opportunities.", jobs, False), True, True)
 emit("/sign-in/", "Early access", "Request an invitation for upcoming advanced job search features.", waitlist()+'<script defer src="/assets/waitlist.js"></script>',False)

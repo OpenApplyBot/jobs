@@ -61,6 +61,9 @@ jobs:
       - run: bash -n scripts/deploy-pages.sh
       - run: node --input-type=module --check < site/assets/app.js
       - run: node --check site/assets/search-worker.js
+      - run: node --check site/assets/catalog-worker.js
+      - run: node site/tests/catalog-worker.cjs
+      - run: bash -n scripts/operator.sh
       - run: node --check site/assets/tracker.js
       - run: bash -n scripts/publish-static.sh
       - run: npm install --prefix site --no-save --no-package-lock playwright

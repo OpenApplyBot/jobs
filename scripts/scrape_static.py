@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import time
 import sys
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
@@ -179,7 +180,6 @@ def collect(args):
                     if result[1] == "ok":
                         return result
                     if attempt < args.retries:
-                        import time
                         time.sleep(min(15, 2 ** attempt))
                 return result
             futures=[pool.submit(retry,source) for source in sources]
@@ -220,6 +220,8 @@ def collect(args):
     report_path.parent.mkdir(parents=True, exist_ok=True)
     with report_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(report, separators=(",", ":")) + "\n")
+    if args.fresh and report["successful"] < max(1, (len(sources)+1)//2):
+        raise SystemExit("Fresh scrape returned valid jobs for fewer than half the sources; previous public snapshot retained.")
     if not report["successful"]:
         raise SystemExit("No source returned valid listings; previous public snapshot retained.")
     write_snapshot(DATA, dict(generated_at=finished, jobs=jobs, unverified=unverified))

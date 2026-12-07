@@ -41,6 +41,8 @@ def push_archive(folder, manifest):
         raise RuntimeError("Archive publication requires main")
     if git("diff","--cached","--name-only"):
         raise RuntimeError("Unrelated staged files: commit or unstage first")
+    if git("diff","--name-only"):
+        raise RuntimeError("Tracked working-tree changes: commit or stash before archive publication")
     # Conservative local estimate, not an authoritative remote quota.
     sizes=dict(line.split(": ",1) for line in git("count-objects","-v").splitlines() if ": " in line)
     existing=1024*(int(sizes.get("size","0"))+int(sizes.get("size-pack","0")))

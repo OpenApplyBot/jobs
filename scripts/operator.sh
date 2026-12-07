@@ -35,6 +35,8 @@ capacity(){
 }
 db="$state/jobs.sqlite3"
 fresh(){
+  local arg
+  for arg in "$@"; do if [[ "$arg" == "--sources" || "$arg" == --sources=* || "$arg" == "--db" || "$arg" == --db=* || "$arg" == "--fresh" ]]; then echo "[ERROR] Rollover requires a complete source run, not a partial or custom DB run"; return 1; fi; done
   local next="$state/jobs-fresh-$(date -u +%Y%m%dT%H%M%SZ)-$$.sqlite3"
   step "Scrape into new DB" "$python_bin" scripts/scrape_static.py --fresh --db "$next" "$@"
   if [[ -f "$db" ]]; then mv "$db" "$db.before-rollover-$(date -u +%Y%m%dT%H%M%SZ)-$$"; fi
