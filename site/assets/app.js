@@ -99,7 +99,7 @@ function showPreview(j,explicit=true){
 }
 $("close-preview").addEventListener("click",()=>$("job-preview").close());
 desktop.addEventListener("change",()=>{if(desktop.matches){if($("job-preview").open)$("job-preview").close();if(currentJob)showPreview(currentJob,false)}});
-function reset(){hiddenJobs.clear();put(prefix+"hidden.v1",[]);sinceVisit=false;$("since-visit").setAttribute("aria-pressed","false");applyParams(new URLSearchParams());change()}
+function reset(){clearTimeout(timer);hiddenJobs.clear();put(prefix+"hidden.v1",[]);sinceVisit=false;$("since-visit").setAttribute("aria-pressed","false");applyParams(new URLSearchParams());change()}
 $("reset").addEventListener("click",reset);
 $("since-visit").addEventListener("click",()=>{if(!previousVisit){$("status").textContent="First visit — come back after the next update.";return}sinceVisit=!sinceVisit;$("since-visit").setAttribute("aria-pressed",String(sinceVisit));change()});
 const drawer=$("filter-panel");

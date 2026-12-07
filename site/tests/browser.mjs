@@ -12,6 +12,9 @@ try{
   await page.goto("http://127.0.0.1:8123/");
   assert.equal(await page.locator(".landing-hero").count(),1);
   assert.equal(await page.locator("#results").count(),0);
+  assert.equal(await page.locator(".hero-search").getAttribute("action"),"/jobs/");
+  await page.goto("http://127.0.0.1:8123/?q=Python");
+  await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
   assert.equal(await page.locator("#waitlist-form").count(),1);
   assert.equal(await page.locator("#waitlist-email").getAttribute("type"),"email");
@@ -48,7 +51,9 @@ try{
   await page.locator("#saved").check();
   await page.locator("#filter-done").click();
   assert.equal(await page.locator("#results .job").count(),1);
+  await page.locator("#filter-toggle").click();
   await page.locator("#reset").click();
+  await page.locator("#filter-done").click();
   await page.locator("#results input[type=checkbox]").nth(0).check();
   await page.locator("#results input[type=checkbox]").nth(1).check();
   await page.locator("#compare").click();
@@ -62,6 +67,9 @@ try{
   assert.equal(await page.locator("#filter-panel").isVisible(),false);
   await page.locator("#filter-toggle").click();
   assert.equal(await page.locator("#filter-panel").isVisible(),true);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(()=>!document.getElementById("filter-panel").open);
+  await page.locator("#filter-toggle").click();
   await page.locator("#filter-done").click();
   await page.locator("#results .job-title-button").first().click();
   assert.equal(await page.locator("#job-preview").evaluate(x=>x.open),true);

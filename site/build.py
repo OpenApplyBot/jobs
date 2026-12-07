@@ -13,7 +13,7 @@ from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_b
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
 from social_cards import card as social_card
-from routes import route, links as route_links, redirects
+from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
 from brand_press import publish_kit, press_page
 from email.utils import format_datetime
@@ -89,7 +89,7 @@ def write(path, value):
     file.write_text(value, encoding="utf-8")
 def page(title, description, path, body, index=True, script=False, schema=None):
     canonical = ORIGIN + path
-    logical=path[5:] if path.startswith("/jobs/") and route(path[5:])==path else path
+    logical=path[5:] if path.startswith("/jobs/") and canonical_route(path[5:])==path else path
     discovery_page=path in ("/jobs/","/jobs/internships/","/jobs/demo/")
     private=logical.startswith(("/tracker/","/demo/","/tools/","/settings/","/sign-in/"))
     image=ORIGIN+(shared_social or asset_urls["/assets/social.svg"])
@@ -124,7 +124,7 @@ def page(title, description, path, body, index=True, script=False, schema=None):
         breadcrumbs=f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{e(title)}</span></nav>'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}{analytics}<meta property="og:type" content="website"><meta property="og:site_name" content="OpenApplyBot"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{e(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="OpenApplyBot — Discover, Apply, Track"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{e(image)}"><link rel="describedby" href="/llms.txt"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">{touch_icon}<link rel="stylesheet" href="/assets/brand/tokens.css"><link rel="stylesheet" href="/assets/style.css">{js}{jsonld}</head><body class="{'discovery-page' if discovery_page else 'landing-page' if path=='/' else 'standard-page'}"><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/">{nav_brand}</a><nav aria-label="Main"><a href="/jobs/">Jobs</a><a href="/internships/">Internships</a><a href="/off-campus/">Off-campus</a><a href="/companies/">Companies</a><a href="/insights/">Insights</a><a href="/tools/">Career tools</a><a href="/tracker/">Tracker</a><a href="/settings/">Settings</a><a class="nav-signin" href="/sign-in/">Sign in</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">◐</button></nav></header><main id="main">{breadcrumbs}{body}<div class="quick share-page" data-share-page{' hidden' if private or discovery_page else ""}><button type="button" data-native-share>Share page ↗</button><a class="secondary" data-whatsapp>WhatsApp</a><a class="secondary" data-telegram>Telegram</a></div>{sponsor}</main><footer><strong>OpenApplyBot</strong><span>Independent job discovery. Apply directly with employers.</span><nav aria-label="Footer"><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/feed.xml">RSS</a><a href="/data/">Open data</a><a href="/explore/">Job collections</a><a href="/alerts/">Alerts &amp; feeds</a><a href="/students/">Student resources</a><a href="/job-directory/">Job directory</a><a href="/demo/">Demo</a><a href="/about/">About & contact</a><a href="/press/">Press &amp; brand kit</a><a href="/unverified/">Unverified listings</a><a href="https://github.com/OpenApplyBot/jobs" rel="noopener">GitHub ↗</a></nav></footer></body></html>'''
 def emit(path, title, desc, body, index=True, script=False, schema=None):
-    path=route(path)
+    path=canonical_route(path)
     write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script,schema))
     if index:
         paths.append(path)

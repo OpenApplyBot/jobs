@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Notify IndexNow of changed canonical URLs after deployment. Dry run by default."""
-import argparse,json
+import argparse,json,sys
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"site"))
+from routes import route as canonical_route
 ORIGIN="https://openapplybot.pages.dev"
 STATE=Path.home()/".local/share/openapplybot/indexnow-state.json"
 USER_AGENT="OpenApplyBot-Indexing/1.0 (+https://openapplybot.pages.dev/about/)"
@@ -34,7 +36,7 @@ def main():
     key=current["key"]
     def valid(url):
         u=urlsplit(url)
-        return u.scheme=="https" and u.netloc==urlsplit(ORIGIN).netloc and not u.query and not u.fragment and not u.path.startswith(("/demo/","/tracker/"))
+        return u.scheme=="https" and u.netloc==urlsplit(ORIGIN).netloc and not u.query and not u.fragment and not u.path.startswith(("/demo/","/tracker/","/jobs/demo/","/jobs/tracker/","/jobs/settings/","/sign-in/"))
     urls={u:h for u,h in current["urls"].items() if valid(u)}
     prior=json.loads(STATE.read_text()) if STATE.exists() else {}
     removed=sorted(u for u in prior if valid(u) and u not in urls)
@@ -61,7 +63,9 @@ def main():
         try:
             with urlopen(site_request(u),timeout=15) as response:
                 body=response.read(100000)
-                if "noindex" in response.headers.get("X-Robots-Tag","").lower() or b'content="noindex' in body:confirmed.append(u)
+                destination=ORIGIN+canonical_route(urlsplit(u).path)
+                if destination!=u and destination in urls and response.geturl()==destination:confirmed.append(u)
+                elif "noindex" in response.headers.get("X-Robots-Tag","").lower() or b'content="noindex' in body:confirmed.append(u)
         except HTTPError as exc:
             if exc.code in (404,410):confirmed.append(u)
             else:print("Skipped",u,exc.code)
