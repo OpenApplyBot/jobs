@@ -12,7 +12,7 @@ from urllib3.util.retry import Retry
 HEADERS = {"User-Agent": "OpenApplyBot-Jobs/1.0 (+https://github.com/OpenApplyBot/jobs; public job indexer)"}
 TIMEOUT = max(5, int(os.getenv("JOB_HTTP_TIMEOUT", "12")))
 HTTP = requests.Session()
-HTTP.mount("https://", HTTPAdapter(pool_connections=20, pool_maxsize=20, max_retries=Retry(total=2, connect=2, read=1, backoff_factor=0.3, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=frozenset({"GET"}), respect_retry_after_header=True)))
+HTTP.mount("https://", HTTPAdapter(pool_connections=20, pool_maxsize=20, max_retries=Retry(total=2, connect=2, read=1, backoff_factor=0.3, status_forcelist=(500, 502, 503, 504), raise_on_status=False, allowed_methods=frozenset({"GET"}), respect_retry_after_header=True)))
 HTTP.mount("http://", HTTPAdapter(max_retries=Retry(total=3, connect=3, read=2, backoff_factor=0.4, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=frozenset({"GET"}), respect_retry_after_header=True)))
 
 def get(url, *, params=None):
@@ -62,6 +62,7 @@ def normalize(job_id, title, url, location=None, department=None, employment_typ
     title, url = clean(title), valid_url(url)
     if not job_id or not title or not url: return None
     payload=raw_payload if isinstance(raw_payload,dict) else {}
+    location=location_text(location) if isinstance(location,(dict,list)) else clean(location)
     details=_details(title,description,location,employment_type,payload)
     raw=json.loads(json.dumps(payload,default=str))
     resolved_apply=valid_url(apply_url or payload.get("applyUrl") or payload.get("application_url")) or url
@@ -87,7 +88,7 @@ def normalize(job_id, title, url, location=None, department=None, employment_typ
 
 def location_text(value):
     if isinstance(value, str): return value
-    if isinstance(value, list): return ", ".join(filter(None, (location_text(x) for x in value)))
+    if isinstance(value, list): return ", ".join(filter(None, (location_text(x) for x in value))) or None
     if isinstance(value, dict):
         addr = value.get("address", value)
         if isinstance(addr, list): return ", ".join(filter(None, (location_text(x) for x in addr)))

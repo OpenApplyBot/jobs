@@ -53,6 +53,9 @@ def test_recruitee(monkeypatch):
 
 def test_workday(monkeypatch):
     class FakeSession:
+        def mount(self,prefix,adapter):
+            assert prefix == 'https://'
+            assert adapter.max_retries.raise_on_status is False
         def __enter__(self): return self
         def __exit__(self,*args): pass
         def post(self,*args,**kwargs):
@@ -267,3 +270,13 @@ def test_fetch_jobs_separates_hash_verified_unchanged_rows(monkeypatch):
     )
     assert result == []
     assert result.verified_unchanged_ids == {"existing-1"}
+
+
+def test_slice_tenant_job_links():
+    from app.scrapers.sliceit_com import job_links
+    result=job_links('<a href="/slice/123-engineer">Apply Now</a><a href="/other/456-job">Apply Now</a><a href="https://evil.test/slice/123-engineer">Apply Now</a><a href="/slice/123-engineer?jobs=true">Apply Now</a>')
+    assert result=={"123":"https://careers.kula.ai/slice/123-engineer"}
+
+def test_structured_locations_are_normalized():
+    row=normalize("1","Software Engineer","https://jobs.test/1",location=[{"address":{"addressLocality":"Pune"}},{"address":{}},None])
+    assert row["location"]=="Pune"

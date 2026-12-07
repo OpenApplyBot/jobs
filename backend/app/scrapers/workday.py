@@ -9,7 +9,10 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse, urljoin
 import os
+import time
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from .common import normalize, HEADERS, TIMEOUT
 
@@ -41,13 +44,17 @@ def scrape(careers_url):
         "Accept": "application/json",
         "Content-Type": "application/json",
         "Referer": careers_url,
+        "Origin": f"{scheme}://{host}",
     }
 
     entries = []
     seen_paths = set()
     with requests.Session() as session:
+        # CXS POST is a read-only listing search; retry only transient failures.
+        session.mount('https://',HTTPAdapter(max_retries=Retry(total=2,backoff_factor=.5,status_forcelist=(500,502,503,504),raise_on_status=False,allowed_methods=frozenset({'POST'}),respect_retry_after_header=True)))
         offset = 0
         for page in range(MAX_PAGES):
+            if page:time.sleep(max(0.5,float(os.getenv("WORKDAY_PAGE_DELAY","1"))))
             response = session.post(
                 endpoint,
                 json={"appliedFacets": {}, "limit": PAGE_SIZE, "offset": offset, "searchText": ""},
@@ -60,6 +67,7 @@ def scrape(careers_url):
             if not isinstance(rows, list) or not rows:
                 break
 
+            before=len(entries)
             for row in rows:
                 if not isinstance(row, dict):
                     continue
@@ -79,7 +87,10 @@ def scrape(careers_url):
                 f"{len(entries)} unique listings",
                 flush=True,
             )
-            if len(rows) < PAGE_SIZE:
+            if len(entries)==before:
+                raise RuntimeError('Workday pagination repeated or returned invalid rows')
+            total=payload.get('total')
+            if len(rows) < PAGE_SIZE or (isinstance(total,int) and offset+len(rows)>=total):
                 break
             offset += len(rows)
 

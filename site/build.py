@@ -12,6 +12,8 @@ from job_classification import classify, is_internship
 from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_batch, is_offcampus, posted_today
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
+from snapshot_store import read_snapshot
+from shard_search import ShardIndex, SEARCH_FIELDS, compact_rows
 from social_cards import card as social_card
 from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
@@ -30,8 +32,8 @@ e = lambda s: html.escape(str(s or ""), quote=True)
 now = datetime.now(timezone.utc)
 cutoff = now-timedelta(days=3)
 manifest = json.loads((ROOT/"backend/app/scrapers/manifest.json").read_text())
-snapshot = json.loads((ROOT/"data/jobs.json").read_text())
-verified_path=ROOT/"data/verified-job-details.json"
+snapshot = read_snapshot(ROOT/"data")
+verified_path=ROOT/"data/active/verified-job-details.json" if (ROOT/"data/active/manifest.json").exists() else ROOT/"data/verified-job-details.json"
 verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
 if not isinstance(verified,dict): raise SystemExit("verified-job-details.json must map IDs to verified metadata")
 permissions_path=ROOT/"data/source-permissions.json"
@@ -61,7 +63,8 @@ def enrich(j):
 jobs = [enrich(j) for j in snapshot["jobs"] if fresh(j) and not j.get("demo") and not verified_expired(j,verified.get(j["id"]),now)]
 jobs.sort(key=lambda j: (j.get("posted_at") or "",j["last_seen"],j["id"]), reverse=True)
 # Cap generated detail pages to preserve headroom for Cloudflare's 20k-file limit.
-detail_ids = {j["id"] for j in jobs[:14000]}
+detail_limit = min(14000, max(1000, 13500 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
+detail_ids = {j["id"] for j in jobs[:detail_limit]}
 if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir()
@@ -140,7 +143,7 @@ def save_button(j):
     return f'<button type="button" class="secondary static-save" data-job="{e(json.dumps(public,ensure_ascii=False))}" aria-pressed="false" hidden>Save job</button>'
 # Keep potentially large, authorized descriptions out of the search index.
 detail_rows={}
-for j in jobs:
+for j in jobs[:detail_limit]:
     d=verified.get(j["id"],{})
     if d.get("redistribution_allowed") is True and d.get("source_url")==j["url"] and isinstance(d.get("description"),str):
         detail_rows[j["id"]]={"description":d["description"][:30000]}
@@ -151,16 +154,32 @@ for i in range(0,len(detail_rows),100):
 for j in jobs:
     if j["id"] in detail_rows:j["description_feed"]=detail_rows[j["id"]]["feed"]
 # Pin each discovery page to one complete snapshot.
-shard_files=[]
-for i in range(0,len(jobs),500):
-    chunk=[dict(j,detail=link(j)) for j in jobs[i:i+500]]
-    shard_files.append(json_asset(OUT,f"jobs-{i//500}.json",chunk))
-feed_url=json_asset(OUT,"index.json",dict(count=len(jobs),shards=len(shard_files),files=shard_files,generated_at=snapshot.get("generated_at"),facets={"company":sorted({j["company"] for j in jobs}),"employment_type":sorted({j.get("employment_type") or "" for j in jobs})}))
+def build_feed(rows,prefix):
+    # For the large catalog, default browsing follows discovery order.
+    large=len(rows)>10000
+    if large:
+        rows=sorted(rows,key=lambda j:(j.get("first_seen") or "",j["id"]),reverse=True)
+    search=ShardIndex() if large else None
+    files=[]
+    search_files=[]
+    for i in range(0,len(rows),500):
+        batch=rows[i:i+500]
+        chunk=[dict(j,detail=link(j)) for j in batch]
+        files.append(json_asset(OUT,f"{prefix}-{i//500}.json",chunk,alias=not large))
+        if search:
+            search.add(batch)
+            search_files.append(json_asset(OUT,f"{prefix}-compact-{i//500}.json",compact_rows(batch),alias=False))
+    meta=dict(count=len(rows),shards=len(files),files=files,generated_at=snapshot.get("generated_at"),
+              oldest_seen=min((j["last_seen"] for j in rows),default=""),
+              facets={"company":sorted({j["company"] for j in rows}),"employment_type":sorted({j.get("employment_type") or "" for j in rows})})
+    if search:
+        meta["search"]=search.publish(OUT,prefix)
+        meta["search"].update(records=search_files,fields=SEARCH_FIELDS)
+    name="index.json" if prefix=="jobs" else "internships-index.json"
+    return json_asset(OUT,name,meta)
+feed_url=build_feed(jobs,"jobs")
 intern_rows=[j for j in jobs if j.get("is_internship") is True]
-intern_files=[]
-for i in range(0,len(intern_rows),500):
-    intern_files.append(json_asset(OUT,f"internships-{i//500}.json",[dict(j,detail=link(j)) for j in intern_rows[i:i+500]]))
-intern_feed_url=json_asset(OUT,"internships-index.json",dict(count=len(intern_rows),shards=len(intern_files),files=intern_files,generated_at=snapshot.get("generated_at"),facets={"company":sorted({j["company"] for j in intern_rows}),"employment_type":["Internship"]}))
+intern_feed_url=build_feed(intern_rows,"internships")
 def cards(rows):
     return "".join(f'<article class="job" data-seen="{e(j["last_seen"])}"><div class="mark" aria-hidden="true">{e(j["company"][:2].upper())}{favicon(j)}</div><div><p class="company">{e(j["company"])}</p><h3><a href="{e(link(j))}">{e(j["title"])}</a></h3><p class="muted">{e(j.get("location") or "Location not supplied")} · {e(j.get("employment_type") or "Type not supplied")}</p></div><div class="actions"><a class="apply primary" href="{e(j["url"])}" rel="noopener noreferrer">Apply ↗</a>{save_button(j)}</div></article>' for j in rows)
 def filters():
@@ -191,7 +210,7 @@ def discovery(title, desc, rows, demo=False, scope=""):
 <section class="searchbar" aria-label="Search jobs"><label for="query">Search jobs</label><input id="query" type="search" list="query-suggestions" autocomplete="off" placeholder="Search title, skill, company…"><datalist id="query-suggestions"></datalist><label for="location">Location</label><input id="location" placeholder="City, region or country" list="location-suggestions"><datalist id="location-suggestions"></datalist><label for="sort">Sort by</label><select id="sort"><option value="relevance">Best match</option><option value="new">Newest posted</option><option value="discovery">Newly discovered</option><option value="seen">Recently observed</option><option value="title">Title A–Z</option></select></section>
 <div class="quick filter-strip" aria-label="Quick filters"><button type="button" data-filter-jump="posted-age">Date posted ▾</button><button type="button" data-filter-jump="company">Company ▾</button><button type="button" data-filter-jump="mode">Workplace ▾</button><button type="button" data-filter-jump="level">Experience ▾</button><button type="button" data-filter-jump="kind">Employment type ▾</button><button id="filter-toggle" class="mobile-filter all-filters" aria-expanded="false" aria-controls="filter-panel">All filters</button><button data-quick="internship">Internships</button><button data-quick="entry">Entry level</button><button data-quick="remote">Remote</button><button data-quick="india">India</button><button data-quick="today">New today</button><button id="share-search">Share search ↗</button><button id="since-visit">New since last visit</button></div>
 <div class="overview-grid" aria-label="Snapshot overview"><button class="overview-stat" data-age=""><span>Discoverable jobs</span><strong>{len(rows):,}</strong><small>Browse all</small></button><button class="overview-stat" data-age="24"><span>Newly discovered</span><strong>{new24:,}</strong><small>Last 24 hours</small></button><a class="overview-stat" href="/companies/"><span>Companies</span><strong>{len(set(j["company"] for j in rows))}</strong><small>{'Sample employers' if demo else 'With recent listings'}</small></a><a class="overview-stat" href="{"/demo/tracker/" if demo else "/tracker/"}"><span>Your workspace</span><strong id="saved-count">0</strong><small>Saved applications</small></a></div>
-{filters()}<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout job-workspace"><section class="results" aria-label="Job results"><div class="result-head"><div><h2>Search results</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-worker="{asset_urls["/assets/search-worker.js"]}" data-feed="{demo_feed_url if demo else intern_feed_url if scope=="internship" else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript><div class="search-save-bar"><span>Save this search on your device</span><button id="save-search" role="switch" aria-checked="false" aria-label="Save this search"><span></span></button></div></section><aside id="desktop-preview" class="detail-pane" aria-label="Selected opportunity"><p class="muted">Select an opportunity to see its details.</p></aside></div><aside class="sponsor discovery-resources"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog><dialog id="job-preview" aria-labelledby="preview-title"><div class="panel-title"><h2 id="preview-title">Opportunity</h2><button id="close-preview">Close</button></div><div id="preview-body"></div></dialog>'''
+{filters()}<div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="layout job-workspace"><section class="results" aria-label="Job results"><div class="result-head"><div><h2>Search results</h2><p id="status" role="status" aria-live="polite">{len(rows):,} {'demo' if demo else 'recent'} listings</p></div><div class="quick"><button id="export">Export CSV</button><button id="compare" disabled>Compare (0)</button></div></div><div id="results" data-scope="{e(scope)}" data-demo="{1 if demo else 0}" data-worker="{asset_urls["/assets/search-worker.js"]}" data-catalog-worker="{asset_urls["/assets/catalog-worker.js"]}" data-feed="{demo_feed_url if demo else intern_feed_url if scope=="internship" else feed_url}">{initial}</div><div class="pagination"><button id="prev" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript><p>JavaScript is needed for interactive filters. Browse <a href="/companies/">companies</a>.</p></noscript><div class="search-save-bar"><span>Save this search on your device</span><button id="save-search" role="switch" aria-checked="false" aria-label="Save this search"><span></span></button></div></section><aside id="desktop-preview" class="detail-pane" aria-label="Selected opportunity"><p class="muted">Select an opportunity to see its details.</p></aside></div><aside class="sponsor discovery-resources"><section class="workspace"><h2>Saved searches</h2><div id="searches"></div><p class="small muted">Stored on this device.</p></section><section class="workspace"><h2>Company watchlist</h2><div id="watchlist"></div></section><section class="workspace"><h2>Explore more</h2><a href="/internships/">Internship hub ↗</a><a href="/insights/">Hiring insights ↗</a><a href="/tools/">Career tools ↗</a><a href="/feed.xml">RSS feed ↗</a><a href="/explore/">All job collections ↗</a></section></aside><dialog id="comparison"><div class="panel-title"><h2>Compare opportunities</h2><button id="close-compare">Close</button></div><div id="compare-content"></div></dialog><dialog id="job-preview" aria-labelledby="preview-title"><div class="panel-title"><h2 id="preview-title">Opportunity</h2><button id="close-preview">Close</button></div><div id="preview-body"></div></dialog>'''
 emit("/", "Find your next opportunity", "Discover employer-direct jobs, internships and free application tracking.", home(count,len(companies),snapshot.get("generated_at") or "Not yet published")+'<script defer src="/assets/legacy-search.js"></script>', True)
 emit("/jobs/", "Discover jobs", "Search recently observed employer vacancies and manage opportunities.", discovery("Discover jobs", "Search direct employer opportunities.", jobs, False), True, True)
 emit("/sign-in/", "Early access", "Request an invitation for upcoming advanced job search features.", waitlist()+'<script defer src="/assets/waitlist.js"></script>',False)
@@ -240,7 +259,7 @@ for path,title,desc,rows in [
     hub(path,title,desc,rows)
 def history_panel():
     days={}
-    for path in sorted((ROOT/"data/reports").glob("*.jsonl"))[-90:]:
+    for path in sorted({p.name:p for p in [*(ROOT/"data/reports").glob("*.jsonl"), *(ROOT/"data/active/reports").glob("*.jsonl")]}.values(),key=lambda p:p.name)[-90:]:
         for line in path.read_text().splitlines():
             try:
                 report=json.loads(line)
@@ -260,7 +279,7 @@ resume_tool='<div class="content"><h1>Free resume keyword checker</h1><p>Compare
 emit("/tools/resume-checker/","Free resume keyword checker","Compare resume keywords with a job description privately.",resume_tool,True,True)
 emit("/tools/ctc-calculator/","CTC to take-home calculator","Estimate monthly take-home using your own deductions, not guessed taxes.",'<div class="content"><h1>CTC to take-home calculator</h1><p>Enter annual CTC and actual annual employer-side contributions, bonus excluded from monthly pay, and employee deductions including taxes. This is arithmetic, not tax advice.</p><section class="workspace"><label for="ctc">Annual CTC (INR)</label><input id="ctc" type="number" min="0"><label for="ctc-employer">Employer contributions / noncash benefits (annual INR)</label><input id="ctc-employer" type="number" min="0" value="0"><label for="ctc-bonus">Annual variable bonus excluded from monthly pay</label><input id="ctc-bonus" type="number" min="0" value="0"><label for="ctc-deduct">Annual employee deductions, including tax</label><input id="ctc-deduct" type="number" min="0" value="0"><button id="ctc-calc" class="primary">Calculate</button><p id="ctc-output" role="status"></p></section></div>',True,True)
 emit("/tools/salary-converter/","Salary converter","Convert annual gross pay to monthly and hourly gross pay.",'<div class="content"><h1>Salary converter</h1><section class="workspace"><label for="annual">Annual gross compensation</label><input id="annual" type="number" min="0"><label for="hours">Weekly hours</label><input id="hours" type="number" value="40" min="1" max="168"><button id="salary-calc" class="primary">Calculate</button><p id="salary-output" role="status"></p></section></div>',True,True)
-emit("/data/","Open job data","Public factual job metadata and RSS feeds.",'<div class="content"><h1>Open job data</h1><p>Use the <a href="/feed.xml">RSS feed</a> or <a href="/data/index.json">snapshot index</a> to follow recently observed listings. No personal data or raw scraper responses. Review original source terms before redistribution.</p><p><a href="https://github.com/OpenApplyBot/jobs/tree/main/data">GitHub data and reports ↗</a></p></div>')
+emit("/data/","Open job data","Public factual job metadata and RSS feeds.",'<div class="content"><h1>Open job data</h1><p>Use the <a href="/feed.xml">RSS feed</a> or <a href="/data/index.json">snapshot index</a> to follow recently observed listings. No personal data or raw scraper responses. Review original source terms before redistribution.</p><p><a href="https://github.com/OpenApplyBot/jobs/tree/main/data">GitHub data and reports ↗</a> · <a href="https://github.com/OpenApplyBot/jobs/tree/main/data/history">Historical job archives ↗</a></p></div>')
 feed_items="".join(f"<item><title>{e(j['title']+' at '+j['company'])}</title><link>{e(ORIGIN+link(j) if link(j).startswith('/') else link(j))}</link><guid isPermaLink=\"false\">{e(j['id'])}</guid><description>{e(j.get('location') or 'Location not supplied')}</description><pubDate>{e(format_datetime(datetime.fromisoformat(j['first_seen'])))}</pubDate></item>" for j in sorted([x for x in jobs if x.get("first_seen")],key=lambda x:x["first_seen"],reverse=True)[:100])
 write("feed.xml",'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>OpenApplyBot discoveries</title><link>'+e(ORIGIN)+'</link><description>Newly discovered official job metadata</description>'+feed_items+'</channel></rss>')
 def rss(name,rows,path):
@@ -296,10 +315,10 @@ for s in manifest:
         hub(f"/companies/{slug}/internships/",s["company_name"]+" internships","Recently observed internships at this employer.",company_interns)
 emit("/companies/","Company directory","Browse monitored employer career sites.",'<div class="content"><h1>Company directory</h1><p>Monitored sources, not hiring guarantees.</p><div class="company-grid">'+ "".join(company_cards)+'</div></div>')
 eligible_urls=[]
-for j in jobs[:14000]:
+for j in jobs[:detail_limit]:
     path="/jobs/"+j["id"]+"/"
     schema=verified_schema(j,verified.get(j["id"]),now)
-    related=[r for r in companies[j["company_slug"]] if r["id"]!=j["id"]][:3]
+    related=[r for r in companies[j["company_slug"]][:4] if r["id"]!=j["id"]][:3]
     evidence_labels=[]
     if j.get("graduation_batches"):evidence_labels.append("Graduation batches: "+", ".join(map(str,j["graduation_batches"])))
     if j.get("paid") is True:evidence_labels.append("Paid internship explicitly disclosed")
@@ -327,7 +346,7 @@ emit("/privacy/","Privacy","How the static website uses local storage.",'<div cl
 write("404.html",page("Page not found","Return to current job listings.","/404.html",'<div class="content"><h1>Listing unavailable</h1><p>It may have expired or been removed.</p><a href="/jobs/">Browse current listings</a></div>',False))
 emit("/explore/","Explore job collections","Browse available job hubs by location, role, skill and employer.",\
      '<div class="content"><h1>Explore job collections</h1><p>Browse indexable collections with real listings.</p><ul>'+''.join(f'<li><a href="{e(p)}">{e(p.strip("/").replace("/"," · ").replace("-"," ").title())}</a></li>' for p in paths if p.startswith(("/jobs/locations/","/jobs/roles/","/jobs/skills/","/jobs/internships/","/jobs/remote/","/jobs/india/","/jobs/entry-level/")) and len(p.split("/"))<6)+'</ul></div>',bool(jobs))
-directory_jobs=jobs[:14000]
+directory_jobs=jobs[:detail_limit]
 directory_pages=(len(directory_jobs)+99)//100
 directory_links=''.join(f'<a class="secondary" href="/job-directory/{i}/">Page {i}</a>' for i in range(1,directory_pages+1))
 emit("/job-directory/","Job directory","Browse generated individual vacancies without JavaScript.",f'<div class="content"><h1>Job directory</h1><p>{len(directory_jobs):,} recently observed vacancies with individual pages. <a href="/jobs/">Search all listings</a>.</p><nav class="quick" aria-label="Job directory pages">{directory_links}</nav></div>',bool(directory_jobs))

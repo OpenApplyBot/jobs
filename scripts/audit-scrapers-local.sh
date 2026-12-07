@@ -4,13 +4,13 @@ set -Eeuo pipefail
 # Resolve paths from this script, so it works from any current directory.
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND="$ROOT/backend"
-REPORT="${REPORT:-$BACKEND/company_scraper_test_report.jsonl}"
+REPORT="${REPORT:-$HOME/.local/share/openapplybot/audit/company_scraper_test_report.jsonl}"
 if [[ "$REPORT" != /* ]]; then REPORT="$ROOT/$REPORT"; fi
 WORKERS="${WORKERS:-8}"
-TIMEOUT="${TIMEOUT:-12}"
-RETRIES="${RETRIES:-0}"
+TIMEOUT="${TIMEOUT:-180}"
+RETRIES="${RETRIES:-1}"
 BATCH_SIZE="${BATCH_SIZE:-25}"
-RESUME="${RESUME:-1}"
+RESUME="${RESUME:-0}"
 
 if [[ ! -f "$BACKEND/app/scrapers/companies/test_batch.py" ]]; then
   echo "Cannot find the scraper test runner under $BACKEND" >&2
@@ -20,7 +20,7 @@ fi
 
 cd "$BACKEND"
 export PYTHONUNBUFFERED=1
-export JOB_HTTP_TIMEOUT="${JOB_HTTP_TIMEOUT:-10}"
+export JOB_HTTP_TIMEOUT="${JOB_HTTP_TIMEOUT:-20}"
 
 echo "Local scraper audit (GitHub Actions is not used)"
 echo "Tip: first pass is intentionally fast; rerun failed/empty companies with a longer timeout afterward."
@@ -63,7 +63,7 @@ print("\n===== Latest result per company =====")
 print(f"Unique companies: {len(latest)}")
 for status in ("success", "empty", "invalid", "error"):
     print(f"{status}: {counts[status]}")
-failed = [row for row in latest.values() if row.get("status") in {"invalid", "error"}]
+failed = [row for row in latest.values() if row.get("status") in {"invalid", "error", "empty"}]
 failed_path = path.with_name("company_scraper_failures_latest.json")
 failed_path.write_text(json.dumps(failed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print(f"Latest failures: {failed_path}")

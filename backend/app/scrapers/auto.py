@@ -180,7 +180,8 @@ def _run_targets(targets):
                 rows = _FUNCTIONS[provider].scrape(token)
             if rows:
                 return rows
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             # One stale board link must not block other public feeds on the page.
             continue
     return []
@@ -208,6 +209,14 @@ def scrape(url, known_job_ids=None):
         parsed = urlparse(url)
         host = (parsed.hostname or "").lower()
 
+    if host in ("boards.greenhouse.io","job-boards.greenhouse.io","jobs.greenhouse.io"):
+        parts = [part for part in urlparse(url).path.split("/") if part]
+        if parts and parts[0] not in _SKIP_TOKENS and parts[0] != "embed":
+            return greenhouse.scrape(parts[0])
+    if host in ("jobs.lever.co", "jobs.eu.lever.co"):
+        parts = [part for part in urlparse(url).path.split("/") if part]
+        if parts:
+            return lever.scrape(parts[0], region="eu" if host=="jobs.eu.lever.co" else None)
     if host == "jobs.ashbyhq.com":
         parts = [part for part in urlparse(url).path.split("/") if part]
         if parts:
@@ -228,7 +237,8 @@ def scrape(url, known_job_ids=None):
         attempted.add(candidate)
         try:
             response = get(candidate)
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             continue
 
         final_url = getattr(response, "url", None) or candidate
@@ -255,12 +265,13 @@ def scrape(url, known_job_ids=None):
         if len(successful_pages) >= 3:
             break
 
-    for page_url, html in successful_pages[:1]:
+    for page_url, html in successful_pages:
         try:
             rows = jsonld.scrape(page_url)
             if rows:
                 return rows
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             continue
 
     return []

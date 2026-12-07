@@ -19,9 +19,10 @@ def assets(source,out):
         mapping["/assets/"+relative]=publish(out,"assets",relative,f.read_bytes())
     return mapping
 
-def json_asset(out,name,data):
+def json_asset(out,name,data,alias=True):
     content=json.dumps(data,ensure_ascii=False,separators=(",",":"),sort_keys=True).encode("utf-8")
-    alias=out/"data"/name
-    alias.parent.mkdir(parents=True,exist_ok=True)
-    alias.write_bytes(content)
+    if alias:
+        target=out/"data"/name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(content)
     return publish(out,"data",name,content)
