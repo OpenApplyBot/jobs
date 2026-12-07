@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local-only ingestion. Public output is an allowlisted projection, never raw payloads."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import redirect_stdout
 from datetime import datetime, timezone, timedelta
 import hashlib
@@ -145,6 +145,7 @@ def open_db(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
     db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, last_seen TEXT NOT NULL, payload TEXT NOT NULL)")
+    db.execute("CREATE INDEX IF NOT EXISTS jobs_seen_idx ON jobs(last_seen)")
     db.execute("CREATE TABLE IF NOT EXISTS discoveries (id TEXT PRIMARY KEY, first_seen TEXT NOT NULL)")
     return db
 
@@ -159,12 +160,13 @@ def collect(args):
         raise SystemExit("No sources selected")
     started = stamp()
     results = []
-    verified_path=DATA/"verified-job-details.json"
-    verified=json.loads(verified_path.read_text()) if verified_path.exists() and not args.fresh else {}
+    verified_path=DATA/"active"/"verified-job-details.json"
+    seed=verified_path if verified_path.exists() else DATA/"verified-job-details.json"
+    verified=json.loads(seed.read_text()) if seed.exists() and not args.fresh else {}
     with open_db(args.db) as db:
         # Recover recent published state if the laptop database is new.
         snapshot = DATA / "jobs.json"
-        if snapshot.exists() and not args.fresh:
+        if snapshot.exists() and not args.fresh and not db.execute("SELECT 1 FROM jobs LIMIT 1").fetchone():
             old_snapshot=read_snapshot(DATA)
             for row in old_snapshot.get("jobs", [])+old_snapshot.get("unverified",[]):
                 db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
@@ -180,7 +182,9 @@ def collect(args):
                         import time
                         time.sleep(min(15, 2 ** attempt))
                 return result
-            for source, status, rows in pool.map(retry, sources):
+            futures=[pool.submit(retry,source) for source in sources]
+            for future in as_completed(futures):
+                source,status,rows=future.result()
                 unique = {r["id"]: r for r in rows}
                 for row in unique.values():
                     detail=row.pop("_authorized_details",None)
@@ -196,10 +200,10 @@ def collect(args):
         cutoff = (now()-TTL).isoformat(timespec="seconds")
         # Missing or failed sources are never interpreted as proven closures.
         db.execute("DELETE FROM jobs WHERE last_seen < ?", ((now()-RETENTION).isoformat(timespec="seconds"),))
-        rows = [json.loads(x[0]) for x in db.execute("SELECT payload FROM jobs ORDER BY last_seen DESC,id")]
-    unique = {}
-    for row in rows:
-        unique.setdefault((row["company_slug"], row["url"]), row)
+        unique = {}
+        for (payload,) in db.execute("SELECT payload FROM jobs ORDER BY last_seen DESC,id"):
+            row=json.loads(payload)
+            unique.setdefault((row["company_slug"], row["url"]), row)
     active=[];unverified=[]
     for row in unique.values():
         row=normalize(row)
@@ -212,7 +216,7 @@ def collect(args):
     report = dict(started_at=started, finished_at=finished, sources=len(sources),
                   successful=sum(x["status"]=="ok" for x in results), published=len(jobs), unverified=len(unverified), results=results)
     # One append-only report per UTC day; no raw errors or environment data.
-    report_path = DATA / "reports" / (started[:10] + ".jsonl")
+    report_path = DATA / "active" / "reports" / (started[:10] + ".jsonl")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     with report_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(report, separators=(",", ":")) + "\n")
@@ -221,7 +225,7 @@ def collect(args):
     write_snapshot(DATA, dict(generated_at=finished, jobs=jobs, unverified=unverified))
     atomic(verified_path,verified)
     from export_collections import generate
-    generate(DATA, jobs, finished)
+    generate(DATA/"active", jobs, finished)
     print(f"Published {len(jobs)} recent records; report {report_path.relative_to(ROOT)}")
 
 def main():

@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -40,6 +41,12 @@ def push_archive(folder, manifest):
         raise RuntimeError("Archive publication requires main")
     if git("diff","--cached","--name-only"):
         raise RuntimeError("Unrelated staged files: commit or unstage first")
+    # Conservative local estimate, not an authoritative remote quota.
+    sizes=dict(line.split(": ",1) for line in git("count-objects","-v").splitlines() if ": " in line)
+    existing=1024*(int(sizes.get("size","0"))+int(sizes.get("size-pack","0")))
+    incoming=sum(item["bytes"] for item in manifest["files"])
+    if existing+incoming>int(os.environ.get("OPENAPPLY_GIT_BUDGET_BYTES","4000000000")):
+        raise RuntimeError("Conservative Git repository budget exceeded; archive retained locally, no database reset")
     rel = folder.relative_to(ROOT)
     group,size = [],0
     def send(paths):
@@ -53,6 +60,9 @@ def push_archive(folder, manifest):
         if group and size+item["bytes"] > 32*1024*1024:
             send(group)
             group,size = [],0
+        content=(folder/item["file"]).read_bytes()
+        if hashlib.sha256(content).hexdigest()!=item["sha256"] or content.count(b"\n")!=item["count"]:
+            raise RuntimeError("Archive checksum or count mismatch")
         group.append(str(rel/item["file"]))
         size += item["bytes"]
     send(group)

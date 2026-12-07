@@ -70,12 +70,12 @@ Open [localhost:8080](http://localhost:8080/) or [the local demo](http://localho
 
 ```bash
 # Run a small local scrape first; inspect results before publishing.
-bash scripts/publish-static.sh --sources openai,anthropic
+bash run-scrapers.sh --sources openai,anthropic
 
 # Validate the site without uploading.
 python3 -m unittest discover -s site/tests -v
 python3 scripts/seo_audit.py
-bash scripts/deploy-pages.sh --check
+bash deploy-cloudflare.sh --check
 ```
 
 Deploy only to a Pages project you control, using your own credentials and appropriate project/domain configuration. See the [deployment guide](docs/STATIC_LAUNCH.md) and [operator setup](docs/GROWTH_SETUP.md).
@@ -128,3 +128,5 @@ Independent job discovery. Apply directly with employers.
 ```
 
 Capacity checks run before and after scraping (default 1,000,000 records or 2 GB). A rollover archives public metadata in dated JSONL parts under `data/history`, pushes bounded commits and verifies the remote before installing a new SQLite database. The previous DB is retained locally. Large active snapshots stay local in `data/active` and are deployed directly, not committed to GitHub. Large browser snapshots use explicit 10,000-job segments; filters are scoped to the selected segment. Global search and million-row load testing remain pending. Logs are under `~/.local/share/openapplybot/logs`. GitHub history is finite; monitor repository size.
+
+Use `./run-scrapers.sh --audit` for a live source-by-source diagnostic; an empty response is not proof of closure. Pages asset capacity failures during scrape also trigger verified archive rollover. Transient network, authentication, and monthly deployment quota failures do not cause a reset. `OPENAPPLY_GIT_BUDGET_BYTES` is a conservative local repository guard (4 GB default), not an account quota. Legacy Docker reset launchers are removed; optional development Compose remains available directly.

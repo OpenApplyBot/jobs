@@ -70,5 +70,5 @@ def write_snapshot(data, snapshot):
     manifest = dict(schema=2, generated_at=snapshot.get("generated_at"), parts=parts, counts=counts)
     atomic(data/"active"/"manifest.json", encode(manifest)+b"\n")
     for p in (data/"active").glob("*.json"):
-        if p.name not in keep and p.name != "manifest.json":
+        if p.name not in keep and p.name not in {"manifest.json", "verified-job-details.json"}:
             p.unlink()

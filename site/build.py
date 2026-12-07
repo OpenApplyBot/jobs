@@ -32,7 +32,7 @@ now = datetime.now(timezone.utc)
 cutoff = now-timedelta(days=3)
 manifest = json.loads((ROOT/"backend/app/scrapers/manifest.json").read_text())
 snapshot = read_snapshot(ROOT/"data")
-verified_path=ROOT/"data/verified-job-details.json"
+verified_path=ROOT/"data/active/verified-job-details.json" if (ROOT/"data/active/manifest.json").exists() else ROOT/"data/verified-job-details.json"
 verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
 if not isinstance(verified,dict): raise SystemExit("verified-job-details.json must map IDs to verified metadata")
 permissions_path=ROOT/"data/source-permissions.json"
@@ -242,7 +242,7 @@ for path,title,desc,rows in [
     hub(path,title,desc,rows)
 def history_panel():
     days={}
-    for path in sorted((ROOT/"data/reports").glob("*.jsonl"))[-90:]:
+    for path in sorted({p.name:p for p in [*(ROOT/"data/reports").glob("*.jsonl"), *(ROOT/"data/active/reports").glob("*.jsonl")]}.values(),key=lambda p:p.name)[-90:]:
         for line in path.read_text().splitlines():
             try:
                 report=json.loads(line)
@@ -301,7 +301,7 @@ eligible_urls=[]
 for j in jobs[:detail_limit]:
     path="/jobs/"+j["id"]+"/"
     schema=verified_schema(j,verified.get(j["id"]),now)
-    related=[r for r in companies[j["company_slug"]] if r["id"]!=j["id"]][:3]
+    related=[r for r in companies[j["company_slug"]][:4] if r["id"]!=j["id"]][:3]
     evidence_labels=[]
     if j.get("graduation_batches"):evidence_labels.append("Graduation batches: "+", ".join(map(str,j["graduation_batches"])))
     if j.get("paid") is True:evidence_labels.append("Paid internship explicitly disclosed")

@@ -149,6 +149,7 @@ try{
  const windowCount=Math.max(1,Math.ceil(index.files.length/windowSize));
  const windowNumber=large?Math.min(windowCount,Math.max(1,Math.trunc(Number(params.get("window"))||1))):1;
  const first=large?(windowNumber-1)*windowSize:0, end=large?Math.min(first+windowSize,index.files.length):index.files.length;
+ if(large)totalExpected=Math.min(index.count-first*500,(end-first)*500);
  if(large){
    windowLabel="Segment "+windowNumber+" / "+windowCount+" (filters apply to this segment)";
    const controls=el("div","","quick"),label=el("label","Dataset segment "),picker=el("select");picker.setAttribute("aria-label","Dataset segment");
@@ -157,7 +158,7 @@ try{
    label.append(picker);controls.append(label,el("span","Search covers the selected segment, not the full dataset.","small muted"));$("status").parentNode.append(controls);
  }
  for(let i=first;i<end;i+=4){const parts=await Promise.all(index.files.slice(i,Math.min(i+4,end)).map(get));if(parts.some(p=>!Array.isArray(p)))throw Error("invalid shard");const rows=parts.flat();jobs.push(...rows);indexJobs(rows);if(i===first||(i-first)%12===0)render()}
- if(!large&&jobs.length!==index.count)throw Error("incomplete snapshot");loading=false;
+ if(jobs.length!==totalExpected)throw Error("incomplete snapshot segment");loading=false;
 }
  if(scope==="internship"){jobs=jobs.filter(j=>j.is_internship===true);$("kind").disabled=true;}
  for(const j of jobs){if(saved[j.id])savedRecords[j.id]=j}put(prefix+"savedRecords.v1",savedRecords);

@@ -11,7 +11,7 @@ exec > >(tee -a "$log") 2>&1
 trap 'echo "[ERROR] line $LINENO; see $log" >&2' ERR
 mode="${1:-}"; shift || true
 python_bin="${OPENAPPLY_PYTHON:-.venv/bin/python}"
-step(){ printf '[RUN] %s\n' "$1"; shift; "$@"; printf '[OK]  %s\n' "$*"; }
+step(){ local label="$1"; shift; printf '[RUN] %s\n' "$label"; "$@" || { local rc=$?; printf '[ERROR] %s (exit %s)\n' "$label" "$rc"; return "$rc"; }; printf '[OK]  %s\n' "$label"; }
 setup(){
   if [[ ! -x "$python_bin" ]]; then step "Create virtual environment" python3 -m venv .venv; fi
   local hash
@@ -26,8 +26,8 @@ sync(){
   step "Git pull" git pull --ff-only origin main
 }
 build(){
-  step "Build" env OPENAPPLY_SOCIAL_MODE=shared "$python_bin" site/build.py
-  step "SEO audit" "$python_bin" scripts/seo_audit.py
+  step "Build" env OPENAPPLY_SOCIAL_MODE=shared "$python_bin" site/build.py || return $?
+  step "SEO audit" "$python_bin" scripts/seo_audit.py || return $?
   step "Cloudflare preflight" "$python_bin" scripts/deploy_preflight.py
 }
 capacity(){
@@ -44,6 +44,7 @@ fresh(){
 case "$mode" in
   scrape)
     sync; setup
+    if [[ "${1:-}" == "--audit" ]]; then shift; PATH="$(dirname "$python_bin" | xargs realpath):$PATH" bash scripts/audit-scrapers-local.sh "$@"; exit; fi
     rc=0; capacity || rc=$?
     if ((rc==10)); then fresh "$@"; elif ((rc==0)); then
       step "Scrape sources" "$python_bin" scripts/scrape_static.py --db "$db" "$@"
@@ -54,7 +55,16 @@ case "$mode" in
       rc=0; capacity --check || rc=$?
       if ((rc!=0)); then echo "[ERROR] Fresh dataset exceeds budget; preserve and stop"; exit 1; fi
     elif ((rc!=0)); then exit "$rc"; fi
-    build
+    rc=0; build || rc=$?
+    if ((rc==42)); then
+      echo "[CAPACITY] Pages build exceeds asset budget; archiving before reset"
+      archive_rc=0; capacity --force || archive_rc=$?
+      if ((archive_rc!=10)); then echo "[ERROR] Archive not verified; refusing reset"; exit 1; fi
+      fresh "$@"
+      rc=0; capacity --check || rc=$?
+      if ((rc!=0)); then echo "[ERROR] Fresh dataset exceeds budget; preserve and stop"; exit 1; fi
+      build
+    elif ((rc!=0)); then exit "$rc"; fi
     echo "[OK] Scrape and build complete"
     ;;
   preview)
