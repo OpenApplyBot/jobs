@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "OpenApplyBot job results",
+  "properties": {
+    "jobs": {
+      "type": "string",
+      "title": "Matching jobs",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

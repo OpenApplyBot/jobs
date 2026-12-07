@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "name": "openapplybot-jobs-feed",
+  "title": "OpenApplyBot Jobs Feed",
+  "description": "Export matching employer-direct jobs from the latest published OpenApplyBot snapshot.",
+  "version": "1.0",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json"
+}

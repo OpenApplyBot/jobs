@@ -1,0 +1,14 @@
+{
+  "title": "Search OpenApplyBot jobs",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {"title": "Title keyword", "type": "string", "editor": "textfield", "description": "Case-insensitive substring of the job title."},
+    "company": {"title": "Company", "type": "string", "editor": "textfield", "description": "Exact employer name, ignoring case."},
+    "location": {"title": "Location", "type": "string", "editor": "textfield", "description": "Case-insensitive substring of the employer location."},
+    "remoteOnly": {"title": "Remote jobs only", "type": "boolean", "default": false, "description": "Include only jobs classified as Remote."},
+    "internshipsOnly": {"title": "Internships only", "type": "boolean", "default": false, "description": "Include only jobs classified as internships."},
+    "firstSeenSince": {"title": "First seen since", "type": "string", "editor": "textfield", "description": "Inclusive ISO 8601 timestamp with UTC offset, e.g. 2026-12-01T00:00:00Z. Jobs missing first_seen are excluded when this filter is set."},
+    "maxResults": {"title": "Maximum jobs", "type": "integer", "default": 100, "minimum": 1, "maximum": 10000, "description": "Maximum matching rows delivered in this run."}
+  }
+}
