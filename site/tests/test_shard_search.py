@@ -17,3 +17,6 @@ class ShardSearchTest(unittest.TestCase):
             path=result["buckets"][bucket("pyt")]
             self.assertEqual(json.loads((root/path.lstrip("/")).read_text())["pyt"],[0])
             self.assertEqual(result["facets"][1]["company"],["B"])
+            # Cross-field phrases must be indexed just like the worker joins fields.
+            path=result["buckets"][bucket("r a")]
+            self.assertEqual(json.loads((root/path.lstrip("/")).read_text())["r a"],[0])

@@ -1,9 +1,11 @@
 """Static trigram-to-shard postings; no server, no per-user API quota."""
 from collections import defaultdict
+from functools import lru_cache
 from versioning import json_asset
 
 FIELDS=("title","company","location","location_search","department","level","work_mode")
 
+@lru_cache(maxsize=4096)
 def trigrams(text):
     # ASCII only for pruning: Unicode queries fall back to a full candidate scan.
     text=text.lower()
@@ -19,8 +21,8 @@ class ShardIndex:
     def add(self, rows):
         terms=set()
         for j in rows:
-            for value in [*(j.get(k) or "" for k in FIELDS),*(j.get("skills") or [])]:
-                terms.update(trigrams(str(value)))
+            hay=" ".join(str(v or "") for v in [*(j.get(k) for k in FIELDS),*(j.get("skills") or [])])
+            terms.update(trigrams(hay))
         idx=len(self.facets)
         for term in terms:
             self.postings[term].append(idx)
@@ -28,8 +30,6 @@ class ShardIndex:
     def publish(self,out,prefix):
         buckets=[{} for _ in range(64)]
         for term,ids in self.postings.items():
-            # Common terms cannot prune much, so omit them. Missing postings
-            # are deliberately treated as unknown rather than zero matches.
-            if len(ids)<len(self.facets)*.8:
-                buckets[bucket(term)][term]=ids
+            # A null posting means common (scan all); an absent term means absent.
+            buckets[bucket(term)][term]=ids if len(ids)<len(self.facets)*.8 else None
         return dict(buckets=[json_asset(out,f"{prefix}-search-{i}.json",b,alias=False) if b else None for i,b in enumerate(buckets)],facets=self.facets)

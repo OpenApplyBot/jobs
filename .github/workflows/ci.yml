@@ -63,6 +63,7 @@ jobs:
       - run: node --check site/assets/search-worker.js
       - run: node --check site/assets/catalog-worker.js
       - run: node site/tests/catalog-worker.cjs
+      - run: python3 scripts/benchmark_catalog.py --jobs 1000000
       - run: bash -n scripts/operator.sh
       - run: node --check site/assets/tracker.js
       - run: bash -n scripts/publish-static.sh

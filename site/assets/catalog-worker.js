@@ -23,9 +23,9 @@ async function candidates(index,f,get){
  const loaded=new Map();
  async function posting(g){
   const id=bucket(g),url=meta.buckets[id];
-  if(!url)return null;
+  if(!url)return new Set();
   if(!loaded.has(id))loaded.set(id,get(url));
-  const data=await loaded.get(id);return Object.hasOwn(data,g)?new Set(data[g]):null;
+  const data=await loaded.get(id);return !Object.hasOwn(data,g)?new Set():data[g]===null?null:new Set(data[g]);
  }
  async function term(t){
   let result=new Set();
@@ -76,7 +76,7 @@ async function run(m,post){
   const response=await fetch(url,{signal});if(!response.ok)throw Error("Catalog shard unavailable");
   const value=await response.json();cache.set(url,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;
  };
- const getRows=async s=>{const rows=await get(index.files[s]);if(!Array.isArray(rows))throw Error("Invalid catalog shard");return rows};
+ const getRows=async s=>{const rows=await get(index.files[s]);if(!Array.isArray(rows)||rows.length!==Math.min(500,index.count-s*500))throw Error("Invalid catalog shard");return rows};
  const key=JSON.stringify([index.generated_at,index.files[0],f]);
  const simple=!f.q&&!f.location&&!f.skill&&!f.company.length&&!f.kind.length&&!f.mode.length&&!f.level.length&&!f.age&&!f.postedAge&&!f.unapplied&&!f.unviewed&&!f.salary&&!f.batch&&!f.offcampus&&!f.visa&&!f.since&&!f.savedOnly&&!f.watchedOnly&&!f.hidden.length&&(f.sort==="relevance"||f.sort==="discovery")&&Date.parse(index.oldest_seen)>=f.now-72*3600000;
  let total,rows=[],page;
@@ -113,4 +113,4 @@ if(typeof self!=="undefined")self.onmessage=({data:m})=>{
  if(m.type!=="catalog")return;
  run(m,x=>self.postMessage(x)).catch(e=>{if(e.name!=="AbortError")self.postMessage({type:"error",key:m.key,message:String(e.message||e)})});
 };
-if(typeof module!=="undefined")module.exports={groups,grams,bucket,candidates,matcher,compare};
+if(typeof module!=="undefined")module.exports={groups,grams,bucket,candidates,matcher,compare,run};

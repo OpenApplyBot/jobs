@@ -26,9 +26,17 @@ sync(){
   step "Git pull" git pull --ff-only origin main
 }
 build(){
-  step "Build" env OPENAPPLY_SOCIAL_MODE=shared "$python_bin" site/build.py || return $?
+  local fingerprint stamp="$state/build-$(printf "%s" "$PWD" | sha256sum | cut -c1-16).fingerprint"
+  fingerprint="$(OPENAPPLY_SOCIAL_MODE=shared "$python_bin" scripts/build_fingerprint.py)" || return $?
+  if [[ -f "$stamp" && "$(cat "$stamp")" == "$fingerprint" && -f site/dist/index.html ]]; then
+    echo "[OK] Reusing unchanged recent build"
+  else
+    rm -f "$stamp"
+    step "Build" env OPENAPPLY_SOCIAL_MODE=shared "$python_bin" site/build.py || return $?
+  fi
   step "SEO audit" "$python_bin" scripts/seo_audit.py || return $?
-  step "Cloudflare preflight" "$python_bin" scripts/deploy_preflight.py
+  step "Cloudflare preflight" "$python_bin" scripts/deploy_preflight.py || return $?
+  printf "%s\n" "$fingerprint" > "$stamp"
 }
 capacity(){
   "$python_bin" scripts/history.py --max-jobs "${OPENAPPLY_MAX_JOBS:-1000000}" --max-bytes "${OPENAPPLY_MAX_BYTES:-2000000000}" "$@"
