@@ -50,7 +50,7 @@ function matcher(f){
  const exact=(key,v)=>!f[key]?.length||f[key].includes(v);
  return j=>{
   if(hidden.has(j.id)||(!f.savedOnly&&Date.parse(j.last_seen)<f.now-72*3600000)||(!f.savedOnly&&!Number.isFinite(Date.parse(j.last_seen)))||f.scope==="internship"&&j.is_internship!==true)return null;
-  if(!exact("company",j.company)||!exact("kind",j.employment_type)||!exact("mode",j.work_mode||"Unknown")||!exact("level",j.level||"Unknown"))return null;
+  if((f.geo?.length&&!f.geo.some(v=>(j.location_choices||[]).includes(v)))||!exact("department",j.department)||!exact("company",j.company)||!exact("kind",j.employment_type)||!exact("mode",j.work_mode||"Unknown")||!exact("level",j.level||"Unknown"))return null;
   if(f.location&&!lower(j.location_search||j.location).includes(lower(f.location))||f.skill&&!lower((j.skills||[]).join(" ")+" "+j.title).includes(lower(f.skill)))return null;
   if(f.age&&!(Date.parse(j.first_seen)>=f.now-f.age*3600000)||f.postedAge&&!(j.posted_date_verified===true&&Date.parse(j.posted_at)>=Math.floor(f.now/86400000)*86400000-(f.postedAge-1)*86400000))return null;
   if(f.unapplied&&applications.has(j.id)||f.unviewed&&viewed.has(j.id)||f.salary&&!j.compensation||f.batch&&!(j.graduation_batches||[]).includes(Number(f.batch))||f.offcampus&&j.off_campus!==true||f.visa&&j.visa_sponsorship!==true||f.since&&!(Date.parse(j.first_seen)>f.since)||f.savedOnly&&!saved.has(j.id)||f.watchedOnly&&!watched.has(j.company))return null;
@@ -84,7 +84,7 @@ async function run(m,post){
   return rows.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])));
  };
  const key=JSON.stringify([index.generated_at,index.files[0],f]);
- const simple=!f.q&&!f.location&&!f.skill&&!f.company.length&&!f.kind.length&&!f.mode.length&&!f.level.length&&!f.age&&!f.postedAge&&!f.unapplied&&!f.unviewed&&!f.salary&&!f.batch&&!f.offcampus&&!f.visa&&!f.since&&!f.savedOnly&&!f.watchedOnly&&!f.hidden.length&&(f.sort==="relevance"||f.sort==="discovery")&&Date.parse(index.oldest_seen)>=f.now-72*3600000;
+ const simple=!f.geo?.length&&!f.department?.length&&!f.q&&!f.location&&!f.skill&&!f.company.length&&!f.kind.length&&!f.mode.length&&!f.level.length&&!f.age&&!f.postedAge&&!f.unapplied&&!f.unviewed&&!f.salary&&!f.batch&&!f.offcampus&&!f.visa&&!f.since&&!f.savedOnly&&!f.watchedOnly&&!f.hidden.length&&(f.sort==="relevance"||f.sort==="discovery")&&Date.parse(index.oldest_seen)>=f.now-72*3600000;
  let total,rows=[],page;
  if(simple){
   total=index.count;page=Math.min(m.page,Math.max(0,Math.ceil(total/20)-1));

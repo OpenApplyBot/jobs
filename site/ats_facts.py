@@ -28,6 +28,10 @@ def public_facts(row,job,at):
     is_schema=raw.get("@type")=="JobPosting" or isinstance(raw.get("@type"),list) and "JobPosting" in raw["@type"]
     # Explicit datePosted and first_published are original posting dates; other timestamps aren't.
     if is_schema:
+        loc=raw.get("jobLocation")
+        addr=loc.get("address") if isinstance(loc,dict) else None
+        if isinstance(addr,dict):
+            out["address"]={k:v.strip() for k,v in addr.items() if k in ("addressCountry","addressRegion","addressLocality") and isinstance(v,str) and 0<len(v.strip())<=180}
         date=date_value(raw.get("datePosted"),at)
         if date:out.update(posted_at=date,posted_date_verified=True,posting_date_source="JobPosting.datePosted")
     elif kind=="greenhouse":

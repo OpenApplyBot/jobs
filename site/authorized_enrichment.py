@@ -55,6 +55,16 @@ def authorized_details(row,projected,policy,now):
         address=loc.get("address") if isinstance(loc,dict) else None
         if isinstance(address,dict) and re.fullmatch(r"[A-Z]{2}",str(address.get("addressCountry",""))) and address.get("addressLocality"):
             out["address"]={k:address[k] for k in ("addressCountry","addressLocality","addressRegion") if isinstance(address.get(k),str)}
+    # Only extract explicit headings from an authorized description; no generated claims.
+    current=None
+    headings={"requirements":"requirements","qualifications":"requirements","minimum qualifications":"requirements","responsibilities":"responsibilities","what you will do":"responsibilities","benefits":"benefits","what we offer":"benefits"}
+    for line in desc.splitlines():
+        key=line.strip().lower().rstrip(":")
+        if key in headings:current=headings[key];continue
+        if line.endswith(":") and len(line)<100:current=None;continue
+        if current and 3<=len(line)<=500:
+            target=out.setdefault(current,[])
+            if len(target)<15:target.append(line.strip(" •-"))
     experience=re.search(r"\b(?:minimum of |at least )?(\d{1,2}(?:\s*[-–]\s*\d{1,2}|\+)?\s+years? of (?:professional |relevant |work )?experience)\b",desc,re.I)
     if experience:out["experience_text"]=experience.group(1)
     education=re.search(r"\b(?:bachelor['’]?s|master['’]?s|doctoral) degree\b",desc,re.I)
