@@ -20,6 +20,9 @@ mkdir -p "$state/deploy-logs"
 exec 8>"$state/deploy.lock"
 flock -n 8 || { echo "Another deployment is running"; exit 1; }
 if ((shared)); then OPENAPPLY_SOCIAL_MODE=shared "$python_bin" site/build.py; fi
+# Hold a shared checkout-specific lock through validation and upload.
+exec 7>site/.dist.lock
+flock -s 7
 "$python_bin" scripts/deploy_preflight.py
 "$python_bin" scripts/seo_audit.py
 if ((check)); then exit 0; fi

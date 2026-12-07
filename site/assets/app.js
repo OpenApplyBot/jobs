@@ -23,7 +23,7 @@ const ids=["query","location","mode","kind","company","level","skill","batch","a
 const previousVisit=read(prefix+"lastVisit.v1",null);let sinceVisit=false,loading=false,totalExpected=0,windowLabel="";
 const params=new URLSearchParams(location.search);if(!demo&&!params.size){try{const loc=localStorage.getItem("openapply.defaultLocation"),sort=localStorage.getItem("openapply.defaultSort");if(loc)params.set("location",loc);if(["relevance","new","discovery","seen","title"].includes(sort))params.set("sort",sort)}catch{}}page=Math.max(0,Math.min(100000,Math.trunc(Number(params.get("page")||1)-1)))||0;
 function rememberPage(){const q=query();if(page>0)q.set("page",String(page+1));if(currentId&&!demo)q.set("job",currentId);history.replaceState(null,"",location.pathname+(q.size?"?"+q:""))}
-const hiddenJobs=new Set(read(prefix+"hidden.v1",[])),seenJobs=new Set(read(prefix+"viewed.v1",[]));let timer;const debounce=()=>{clearTimeout(timer);timer=setTimeout(change,140)};
+const hiddenJobs=new Set(read(prefix+"hidden.v1",[])),seenJobs=new Set(read(prefix+"viewed.v1",[]));let timer;const debounce=()=>{clearTimeout(timer);if(!$("query").value.trim()){pendingKey="";answerKey="";change()}else timer=setTimeout(change,140)};
 document.addEventListener("keydown",ev=>{if((ev.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))||((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="k")){ev.preventDefault();$("query").focus()}});
 const checkbox=id=>$(id).type==="checkbox",multi=id=>$(id).multiple===true;
 const values=id=>multi(id)?[...$(id).selectedOptions].map(o=>o.value).filter(Boolean):[$(id).value].filter(Boolean);
@@ -32,9 +32,10 @@ const clear=id=>{if(checkbox(id))$(id).checked=false;else if(multi(id))for(const
 let currentId=params.get("job")||"", currentJob=null, detailSequence=0;const desktop=matchMedia("(min-width: 1000px)"), detailCache=new Map();
 function applyParams(p){for(const id of ids){const v=p.get(id==="query"?"q":id);if(multi(id)){const set=p.getAll(id);for(const o of $(id).options)o.selected=set.includes(o.value)&&Boolean(o.value);continue}if(checkbox(id))$(id).checked=v==="1";else if($(id).tagName!=="SELECT"||[...$(id).options].some(o=>o.value===v))$(id).value=v|| (id==="sort"?"relevance":"");else $(id).value=id==="sort"?"relevance":""}}
 function query(){const p=new URLSearchParams();for(const id of ids){if(multi(id)){for(const v of values(id))p.append(id,v);continue}const v=checkbox(id)?($(id).checked?"1":""):$(id).value;if(v&&!(id==="sort"&&v==="relevance"))p.set(id==="query"?"q":id,v)}return p}
-function change(){page=0;rememberPage();render()}
+function change(){clearTimeout(timer);page=0;rememberPage();render()}
 function suggestions(id,items){const list=$(id);if(!list)return;const existing=new Set([...list.options].map(o=>o.value));for(const v of items){if(typeof v!=="string"||!v||existing.has(v)||existing.size>=600)continue;const o=el("option");o.value=v;list.append(o);existing.add(v)}}
 function recentSearches(){const root=$("recent-searches");if(!root)return;root.replaceChildren();const recent=read(prefix+"recentQueries.v1",[]);if(!recent.length)return;root.append(el("span","Recent searches","muted"));for(const value of recent)root.append(button(value,()=>{$("query").value=value;change()},"secondary"));root.append(button("Clear",()=>{put(prefix+"recentQueries.v1",[]);recentSearches()},"text-button"))}
+$("query").addEventListener("search",()=>{clearTimeout(timer);change()});
 $("query").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const v=$("query").value.trim().slice(0,120);if(v){put(prefix+"recentQueries.v1",[v,...read(prefix+"recentQueries.v1",[]).filter(x=>x!==v)].slice(0,5));recentSearches()}clearTimeout(timer);change()}});recentSearches();
 function chip(text){return el("span",text,"chip")}
 function workspace(){
@@ -123,7 +124,7 @@ function openFilters(target,trigger){drawerTrigger=trigger||$("filter-toggle");i
 $("filter-toggle").addEventListener("click",()=>openFilters(null,$("filter-toggle")));
 for(const btn of document.querySelectorAll("[data-filter-jump]"))btn.addEventListener("click",()=>openFilters(btn.dataset.filterJump,btn));
 $("filter-close").addEventListener("click",()=>drawer.close());
-$("filter-done").addEventListener("click",()=>drawer.close());
+$("filter-done").addEventListener("click",()=>{change();drawer.close()});
 drawer.addEventListener("close",()=>{$("filter-toggle").setAttribute("aria-expanded","false");drawerTrigger?.focus()});
 drawer.addEventListener("click",ev=>{if(ev.target===drawer){const r=drawer.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)drawer.close()}});
 const filterOptions=new Map();

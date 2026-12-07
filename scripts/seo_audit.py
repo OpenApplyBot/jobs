@@ -44,4 +44,6 @@ def main():
         h=Head();h.feed((ROOT/p).read_text());assert h.noindex,p
     print(json.dumps(report,indent=2))
     print("SEO audit passed: canonical, unique, indexable sitemap URLs and private-page exclusions.")
-if __name__=="__main__":main()
+if __name__=="__main__":
+    try:main()
+    except (OSError,ValueError,KeyError) as exc:raise SystemExit("SEO audit failed: "+str(exc)+"; run a successful site/build.py first.") from None

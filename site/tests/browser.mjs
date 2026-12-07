@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import {mkdir,writeFile} from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 const server=spawn("python3",["-m","http.server","8123","--directory","site/dist"],{stdio:"ignore"});
-let browser;
+let browser,page;
+await mkdir("site/test-artifacts",{recursive:true});
 try{
   for(let i=0;i<30;i++){try{const r=await fetch("http://127.0.0.1:8123/jobs/demo/");if(r.ok)break}catch{}await new Promise(r=>setTimeout(r,200))}
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:1440,height:900}});
-  const page=await context.newPage();
+  page=await context.newPage();
   const legacyRequests=[];
   page.on("pageerror",error=>console.error("Browser page error:",error.message));
   page.on("request",r=>{const p=new URL(r.url()).pathname;if(/^\/assets\/|^\/data\/(index|demo|jobs-\d+)\.json$/.test(p))legacyRequests.push(p)});
@@ -38,7 +39,9 @@ try{
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="1 demo jobs");
   assert.equal(await page.locator("#results .job").count(),1);
   // Clear only the keyword. Remote and Hybrid within the same dimension combine with OR.
+  assert.deepEqual(await page.locator("#mode").evaluate(s=>[...s.selectedOptions].map(o=>o.value)),["Remote","Hybrid"]);
   await page.locator("#query").fill("");
+  assert.equal(await page.locator("#query").inputValue(),"");
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="4 demo jobs");
   assert.equal(await page.locator("#results .job").count(),4);
   assert.deepEqual(await page.locator("#mode").evaluate(s=>[...s.selectedOptions].map(o=>o.value)),["Remote","Hybrid"]);
@@ -134,4 +137,9 @@ try{
   await writeFile("site/test-artifacts/accessibility.json",JSON.stringify(accessibility,null,2));
     assert.deepEqual(legacyRequests,[],"No current page may request legacy cache-prone asset/data aliases");
   console.log("Browser smoke: demo, filter, save, compare, themes, mobile and career tool passed");
+}catch(error){
+  if(page&&!page.isClosed()){
+    try{await page.screenshot({path:"site/test-artifacts/failure.png"});await writeFile("site/test-artifacts/failure.json",JSON.stringify(await page.evaluate(()=>({url:location.href,status:document.getElementById("status")?.textContent,query:document.getElementById("query")?.value,mode:[...(document.getElementById("mode")?.selectedOptions||[])].map(o=>o.value),cards:[...document.querySelectorAll("#results .job h3")].map(n=>n.textContent)})),null,2))}catch{}
+  }
+  throw error;
 }finally{await browser?.close();server.kill()}

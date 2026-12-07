@@ -14,6 +14,7 @@ def fingerprint():
         h.update((key+"="+os.environ.get(key,"")).encode())
     tracked=subprocess.check_output(["git","ls-files","-z","site","backend/app/scrapers/manifest.json","data","scripts/seo_audit.py","scripts/deploy_preflight.py"],cwd=ROOT).split(b"\0")
     files=[ROOT/os.fsdecode(p) for p in tracked if p and not p.startswith(b"data/history/")]
+    files.extend((ROOT/"site/assets/company-icons").glob("*.png"))
     active=ROOT/"data/active"
     if active.exists():
         files.extend([active/"manifest.json",active/"verified-job-details.json"])

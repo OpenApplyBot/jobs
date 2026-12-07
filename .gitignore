@@ -13,3 +13,8 @@ data/*.tmp
 *.sqlite3
 
 data/active/
+
+site/.dist.lock
+site/.build-*/
+site/test-artifacts/
+site/node_modules/

@@ -18,12 +18,13 @@ from social_cards import card as social_card
 from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
 from brand_press import publish_kit, press_page
+from build_output import BuildOutput
 from email.utils import format_datetime
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-OUT = SITE / "dist"
+
 import os
 ORIGIN = os.environ.get("SITE_ORIGIN", "https://openapplybot.pages.dev").rstrip("/")
 if urlsplit(ORIGIN).scheme != "https" or not urlsplit(ORIGIN).hostname or urlsplit(ORIGIN).path:
@@ -65,9 +66,8 @@ jobs.sort(key=lambda j: (j.get("posted_at") or "",j["last_seen"],j["id"]), rever
 # Cap generated detail pages to preserve headroom for Cloudflare's 20k-file limit.
 detail_limit = min(14000, max(1000, 13500 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
 detail_ids = {j["id"] for j in jobs[:detail_limit]}
-if OUT.exists():
-    shutil.rmtree(OUT)
-OUT.mkdir()
+build_output=BuildOutput(SITE)
+OUT=build_output.output
 shutil.copytree(SITE/"assets", OUT/"assets")
 asset_urls=version_assets(SITE/"assets",OUT)
 for row in jobs:
@@ -429,5 +429,7 @@ write("_headers",'''/*
 ''')
 files=[p for p in OUT.rglob("*") if p.is_file()]
 if len(files)>19000 or any(p.stat().st_size>24*1024*1024 for p in files):
-    raise SystemExit("Static asset budget exceeded; do not deploy")
+    print("Static asset budget exceeded; do not deploy")
+    raise SystemExit(42)
+build_output.publish()
 print(f"Built {count} listings, {len(files)} files; {len(paths)} indexable pages.")

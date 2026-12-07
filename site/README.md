@@ -11,3 +11,7 @@ The build caps detail routes at 14,000 and fails before the Pages file/size budg
 The public design kit includes product semantic tokens and guidelines. Browser checks cover discovery, mobile menus, tracker undo and screenshots across both themes. Screenshots and accessibility scan results are CI artifacts; automated scans are not a WCAG certification.
 
 Company icons are optional local assets. Run `python3 scripts/cache_company_icons.py --limit 100` with Pillow installed before publishing, where provider terms permit. Without cached assets, company initials are displayed. The build never downloads icons and visitors never contact the favicon provider. Keep the cached icon count bounded to preserve Cloudflare Pages file headroom.
+
+### Safe local builds
+
+`python3 site/build.py` serializes builds using `site/.dist.lock`, writes to a private staging directory, and replaces `site/dist` only after the complete build passes validation. A failed build leaves the last successful build intact. Deployment holds the same lock while checking and uploading. Run commands with `&&` or `set -e` to avoid deploying old output after a failed build. For smaller static builds use `OPENAPPLY_SOCIAL_MODE=shared python3 site/build.py`.
