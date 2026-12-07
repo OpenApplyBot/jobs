@@ -212,6 +212,10 @@ def scrape(url, known_job_ids=None):
         parts = [part for part in urlparse(url).path.split("/") if part]
         if parts and parts[0] not in _SKIP_TOKENS and parts[0] != "embed":
             return greenhouse.scrape(parts[0])
+    if host in ("jobs.lever.co", "jobs.eu.lever.co"):
+        parts = [part for part in urlparse(url).path.split("/") if part]
+        if parts:
+            return lever.scrape(parts[0], region="eu" if host=="jobs.eu.lever.co" else None)
     if host == "jobs.ashbyhq.com":
         parts = [part for part in urlparse(url).path.split("/") if part]
         if parts:

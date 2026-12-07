@@ -1,12 +1,12 @@
 """Company-specific scraper for Coca-Cola.
-Official job-listing URL: https://coke.wd1.myworkdayjobs.com/coca-cola-careers
+Official job-listing URL: https://careers.coca-colacompany.com/
 Expected company domain: coca-colacompany.com
 The shared adapter discovers supported ATS feeds and paginates public listing pages.
 """
 from .auto import scrape as _auto_scrape
 
 COMPANY_NAME = 'Coca-Cola'
-CAREERS_URL = 'https://coke.wd1.myworkdayjobs.com/coca-cola-careers'
+CAREERS_URL = 'https://careers.coca-colacompany.com/'
 OFFICIAL_DOMAIN = 'coca-colacompany.com'
 CSV_RANK = 411
 

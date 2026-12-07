@@ -53,7 +53,7 @@
     "pepsicojobs.com": "https://www.pepsicojobs.com/main/jobs",
     "jobs-ups.com": "https://www.jobs-ups.com/imea/en/search-results",
     "pgcareers.com": "https://www.pgcareers.com/in/en/engineering-new#search-results",
-    "coca-colacompany.com": "https://www.coca-colacompany.com/careers",
+    "coca-colacompany.com": "https://careers.coca-colacompany.com/",
     "autodesk.com": "https://jobs.autodesk.com/careers",
     "careers.adidas-group.com": "https://careers.adidas-group.com/",
     "mathworks.com": "https://in.mathworks.com/company/jobs/opportunities/search/",
@@ -136,7 +136,11 @@
     "siemens-healthineers.com": "https://careers.siemens-healthineers.com/global/en/search-results",
     "ptc.com": "https://careers.ptc.com/",
     "modernatx.com": "https://modernatx.wd1.myworkdayjobs.com/M_tx",
-    "illumina.com": "https://www.illumina.com/company/careers.html",
-    "kyndryl.com": "https://www.kyndryl.com/us/en/careers"
+    "illumina.com": "https://illumina.wd1.myworkdayjobs.com/illumina-careers",
+    "kyndryl.com": "https://kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers",
+    "qualys.com": "https://qualys.wd5.myworkdayjobs.com/Careers",
+    "proofpoint.com": "https://proofpoint.wd5.myworkdayjobs.com/ProofpointCareers",
+    "scaleway.com": "https://jobs.lever.co/scaleway",
+    "bentley.com": "https://jobs.bentley.com/"
   }
 }

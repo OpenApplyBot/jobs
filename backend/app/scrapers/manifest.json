@@ -778,7 +778,7 @@
     "company_name": "Kyndryl",
     "slug": "kyndryl",
     "module": "kyndryl_com.py",
-    "official_careers_url": "https://www.kyndryl.com/us/en/careers",
+    "official_careers_url": "https://kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers",
     "official_domain": "kyndryl.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1012,7 +1012,7 @@
     "company_name": "Scaleway",
     "slug": "scaleway",
     "module": "scaleway_com.py",
-    "official_careers_url": "https://scaleway.com/careers",
+    "official_careers_url": "https://jobs.lever.co/scaleway",
     "official_domain": "scaleway.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1120,7 +1120,7 @@
     "company_name": "Illumina",
     "slug": "illumina",
     "module": "illumina_com.py",
-    "official_careers_url": "https://www.illumina.com/company/careers.html",
+    "official_careers_url": "https://illumina.wd1.myworkdayjobs.com/illumina-careers",
     "official_domain": "illumina.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1183,7 +1183,7 @@
     "company_name": "Coca-Cola",
     "slug": "coca_cola",
     "module": "coca_colacompany_com.py",
-    "official_careers_url": "https://www.coca-colacompany.com/careers",
+    "official_careers_url": "https://careers.coca-colacompany.com/",
     "official_domain": "coca-colacompany.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1237,7 +1237,7 @@
     "company_name": "Bentley Systems",
     "slug": "bentley_systems",
     "module": "bentley_com.py",
-    "official_careers_url": "https://bentley.com/careers",
+    "official_careers_url": "https://jobs.bentley.com/",
     "official_domain": "bentley.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1291,7 +1291,7 @@
     "company_name": "Proofpoint",
     "slug": "proofpoint",
     "module": "proofpoint_com.py",
-    "official_careers_url": "https://proofpoint.com/careers",
+    "official_careers_url": "https://proofpoint.wd5.myworkdayjobs.com/ProofpointCareers",
     "official_domain": "proofpoint.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1318,7 +1318,7 @@
     "company_name": "Qualys",
     "slug": "qualys",
     "module": "qualys_com.py",
-    "official_careers_url": "https://qualys.com/careers",
+    "official_careers_url": "https://qualys.wd5.myworkdayjobs.com/Careers",
     "official_domain": "qualys.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
