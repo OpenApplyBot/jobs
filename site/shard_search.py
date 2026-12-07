@@ -33,3 +33,12 @@ class ShardIndex:
             # A null posting means common (scan all); an absent term means absent.
             buckets[bucket(term)][term]=ids if len(ids)<len(self.facets)*.8 else None
         return dict(buckets=[json_asset(out,f"{prefix}-search-{i}.json",b,alias=False) if b else None for i,b in enumerate(buckets)],facets=self.facets)
+
+
+# Filter and rank using compact rows; only matching page details are fetched.
+SEARCH_FIELDS=("id","title","company","location","location_search","department","level",
+               "work_mode","skills","employment_type","first_seen","last_seen","posted_at",
+               "posted_date_verified","compensation","graduation_batches","off_campus",
+               "visa_sponsorship","is_internship")
+def compact_rows(rows):
+    return [[bool(j.get(k)) if k=="compensation" else j.get(k) for k in SEARCH_FIELDS] for j in rows]

@@ -77,6 +77,12 @@ async function run(m,post){
   const value=await response.json();cache.set(url,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;
  };
  const getRows=async s=>{const rows=await get(index.files[s]);if(!Array.isArray(rows)||rows.length!==Math.min(500,index.count-s*500))throw Error("Invalid catalog shard");return rows};
+ const getSearchRows=async s=>{
+  if(!index.search?.records)return getRows(s);
+  const rows=await get(index.search.records[s]),fields=index.search.fields;
+  if(!Array.isArray(fields)||!Array.isArray(rows)||rows.length!==Math.min(500,index.count-s*500))throw Error("Invalid compact catalog shard");
+  return rows.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])));
+ };
  const key=JSON.stringify([index.generated_at,index.files[0],f]);
  const simple=!f.q&&!f.location&&!f.skill&&!f.company.length&&!f.kind.length&&!f.mode.length&&!f.level.length&&!f.age&&!f.postedAge&&!f.unapplied&&!f.unviewed&&!f.salary&&!f.batch&&!f.offcampus&&!f.visa&&!f.since&&!f.savedOnly&&!f.watchedOnly&&!f.hidden.length&&(f.sort==="relevance"||f.sort==="discovery")&&Date.parse(index.oldest_seen)>=f.now-72*3600000;
  let total,rows=[],page;
@@ -93,7 +99,7 @@ async function run(m,post){
     const shards=await candidates(index,f,get);
     for(let offset=0;offset<shards.length;offset+=4){
      if(id!==serial)return;
-     const batch=shards.slice(offset,offset+4),parts=await Promise.all(batch.map(getRows));
+     const batch=shards.slice(offset,offset+4),parts=await Promise.all(batch.map(getSearchRows));
      for(let i=0;i<parts.length;i++)for(let r=0;r<parts[i].length;r++){const k=match(parts[i][r]);if(k!==null)hits.push({s:batch[i],r,k})}
      if(offset%32===0)post({type:"progress",key:m.key,done:Math.min(offset+4,shards.length),total:shards.length});
     }

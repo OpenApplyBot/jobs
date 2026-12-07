@@ -8,6 +8,7 @@ try{
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const legacyRequests=[];
+  page.on("pageerror",error=>console.error("Browser page error:",error.message));
   page.on("request",r=>{const p=new URL(r.url()).pathname;if(/^\/assets\/|^\/data\/(index|demo|jobs-\d+)\.json$/.test(p))legacyRequests.push(p)});
   await page.goto("http://127.0.0.1:8123/");
   assert.equal(await page.locator(".landing-hero").count(),1);

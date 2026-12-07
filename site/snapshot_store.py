@@ -26,29 +26,37 @@ def chunks(rows, budget=8*1024*1024):
     if batch:
         yield batch
 
+def snapshot_header(data):
+    data=Path(data)
+    manifest=data/"active"/"manifest.json"
+    return json.loads((manifest if manifest.exists() else data/"jobs.json").read_text())
+
+def iter_rows(data, snapshot, kind):
+    data=Path(data)
+    if snapshot.get("schema")!=2:
+        yield from snapshot.get(kind,[])
+        return
+    total=0
+    for part in snapshot["parts"][kind]:
+        name=part["name"]
+        if Path(name).name!=name or not name.endswith(".json"):
+            raise ValueError("Invalid snapshot part")
+        content=(data/"active"/name).read_bytes()
+        if hashlib.sha256(content).hexdigest()!=part["sha256"] or len(content)!=part["bytes"]:
+            raise ValueError("Snapshot checksum mismatch: "+name)
+        chunk=json.loads(content)
+        if len(chunk)!=part["count"]:
+            raise ValueError("Snapshot part count mismatch")
+        total+=len(chunk)
+        yield from chunk
+    if total!=snapshot["counts"][kind]:
+        raise ValueError("Snapshot total mismatch")
+
 def read_snapshot(data):
-    data = Path(data)
-    # Large active snapshots are local only. The tracked legacy seed remains usable in CI.
-    manifest = data/"active"/"manifest.json"
-    result = json.loads((manifest if manifest.exists() else data/"jobs.json").read_text())
-    if result.get("schema") != 2:
-        return result
-    for kind in ("jobs", "unverified"):
-        rows = []
-        for part in result["parts"][kind]:
-            name = part["name"]
-            if Path(name).name != name or not name.endswith(".json"):
-                raise ValueError("Invalid snapshot part")
-            content = (data/"active"/name).read_bytes()
-            if hashlib.sha256(content).hexdigest() != part["sha256"]:
-                raise ValueError("Snapshot checksum mismatch: " + name)
-            chunk = json.loads(content)
-            if len(chunk) != part["count"]:
-                raise ValueError("Snapshot part count mismatch")
-            rows.extend(chunk)
-        if len(rows) != result["counts"][kind]:
-            raise ValueError("Snapshot total mismatch")
-        result[kind] = rows
+    result=snapshot_header(data)
+    if result.get("schema")==2:
+        for kind in ("jobs","unverified"):
+            result[kind]=list(iter_rows(data,result,kind))
     return result
 
 def write_snapshot(data, snapshot):

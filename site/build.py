@@ -13,7 +13,7 @@ from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_b
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
 from snapshot_store import read_snapshot
-from shard_search import ShardIndex
+from shard_search import ShardIndex, SEARCH_FIELDS, compact_rows
 from social_cards import card as social_card
 from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
@@ -161,15 +161,20 @@ def build_feed(rows,prefix):
         rows=sorted(rows,key=lambda j:(j.get("first_seen") or "",j["id"]),reverse=True)
     search=ShardIndex() if large else None
     files=[]
+    search_files=[]
     for i in range(0,len(rows),500):
         batch=rows[i:i+500]
         chunk=[dict(j,detail=link(j)) for j in batch]
         files.append(json_asset(OUT,f"{prefix}-{i//500}.json",chunk,alias=not large))
-        if search:search.add(batch)
+        if search:
+            search.add(batch)
+            search_files.append(json_asset(OUT,f"{prefix}-compact-{i//500}.json",compact_rows(batch),alias=False))
     meta=dict(count=len(rows),shards=len(files),files=files,generated_at=snapshot.get("generated_at"),
               oldest_seen=min((j["last_seen"] for j in rows),default=""),
               facets={"company":sorted({j["company"] for j in rows}),"employment_type":sorted({j.get("employment_type") or "" for j in rows})})
-    if search:meta["search"]=search.publish(OUT,prefix)
+    if search:
+        meta["search"]=search.publish(OUT,prefix)
+        meta["search"].update(records=search_files,fields=SEARCH_FIELDS)
     name="index.json" if prefix=="jobs" else "internships-index.json"
     return json_asset(OUT,name,meta)
 feed_url=build_feed(jobs,"jobs")

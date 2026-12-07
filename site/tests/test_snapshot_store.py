@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from snapshot_store import read_snapshot, write_snapshot, chunks
+from snapshot_store import read_snapshot, write_snapshot, chunks, snapshot_header, iter_rows
 
 class SnapshotStoreTest(unittest.TestCase):
     def test_roundtrip_and_corruption(self):
@@ -13,6 +13,9 @@ class SnapshotStoreTest(unittest.TestCase):
             write_snapshot(root,{"generated_at":"2026-01-01T00:00:00+00:00","jobs":rows,"unverified":[]})
             result=read_snapshot(root)
             self.assertEqual(result["jobs"],rows)
+            header=snapshot_header(root)
+            self.assertNotIn("jobs",header)
+            self.assertEqual(list(iter_rows(root,header,"jobs")),rows)
             part=root/"active"/result["parts"]["jobs"][0]["name"]
             part.write_text("[]")
             with self.assertRaises(ValueError):

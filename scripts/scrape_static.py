@@ -21,7 +21,7 @@ from job_classification import is_internship
 from growth_metadata import normalize
 from authorized_enrichment import authorized_details
 from ats_facts import public_facts, skills
-from snapshot_store import read_snapshot, write_snapshot
+from snapshot_store import snapshot_header, iter_rows, write_snapshot
 MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
 DATA = ROOT / "data"
 TTL = timedelta(days=3)
@@ -170,8 +170,9 @@ def collect(args):
         # Recover recent published state if the laptop database is new.
         snapshot = DATA / "jobs.json"
         if snapshot.exists() and not args.fresh and not db.execute("SELECT 1 FROM jobs LIMIT 1").fetchone():
-            old_snapshot=read_snapshot(DATA)
-            for row in old_snapshot.get("jobs", [])+old_snapshot.get("unverified",[]):
+            old_snapshot=snapshot_header(DATA)
+            from itertools import chain
+            for row in chain(iter_rows(DATA,old_snapshot,"jobs"),iter_rows(DATA,old_snapshot,"unverified")):
                 db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
                 db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
                            (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))

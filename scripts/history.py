@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"site"))
-from snapshot_store import read_snapshot, chunks, encode, atomic
+from snapshot_store import snapshot_header, iter_rows, chunks, encode, atomic
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
@@ -82,16 +82,23 @@ def main():
     p.add_argument("--check",action="store_true")
     args=p.parse_args()
     data=ROOT/"data"
-    snapshot=read_snapshot(data)
-    count=sum(len(snapshot.get(k,[])) for k in ("jobs","unverified"))
-    size=(data/"jobs.json").stat().st_size
+    snapshot=snapshot_header(data)
     if snapshot.get("schema")==2:
+        count=sum(snapshot["counts"].values())
         size=sum(x["bytes"] for parts in snapshot["parts"].values() for x in parts)
+    else:
+        count=sum(len(snapshot.get(k,[])) for k in ("jobs","unverified"))
+        size=(data/"jobs.json").stat().st_size
     print(f"[CAPACITY] {count:,}/{args.max_jobs:,} records | {size:,}/{args.max_bytes:,} bytes",flush=True)
     if not count or not (args.force or count>=args.max_jobs or size>=args.max_bytes):
         return
     if not args.check:
+        if snapshot.get("schema")==2:
+            for kind in ("jobs","unverified"):
+                snapshot[kind]=iter_rows(data,snapshot,kind)
         folder,manifest=archive(data,snapshot)
+        if manifest["count"]!=count:
+            raise RuntimeError("Archive count differs from active snapshot; refusing reset")
         push_archive(folder,manifest)
     raise SystemExit(10)
 
