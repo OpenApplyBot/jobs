@@ -9,7 +9,7 @@ class Response:
     def raise_for_status(self): pass
 
 def test_every_connector_is_registered():
-    assert set(CONNECTORS)=={"greenhouse","lever","ashby","smartrecruiters","workable","recruitee","workday","remoteok","remotive","arbeitnow","themuse","jobicy","himalayas","jsonld","auto","company"}
+    assert set(CONNECTORS)=={"greenhouse","lever","ashby","smartrecruiters","workable","recruitee","workday","remoteok","remotive","arbeitnow","themuse","jobicy","himalayas","jsonld","auto","company","personio","breezy","bamboohr","teamtailor","rippling"}
 
 def test_all_manifest_company_scrapers_are_loaded():
     import json
