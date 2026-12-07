@@ -82,8 +82,10 @@ OFFICIAL_ALIASES = {
 def approved_host(url, source):
     host = urlsplit(url).hostname or ""
     official = source["official_domain"].lower().removeprefix("www.")
+    if source.get("slug") == "lyft" and host == "app.careerpuck.com":
+        return bool(re.fullmatch(r"/job-board/lyft/job/\d+/?",urlsplit(url).path))
     if source.get("slug") == "slice" and host == "careers.kula.ai":
-        return urlsplit(url).path.strip("/").split("/")[0] == "slice"
+        return bool(re.fullmatch(r"/slice/\d+-[^/]+/?",urlsplit(url).path))
     return any(host == suffix or host.endswith("." + suffix) for suffix in (official, *OFFICIAL_ALIASES.get(source.get("slug"), ()), *ATS_HOSTS))
 
 def project(row, source, at):
@@ -142,6 +144,8 @@ def safe_error(stderr):
     text = stderr.decode("utf-8", "replace") if isinstance(stderr, bytes) else str(stderr)
     classes = re.findall(r"(?m)^(?:[\w.]+\.)?([A-Za-z][A-Za-z0-9]*(?:Error|Exception|Timeout)):", text)
     codes = re.findall(r"\b([45]\d{2})\s+(?:Client Error|Server Error|Too Many Requests|Forbidden|Not Found)", text, re.I)
+    if not codes:
+        codes=re.findall(r"\b([45]\d{2})\s+error responses",text,re.I)
     return {"exception": classes[-1] if classes else "child_exit", "http_status": int(codes[-1]) if codes else None}
 
 def fetch(source, timeout, diagnostics=None):
@@ -155,7 +159,7 @@ def fetch(source, timeout, diagnostics=None):
             if result.returncode:
                 errors.seek(max(0, errors.tell() - 32768))
                 diag.update(safe_error(errors.read(32768)))
-                return source, "error", []
+                return source, "rate_limited" if diag.get("http_status")==429 else "error", []
         if len(result.stdout) > 80_000_000:
             return source, "oversize", []
         rows = json.loads(result.stdout)
@@ -234,7 +238,7 @@ def collect(args):
             def retry(source):
                 for attempt in range(args.retries + 1):
                     result = fetch(source, args.timeout)
-                    if result[1] == "ok":
+                    if result[1] in ("ok","rate_limited"):
                         return result
                     if attempt < args.retries:
                         time.sleep(min(15, 2 ** attempt))

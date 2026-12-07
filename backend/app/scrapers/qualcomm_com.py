@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import requests
 from urllib.parse import urlparse, unquote
 
-from .common import HEADERS, TIMEOUT, clean, normalize
+from .common import HEADERS, TIMEOUT, clean, normalize, location_text
 
 COMPANY_NAME = "Qualcomm"
 CAREERS_URL = "https://careers.qualcomm.com/careers"
@@ -75,12 +75,7 @@ def scrape(token: str | None = None):
                 detail = _detail(session, url)
                 details_done += 1
                 title = clean(detail.get("title")) or title
-            location = detail.get("jobLocation") or detail.get("location")
-            if isinstance(location, dict):
-                address = location.get("address") or {}
-                location = ", ".join(filter(None, [clean(address.get("addressLocality")), clean(address.get("addressRegion")), clean(address.get("addressCountry"))]))
-            elif isinstance(location, list):
-                location = ", ".join(clean(x.get("address", {}).get("addressLocality")) if isinstance(x, dict) else clean(x) for x in location if x)
+            location = location_text(detail.get("jobLocation") or detail.get("location"))
             description = clean(detail.get("description"))
             item = normalize(job_id, title, url, clean(location), clean(detail.get("industry")), clean(detail.get("employmentType")),
                              description, detail.get("datePosted"), COMPANY_NAME, raw_payload=detail or {"source": "Qualcomm official Eightfold sitemap"}, apply_url=url)

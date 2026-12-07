@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 import requests
 from urllib.parse import urlparse, unquote
-from .common import HEADERS, TIMEOUT, clean, normalize
+from .common import HEADERS, TIMEOUT, clean, normalize, location_text
 
 COMPANY_NAME = "Ericsson"
 CAREERS_URL = "https://jobs.ericsson.com/careers"
@@ -56,12 +56,7 @@ def scrape(token: str | None = None):
                 detail = _detail(session, url)
                 details_done += 1
                 title = clean(detail.get("title")) or title
-            loc = detail.get("jobLocation") or detail.get("location")
-            if isinstance(loc, dict):
-                address = loc.get("address") or {}
-                loc = ", ".join(filter(None, [clean(address.get("addressLocality")), clean(address.get("addressRegion")), clean(address.get("addressCountry"))]))
-            elif isinstance(loc, list):
-                loc = ", ".join(clean(x.get("address", {}).get("addressLocality")) if isinstance(x, dict) else clean(x) for x in loc if x)
+            loc = location_text(detail.get("jobLocation") or detail.get("location"))
             item = normalize(job_id, title, url, clean(loc), clean(detail.get("industry")), clean(detail.get("employmentType")), clean(detail.get("description")), detail.get("datePosted"), COMPANY_NAME, raw_payload=detail or {"source": "Ericsson official Eightfold sitemap"}, apply_url=url)
             if item: output.append(item)
         print(f"[Ericsson] Sitemap URLs={len(urls)}; detail pages fetched={details_done}; normalized jobs={len(output)}")

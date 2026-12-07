@@ -40,9 +40,14 @@ class ProjectionTest(unittest.TestCase):
             self.assertIsNone(scrape.rejection_reason(dict(self.row,url="https://"+domain+"/jobs/1"),source))
             self.assertEqual(scrape.rejection_reason(dict(self.row,url="https://"+domain+"/jobs/1"),self.source),"unapproved_host")
         source=dict(self.source,slug="slice")
-        self.assertTrue(scrape.approved_host("https://careers.kula.ai/slice/jobs/123",source))
+        self.assertTrue(scrape.approved_host("https://careers.kula.ai/slice/123-engineer",source))
         self.assertFalse(scrape.approved_host("https://careers.kula.ai/other/jobs/123",source))
         self.assertEqual(scrape.safe_error("requests.exceptions.HTTPError: 403 Client Error for url: https://example.org/?secret=foo"),{"exception":"HTTPError","http_status":403})
+    def test_lyft_tenant_only(self):
+        source=dict(self.source,slug="lyft")
+        self.assertTrue(scrape.approved_host("https://app.careerpuck.com/job-board/lyft/job/123",source))
+        self.assertFalse(scrape.approved_host("https://app.careerpuck.com/job-board/other/job/123",source))
+        self.assertFalse(scrape.approved_host("https://app.careerpuck.com/job-board/lyft/job/123",self.source))
     def test_explicit_ats(self):
         self.assertIsNotNone(scrape.project(dict(self.row,url="https://jobs.ashbyhq.com/example/123"),self.source,self.at))
 

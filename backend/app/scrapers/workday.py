@@ -9,6 +9,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse, urljoin
 import os
+import time
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -50,9 +51,10 @@ def scrape(careers_url):
     seen_paths = set()
     with requests.Session() as session:
         # CXS POST is a read-only listing search; retry only transient failures.
-        session.mount('https://',HTTPAdapter(max_retries=Retry(total=2,backoff_factor=.5,status_forcelist=(429,500,502,503,504),allowed_methods=frozenset({'POST'}),respect_retry_after_header=True)))
+        session.mount('https://',HTTPAdapter(max_retries=Retry(total=2,backoff_factor=.5,status_forcelist=(500,502,503,504),raise_on_status=False,allowed_methods=frozenset({'POST'}),respect_retry_after_header=True)))
         offset = 0
         for page in range(MAX_PAGES):
+            if page:time.sleep(max(0.5,float(os.getenv("WORKDAY_PAGE_DELAY","1"))))
             response = session.post(
                 endpoint,
                 json={"appliedFacets": {}, "limit": PAGE_SIZE, "offset": offset, "searchText": ""},

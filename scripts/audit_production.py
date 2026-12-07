@@ -32,7 +32,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--sources")
     p.add_argument("--failed-only",action="store_true")
-    p.add_argument("--workers",type=int,choices=range(1,9),default=4)
+    p.add_argument("--workers",type=int,choices=range(1,9),default=2)
     p.add_argument("--timeout",type=int,default=180)
     p.add_argument("--retries",type=int,choices=range(0,4),default=1)
     args=p.parse_args()
@@ -54,8 +54,8 @@ def main():
         for attempt in range(args.retries+1):
             diag={}
             result=fetch(source,args.timeout,diag)
-            if result[1]=="ok":return (*result,diag)
-            if attempt<args.retries:time.sleep(min(15,2**attempt))
+            if result[1] in ("ok","rate_limited"):return (*result,diag)
+            if attempt<args.retries:time.sleep(min(30,5*2**attempt))
         return (*result,diag)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for future in as_completed([pool.submit(retry,s) for s in sources]):

@@ -10,7 +10,7 @@
     "pfizer.com": "https://www.pfizer.com/about/careers/search-results?langcode=en&count=10&sort=latest",
     "philips.com": "https://www.careers.philips.com/global/en/search-results",
     "medtronic.com": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
-    "northropgrumman.com": "https://jobs.northropgrumman.com/careers?start=0&pid=1340074844495&sort_by=timestamp",
+    "northropgrumman.com": "https://jobs.northropgrumman.com/careers",
     "rtx.com": "https://careers.rtx.com/global/en/search-results",
     "3m.com": "https://3m.wd1.myworkdayjobs.com/en-US/Search",
     "deere.com": "https://careers.deere.com/careers",
@@ -127,20 +127,21 @@
     "waymo.com": "https://careers.withwaymo.com/jobs/search",
     "github.com": "https://www.github.careers/careers-home/jobs",
     "appliedmaterials.com": "https://jobs.appliedmaterials.com/en/search-jobs",
-    "f5.com": "https://www.f5.com/company/careers",
+    "f5.com": "https://ffive.wd5.myworkdayjobs.com/en-US/f5jobs",
     "sliceit.com": "https://careers.kula.ai/slice?jobs=true",
     "ltimindtree.com": "https://careers.ltm.com/?locale=en_US",
     "wellsfargo.com": "https://www.wellsfargojobs.com/en/jobs/",
     "coursera.org": "https://careers.coursera.com/jobs/search",
     "rapid7.com": "https://careers.rapid7.com/jobs/search",
     "siemens-healthineers.com": "https://careers.siemens-healthineers.com/global/en/search-results",
-    "ptc.com": "https://careers.ptc.com/",
+    "ptc.com": "https://careers.ptc.com/careers?domain=ptc.com&query=%2A",
     "modernatx.com": "https://modernatx.wd1.myworkdayjobs.com/M_tx",
     "illumina.com": "https://illumina.wd1.myworkdayjobs.com/illumina-careers",
     "kyndryl.com": "https://kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers",
     "qualys.com": "https://qualys.wd5.myworkdayjobs.com/Careers",
     "proofpoint.com": "https://proofpoint.wd5.myworkdayjobs.com/ProofpointCareers",
     "scaleway.com": "https://jobs.lever.co/scaleway",
-    "bentley.com": "https://jobs.bentley.com/"
+    "bentley.com": "https://jobs.bentley.com/",
+    "fractal.ai": "https://fractal.wd1.myworkdayjobs.com/en-US/Careers"
   }
 }
