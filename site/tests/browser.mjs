@@ -22,6 +22,12 @@ try{
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
   assert.equal(await page.locator("#waitlist-form").count(),1);
+  assert.equal(await page.locator(".auth-page .beta-label").textContent(),"Beta");
+  assert.equal(await page.locator(".auth-features > div").count(),5);
+  assert.equal(await page.locator("input[type=password]").count(),0);
+  await page.goto("http://127.0.0.1:8123/sign-in/?feature=resumes");
+  assert.match(await page.locator("#waitlist-intro").textContent(),/Resumes/);
+  assert.equal(await page.locator('input[name="interest"][value="Resume matching"]').isChecked(),true);
   assert.equal(await page.locator("#waitlist-email").getAttribute("type"),"email");
   assert.equal(await page.locator("#waitlist-form button[type=submit]").isDisabled(),true);
   await page.goto("http://127.0.0.1:8123/jobs/tracker/");
@@ -29,6 +35,10 @@ try{
   assert.equal(await page.locator("#tracker-board").count(),0);
   await page.goto("http://127.0.0.1:8123/jobs/");
   assert.equal(await page.locator("#main-nav a").allTextContents().then(a=>a.join(",")),"Jobs,ApplyBot,Tracker,Resumes,Inbox");
+  assert.equal(await page.locator(".product-header .beta-label").textContent(),"Beta");
+  assert.equal(await page.locator(".header-signin").getAttribute("href"),"/sign-in/");
+  assert.equal(await page.locator(".header-star").getAttribute("href"),"https://github.com/OpenApplyBot/jobs");
+  assert.equal(await page.locator("#main-nav a").first().evaluate(x=>getComputedStyle(x).flexDirection),"column");
   assert.equal(await page.locator(".overview-grid").isVisible(),false);
   assert.equal(await page.locator(".clean-workspace").count(),1);
   const gutter=await page.locator("main").evaluate(n=>({left:n.getBoundingClientRect().left,right:innerWidth-n.getBoundingClientRect().right}));assert.ok(Math.abs(gutter.left-gutter.right)<2);
@@ -151,7 +161,7 @@ try{
   assert.match(await page.locator("#match-output").textContent(),/50%/);
   await mkdir("site/test-artifacts",{recursive:true});
   const accessibility=[];
-  for(const [route,name] of [["/","home"],["/jobs/demo/","discovery"],["/jobs/demo/tracker/","tracker"],["/jobs/companies/","companies"],["/jobs/insights/","insights"],["/jobs/tools/","tools"],["/jobs/settings/","settings"],["/press/","press"]]){
+  for(const [route,name] of [["/","home"],["/sign-in/","sign-in"],["/jobs/demo/","discovery"],["/jobs/demo/tracker/","tracker"],["/jobs/companies/","companies"],["/jobs/insights/","insights"],["/jobs/tools/","tools"],["/jobs/settings/","settings"],["/press/","press"]]){
     for(const [width,height,device] of [[1440,900,"desktop"],[390,844,"mobile"]]){
       await page.setViewportSize({width,height});
       for(const theme of ["light","dark"]){
