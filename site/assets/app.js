@@ -163,7 +163,7 @@ try{
  if(demo){if(!Array.isArray(index))throw Error("invalid demo");jobs=index;indexJobs(jobs);}else{
  if(!Number.isInteger(index.shards)||index.shards<0||index.shards>4000||!Array.isArray(index.files)||index.files.length!==index.shards)throw Error("invalid index");
  loading=true;totalExpected=index.count;suggestions("query-suggestions",[...(index.suggestions?.query||[]),...(index.facets?.company||[])]);suggestions("location-suggestions",index.suggestions?.location||[]);
- for(const [id,key] of [["geo","location_choices"],["department","department"],["company","company"],["kind","employment_type"],["level","level"],["mode","work_mode"]])for(const v of [...new Set([...(index.facets?.[key]||[]),...(id==="kind"?["Internship"]:[])])].filter(v=>v&&![...$(id).options].some(o=>o.value===v))){const o=el("option",id==="geo"?v.replace("|",": "):v);o.value=v;$(id).append(o)}
+ for(const [id,key] of [["geo","location_choices"],["department","department"],["company","company"],["kind","employment_type"],["level","level"],["mode","work_mode"]]){const existing=new Set([...$(id).options].map(o=>o.value)),fragment=document.createDocumentFragment();for(const v of new Set([...(index.facets?.[key]||[]),...(id==="kind"?["Internship"]:[])])){if(!v||existing.has(v))continue;const o=el("option",id==="geo"?v.replace("|",": "):v);o.value=v;fragment.append(o)}$(id).append(fragment)}
  for(let y=new Date().getFullYear();y<=new Date().getFullYear()+4;y++){const o=el("option",String(y));o.value=String(y);$("batch").append(o)}
  applyParams(params);if(scope==="internship")clear("kind");
  for(const id of ids)$(id).addEventListener($(id).tagName==="INPUT"&&!checkbox(id)?"input":"change",id==="query"?debounce:change);

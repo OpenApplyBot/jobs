@@ -36,3 +36,13 @@ class ATSFactsTest(unittest.TestCase):
         self.assertIn("City|Pune",choices)
         self.assertNotIn("State / region|India",choices)
         self.assertEqual(location_choices({}),[])
+
+    def test_structured_job_posting_salary_and_locations(self):
+        from discovery_metadata import location_choices
+        job={"url":"https://example.org/job/1","title":"Engineer"}
+        row={"raw_payload":{"@type":"JobPosting","jobLocation":[{"address":{"addressLocality":"Pune","addressRegion":"Maharashtra","addressCountry":{"name":"India"}}},{"address":{"addressLocality":"Mumbai"}}],"jobLocationType":"TELECOMMUTE","baseSalary":{"currency":"INR","value":{"minValue":1000,"maxValue":2000,"unitText":"MONTH"}}}}
+        result=public_facts(row,job,"2026-12-07")
+        self.assertIn("City|Mumbai",location_choices(result))
+        self.assertIn("Country|India",location_choices(result))
+        self.assertEqual(result["salary_period"],"month")
+        self.assertEqual(result["work_mode"],"Remote")

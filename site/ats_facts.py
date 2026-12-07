@@ -7,7 +7,7 @@ from math import isfinite
 SKILLS=("Python","Java","JavaScript","TypeScript","SQL","C++","C#",".NET","Go","Rust","Kotlin","Swift","React","Angular","Vue","Node.js","FastAPI","Django","Flask","PostgreSQL","MySQL","Redis","Docker","Kubernetes","AWS","Azure","GCP","Terraform","GraphQL","Selenium","Playwright","Machine Learning","Deep Learning","PyTorch","TensorFlow","Excel","Tableau","Power BI","SAP","Salesforce","Figma","AutoCAD","Linux","DevOps","Cybersecurity")
 def provider(url):
     host=urlsplit(url).hostname or ""
-    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby")):
+    for suffix,name in (("greenhouse.io","greenhouse"),("lever.co","lever"),("ashbyhq.com","ashby"),("smartrecruiters.com","smartrecruiters")):
         if host==suffix or host.endswith("."+suffix):return name
     return ""
 def date_value(value,at):
@@ -29,9 +29,26 @@ def public_facts(row,job,at):
     # Explicit datePosted and first_published are original posting dates; other timestamps aren't.
     if is_schema:
         loc=raw.get("jobLocation")
-        addr=loc.get("address") if isinstance(loc,dict) else None
-        if isinstance(addr,dict):
-            out["address"]={k:v.strip() for k,v in addr.items() if k in ("addressCountry","addressRegion","addressLocality") and isinstance(v,str) and 0<len(v.strip())<=180}
+        addresses=[]
+        for item in (loc if isinstance(loc,list) else [loc])[:30]:
+            addr=item.get("address") if isinstance(item,dict) else None
+            if not isinstance(addr,dict):continue
+            safe={}
+            for key in ("addressCountry","addressRegion","addressLocality"):
+                v=addr.get(key)
+                if key=="addressCountry" and isinstance(v,dict):v=v.get("name")
+                if isinstance(v,str) and 0<len(v.strip())<=180:safe[key]=v.strip()
+            if safe:addresses.append(safe)
+        if addresses:out["addresses"]=addresses
+        if raw.get("jobLocationType")=="TELECOMMUTE":out.update(work_mode="Remote",work_mode_source="JobPosting.jobLocationType")
+        base=raw.get("baseSalary")
+        if isinstance(base,dict) and isinstance(base.get("value"),dict):
+            val=base["value"]
+            currency=base.get("currency")
+            period={"YEAR":"year","MONTH":"month","HOUR":"hour","WEEK":"week","DAY":"day"}.get(str(val.get("unitText","")).upper())
+            low,high=val.get("minValue",val.get("value")),val.get("maxValue",val.get("value"))
+            if all(isinstance(x,(int,float)) and not isinstance(x,bool) and isfinite(x) and 0<=x<=1e9 for x in (low,high)) and low<=high and isinstance(currency,str) and re.fullmatch(r"[A-Z]{3}",currency) and period:
+                out.update(salary_min=low,salary_max=high,salary_currency=currency,salary_period=period,compensation=f"{currency} {low:,.0f} – {high:,.0f} / {period}")
         date=date_value(raw.get("datePosted"),at)
         if date:out.update(posted_at=date,posted_date_verified=True,posting_date_source="JobPosting.datePosted")
     elif kind=="greenhouse":
@@ -46,6 +63,11 @@ def public_facts(row,job,at):
         out["posted_at"]=""
         date=date_value(raw.get("publishedAt") or raw.get("publishedDate"),at)
         if date:out["source_published_at"]=date
+    if kind=="smartrecruiters":
+        loc=raw.get("location")
+        if isinstance(loc,dict):
+            address={key:loc[src].strip() for key,src in (("addressCountry","country"),("addressRegion","region"),("addressLocality","city")) if isinstance(loc.get(src),str) and 0<len(loc[src].strip())<=180}
+            if address:out["addresses"]=[address]
     mode=raw.get("workplaceType") if kind in ("lever","ashby") else None
     if isinstance(mode,str):
         m={"remote":"Remote","hybrid":"Hybrid","onsite":"On-site","on-site":"On-site"}.get(mode.lower())

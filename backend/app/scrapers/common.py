@@ -92,7 +92,13 @@ def location_text(value):
     if isinstance(value, dict):
         addr = value.get("address", value)
         if isinstance(addr, list): return ", ".join(filter(None, (location_text(x) for x in addr)))
-        if isinstance(addr, dict): return ", ".join(str(addr[k]) for k in ("addressLocality","addressRegion","addressCountry") if addr.get(k)) or clean(value.get("name"))
+        if isinstance(addr, dict):
+            parts=[]
+            for k in ("addressLocality","addressRegion","addressCountry"):
+                field=addr.get(k)
+                if isinstance(field,dict):field=field.get("name")
+                if isinstance(field,str) and field.strip():parts.append(field.strip())
+            return ", ".join(parts) or clean(value.get("name"))
         return clean(value.get("name"))
     return None
 

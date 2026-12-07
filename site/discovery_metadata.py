@@ -4,8 +4,9 @@ def location_choices(row):
     def add(kind,value):
         if isinstance(value,str) and value.strip() and len(value.strip())<=180:
             out.add(kind+"|"+value.strip())
-    addr=row.get("address") or {}
-    if isinstance(addr,dict):
+    addresses=row.get("addresses")
+    for addr in [row.get("address"),*(addresses if isinstance(addresses,list) else [])]:
+        if not isinstance(addr,dict):continue
         add("Country",addr.get("addressCountry"))
         add("State / region",addr.get("addressRegion"))
         add("City",addr.get("addressLocality"))
