@@ -31,6 +31,9 @@ try{
   assert.equal(await page.locator("#main-nav a").allTextContents().then(a=>a.join(",")),"Jobs,ApplyBot,Tracker,Resumes,Inbox");
   assert.equal(await page.locator(".overview-grid").isVisible(),false);
   assert.equal(await page.locator(".clean-workspace").count(),1);
+  const gutter=await page.locator("main").evaluate(n=>({left:n.getBoundingClientRect().left,right:innerWidth-n.getBoundingClientRect().right}));assert.ok(Math.abs(gutter.left-gutter.right)<2);
+  assert.equal(await page.locator(".compact-toolbar").count(),1);
+  assert.equal(await page.locator(".result-sort #sort").count(),1);
   await page.goto("http://127.0.0.1:8123/jobs/?saved=1");
   await page.waitForURL("**/sign-in/");
   await page.goto("http://127.0.0.1:8123/jobs/demo/");

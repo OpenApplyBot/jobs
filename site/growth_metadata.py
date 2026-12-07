@@ -5,8 +5,18 @@ CITIES={"Pune":("pune","poona"),"Mumbai":("mumbai","bombay"),"Bengaluru":("benga
 COUNTRIES={"India":("india","in"),"United States":("united states","usa","us"),"United Kingdom":("united kingdom","uk"),"Canada":("canada",),"Germany":("germany","deutschland"),"France":("france",),"Singapore":("singapore",),"Australia":("australia",)}
 def word(text,term):
     return bool(re.search(r"(?<!\w)"+re.escape(term)+r"(?!\w)",text,re.I))
+def split_labeled_title(title, location="", department=""):
+    """Recover explicitly labeled fields from concatenated career-card text."""
+    if not isinstance(title,str):return title,location,department
+    match=re.fullmatch(r"(.+?)\s+Location:\s*(.+?)\s+Category:\s*(.+)",title,re.I|re.S)
+    if not match:return title,location,department
+    role,loc,category=(part.strip() for part in match.groups())
+    if not role or not loc or not category or len(loc)>300 or len(category)>150:return title,location,department
+    return role,location or loc,department or category
+
 def normalize(job):
     j=dict(job)
+    j["title"],j["location"],j["department"]=split_labeled_title(j.get("title"),j.get("location"),j.get("department"))
     loc=j.get("location") or ""
     if not isinstance(loc,str):loc=""
     # Strip leaked serialized schema.org country objects without guessing unknown fields.

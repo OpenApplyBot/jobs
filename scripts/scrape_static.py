@@ -20,7 +20,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"site"))
 from job_classification import is_internship
-from growth_metadata import normalize
+from growth_metadata import normalize, split_labeled_title
 from authorized_enrichment import authorized_details
 from ats_facts import public_facts, skills
 from snapshot_store import snapshot_header, iter_rows, write_snapshot
@@ -106,11 +106,12 @@ def project(row, source, at):
             date = ""
     except ValueError:
         date = ""
+    title,location,department=split_labeled_title(title,clean(row.get("location"),500),clean(row.get("department")))
     kind = clean(row.get("employment_type"), 100)
     if is_internship({"title":title,"employment_type":kind}):
         kind = "Internship"
     projected=dict(id=ident, company=company, company_slug=source["slug"], title=title,
-                location=clean(row.get("location"), 500), department=clean(row.get("department")),
+                location=location, department=department,
                 employment_type=kind, url=url, posted_at=date, last_seen=at, first_seen=at,
                 work_mode=next((x for x in ("Remote","Hybrid","On-site") if x.lower() in (clean(row.get("location"))+" "+title).lower()),"Unknown"),
                 level="Internship" if kind=="Internship" else "Entry level" if re.search(r"\b(junior|entry.level|graduate|fresher)\b",title,re.I) else "Senior" if re.search(r"\b(senior|staff|principal)\b",title,re.I) else "Unknown",
