@@ -11,7 +11,7 @@ Thanks for helping make employer-direct job discovery more useful. Contributions
 ## Scraper requirements
 
 - Use official employer career pages or authorized public ATS endpoints. Review source terms and applicable permissions.
-- Keep company-specific modules in `backend/app/scrapers/companies/`; reuse shared adapters.
+- Keep company-specific modules in `backend/app/scrapers/`; reuse shared adapters.
 - Use bounded timeouts, conservative request rates and pagination safeguards. Respect access controls; do not circumvent authentication or blocking.
 - Return accurate titles, stable identifiers and official HTTPS application links. Never fabricate listings, salaries, eligibility or posting dates.
 - Do not publish raw payloads, credentials, personal information or unauthorized descriptions.
@@ -20,12 +20,15 @@ Thanks for helping make employer-direct job discovery more useful. Contributions
 ## Verify locally
 
 ```bash
+git clone https://github.com/OpenApplyBot/jobs.git
+cd jobs
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt -r site/requirements.txt
 python3 -m unittest discover -s site/tests -v
 python3 site/build.py
 python3 scripts/seo_audit.py
-bash scripts/deploy-pages.sh --check
+python3 scripts/deploy_preflight.py
 ```
 
 For browser tests:
@@ -36,7 +39,7 @@ npx --prefix site playwright install chromium
 node site/tests/browser.mjs
 ```
 
-For scraper changes, test a small authorized source subset before full runs. For UI changes, include screenshots of light and dark themes and mobile layouts where relevant. Do not claim a passing check that was not run.
+For scraper changes, test a small authorized source subset before full runs: `python scripts/audit_production.py --sources your_source_slug --workers 2 --retries 0`. Record genuine upstream rate limits and empty results separately; do not claim an empty response is a successful scrape. For UI changes, include screenshots of light and dark themes and mobile layouts where relevant. Do not claim a passing check that was not run.
 
 ## Pull requests
 

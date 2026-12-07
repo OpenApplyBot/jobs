@@ -1,57 +1,79 @@
-# OpenApplyBot static launch
+# Local operator and Cloudflare Pages deployment
 
-## One-time Ubuntu setup
+The public website is static. The operator's laptop runs collection and holds the active SQLite database; neither SQLite nor the large active catalog is committed to Git.
 
-Install Python 3, python3-venv, git and util-linux (flock). Clone using your own authenticated Git credentials; no tokens in this repo.
+## Requirements and preview
+
+On Linux install Git, Python 3.12+, python3-venv and util-linux (flock). Authenticate Git with your own credentials. Node.js/npm is required only for browser tests and Wrangler deployment.
 
 ```bash
 git clone https://github.com/OpenApplyBot/jobs.git
 cd jobs
-python3 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
-bash scripts/publish-static.sh --sources openai,anthropic
-python3 -m http.server 8080 --directory site/dist
+./run-local-preview.sh
 ```
 
-After reviewing source permission, data and preview, merge the launch branch and use a fresh clean main checkout (the preview scrape changes data/jobs.json, data/reports/ and data/collections/). Publish:
+The root operator scripts require a main checkout and fast-forward from origin. They create a virtual environment and install dependencies as needed. Open http://127.0.0.1:8080/.
+
+## Collect, audit, publish
 
 ```bash
-bash scripts/publish-static.sh --push
+# Audit sources without changing the database.
+./run-scrapers.sh --audit --failed-only --workers 2 --retries 0
+
+# Refresh the local catalog and build.
+./run-scrapers.sh
+
+# Check the build, without uploading.
+./deploy-cloudflare.sh --check
+
+# Deploy only after reviewing data and preview.
+./deploy-cloudflare.sh
 ```
 
-Run manually every 6 hours initially, or use your own user-level systemd timer with an absolute working directory and authenticated Git SSH remote. The script prevents overlapping runs, checks for a clean main checkout, fast-forwards from origin, scrapes locally, builds, commits ONLY data/jobs.json and data/reports/, then pushes. Never force-push. A failed push leaves the local commit available for manual retry. SQLite is in ~/.local/share/openapplybot/jobs.sqlite3. Each UTC day's report is appended to data/reports/YYYY-MM-DD.jsonl; no raw responses or exception logs. Reports record counts, timeout/error/empty status and publish timestamp. Monitor Git repository size; archive old reports outside the production branch if needed.
+For a focused audit use `--sources northrop_grumman,ptc`. Audit checkpoints live under `~/.local/share/openapplybot/audit/`; Ctrl+C preserves completed results. `--skip-rate-limited` skips sources whose most recent recorded result was HTTP 429. Respect rate limits and source access restrictions.
 
-Review each source's terms and robots directives before collection/publication. The projection accepts only official domain suffixes and a conservative list of common ATS domains; review omissions instead of widening it indiscriminately. Select approved sources with --sources slug1,slug2; default is the registered manifest. Empty or failed scrapes do not prove closure; the scraper retains recent observations for at most 72 hours. Public links must be HTTPS and credential-free. Existing adapters remain unchanged. Check links and source quality before launch.
+The operator logs are in `~/.local/share/openapplybot/logs/`. SQLite is in `~/.local/share/openapplybot/jobs.sqlite3`. Active snapshots are in `data/active/` (ignored by Git); the committed `data/jobs.json` is a fallback seed. Treat generated builds, databases, raw responses and credentials as local data.
 
-## Deploy to reserved Cloudflare Pages project
+Capacity checks default to 1,000,000 records or 2,000,000,000 bytes. A rollover writes public metadata to dated JSONL parts under `data/history/`, verifies the Git push and retains the previous database before installing a fresh one. These are operational thresholds, not proof that every dataset at that scale can be hosted. Git capacity is finite. Do not manually delete databases to recover from a network or deployment failure.
 
-The user reserved openapplybot.pages.dev via Wrangler Direct Upload. No native Git integration. For manual UI-only deployment:
+## Cloudflare Pages: Direct Upload
+
+The original production project uses Direct Upload. Use the validated operator deployment above with your own authorized Wrangler account. The deployment script targets project `openapplybot`, branch `main`; verify your account and intended project before deploying.
+
+For a cache-related upload error, inspect the private logs, check Cloudflare status and try `./deploy-cloudflare.sh --skip-caching` once if appropriate. Do not share unredacted logs. A failed deployment is not a reason to clear the database.
+
+## Cloudflare Pages: Git integration
+
+A separately created Git-connected Pages project can build the repository directly. Configure:
+
+| Setting | Value |
+| --- | --- |
+| Repository | OpenApplyBot/jobs |
+| Production branch | main |
+| Framework preset | None |
+| Root | repository root |
+| Output | site/dist |
+| Python version | 3.12 (use a supported build-image version) |
+
+Build command:
 
 ```bash
-python3 site/build.py
-bash scripts/deploy-pages.sh
+python3 -m pip install -r site/requirements.txt && OPENAPPLY_SOCIAL_MODE=shared python3 site/build.py && python3 scripts/deploy_preflight.py && python3 scripts/seo_audit.py
 ```
 
-For end-to-end publication with authenticated Git and Wrangler:
+No production database or paid API credentials are needed. Disable unnecessary preview builds. Git builds can only access the committed seed, **not** the operator's current ignored `data/active/` snapshot. Automatic code deployment may replace a newer catalog with an older seed; do not enable automatic production builds until a deliberate data-publication strategy is in place. Cloudflare does not convert existing Direct Upload projects to Git integration. Do not delete the live project to reuse its name.
 
-```bash
-bash scripts/publish-static.sh --push --deploy
-```
+## Launch validation
 
-Reports and curated GitHub Markdown collections are committed; deployment occurs only after successful build and push. A failed deploy can be retried without scraping.
+- Inspect a recent collection report and verify representative official job links.
+- Preview mobile and desktop, search, filters, tracker backup/restore and demo.
+- Run static build, asset preflight, SEO and browser checks.
+- Check production home, jobs, internships, tracker, press, privacy, sitemap and RSS.
+- Confirm actual deployment and data freshness before announcing availability.
+- Verify publisher identity, source permissions and privacy disclosures. Do not claim ad approval, indexing, traffic or complete coverage without evidence.
 
-## Launch checks
+## Cache behavior
 
-- Run a small live scrape first, inspect the report and verify representative official links.
-- Run the build, preview mobile and desktop, test keyboard navigation, saved state and filters.
-- Check live deployment, sitemap, metadata and indexing; verify Search Console.
-- Publish a real contact channel, confirm publisher identity and source rights, review privacy policy.
-- The user-provided AdSense publisher and ads.txt are configured. Enable Auto ads in the account, request site review, configure certified consent messaging, and test actual ad serving/CSP on the deployed site. No ads in demo or tracker.
-- Add Google JobPosting only with eligible complete and accurate employer data and removal lifecycle.
-- Monitor stale listings, asset limits and repository growth. Existing Docker setup remains for internal legacy use.
+HTML and stable data aliases revalidate; content-fingerprinted assets and data shards are immutable. Existing tabs may need a reload after a new snapshot. Browser storage keys remain stable. Verify response headers after publishing.
 
-## Cache-safe deployments
-HTML and stable metadata/data aliases revalidate on each request. Built HTML references SHA-256 content-fingerprinted assets and pins one versioned data manifest; each shard also has its own fingerprint. Immutable paths cache for one year. Legacy public aliases remain available with revalidation for older clients. Existing localStorage keys are unchanged. A tab kept open across a deployment may need to reload if a previous snapshot is no longer available; search shows a reload action instead of mixing shards. Old cached HTML may require one hard reload during migration. Cloudflare `_headers` uses explicit detach/re-attach rules to avoid conflicting cache directives. Check production response headers after deployment.
-
-## Upload troubleshooting
-Run `bash scripts/deploy-pages.sh --check` to inspect file sizes, count and SEO integrity without uploading. Run `bash scripts/deploy-pages.sh --skip-caching --debug` once for differential upload errors. This does not change HTTP/browser caching. Logs are local and private; redact tokens and authorization headers before sharing. If failure persists, check Cloudflare status and the upload error HTTP code. Optional `bash scripts/deploy-pages.sh --shared-social --skip-caching --debug` rebuilds using one shared PNG instead of per-page cards, preserving job pages, data and sitemap. Normal builds retain per-page social cards. Avoid rebuilding after deployment before IndexNow verification. No new service, account or paid plan needed.
+See [repository launch checklist](REPOSITORY_LAUNCH.md), [SEO launch guide](SEO_LAUNCH.md) and [brand setup](BRAND_SETUP.md).

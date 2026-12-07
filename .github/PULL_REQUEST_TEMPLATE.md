@@ -1,13 +1,16 @@
 ## Summary
 
-## Why this change?
+What changed, and why?
 
-## Validation
-- [ ] Relevant tests run
-- [ ] Static build and SEO audit checked, if applicable
-- [ ] No credentials, personal data or unauthorized content included
-- [ ] Documentation and licensing notices updated, if needed
+## Verification
 
-## Screenshots (UI changes)
+- [ ] Relevant tests or manual checks completed (describe below).
+- [ ] Public links, data accuracy and source permissions reviewed where applicable.
+- [ ] No secrets, raw responses, personal data or generated builds committed.
+- [ ] Known limitations documented.
 
-## Known limitations / deployment impact
+**Test results:**
+
+**Screenshots (UI changes):**
+
+**Deployment impact / limitations:**

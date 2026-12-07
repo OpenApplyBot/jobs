@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Browse OpenApplyBot
+    url: https://openapplybot.pages.dev/
+    about: Search jobs and internships or use the application tracker.
+  - name: Security vulnerability
+    url: https://github.com/OpenApplyBot/jobs/security/policy
+    about: Report security issues privately using the security policy.

@@ -1,136 +1,133 @@
 <div align="center">
 
-<img src="site/assets/brand/horizontal-primary.svg#gh-light-mode-only" alt="OpenApplyBot" width="320">
-<img src="site/assets/brand/horizontal-reverse.svg#gh-dark-mode-only" alt="OpenApplyBot" width="320">
+<a href="https://openapplybot.pages.dev/">
+  <img src="site/assets/brand/horizontal-primary.svg#gh-light-mode-only" alt="OpenApplyBot" width="300">
+  <img src="site/assets/brand/horizontal-reverse.svg#gh-dark-mode-only" alt="OpenApplyBot" width="300">
+</a>
 
 # Find your next opportunity.
 
-**Employer-direct job discovery, internships and application tracking.**
+**Discover jobs and internships directly from employer career sites.**<br>
+Search, save and track your applications in one place. Free to browse. Open source.
 
-[Explore jobs](https://openapplybot.pages.dev/jobs/) · [Internships](https://openapplybot.pages.dev/jobs/internships/) · [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) · [Press kit](https://openapplybot.pages.dev/press/)
+[**Explore jobs →**](https://openapplybot.pages.dev/jobs/) · [Find internships](https://openapplybot.pages.dev/jobs/internships/) · [Try the demo](https://openapplybot.pages.dev/jobs/demo/)
 
+[![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-6246F5)](LICENSE)
-[![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/badge/website-openapplybot.pages.dev-4338CA)](https://openapplybot.pages.dev/)
+[![GitHub stars](https://img.shields.io/github/stars/OpenApplyBot/jobs?style=flat)](https://github.com/OpenApplyBot/jobs/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/OpenApplyBot/jobs)](https://github.com/OpenApplyBot/jobs/issues)
+
+<a href="https://openapplybot.pages.dev/"><img src="site/assets/brand/github-social-preview.png" alt="OpenApplyBot brand artwork — Discover, Apply, Track" width="900"></a>
 
 </div>
 
-[![OpenApplyBot promotional artwork — not a product screenshot](site/assets/brand/github-social-preview.png)](https://openapplybot.pages.dev/)
+## Why OpenApplyBot?
 
-## Discover opportunities, not another application portal
+Job hunting often means opening dozens of career sites, repeating the same searches and losing track of applications. OpenApplyBot brings recently observed vacancies into a single searchable workspace and sends you to the original employer to apply.
 
-OpenApplyBot brings recently observed public vacancies from monitored employer career sites into a searchable website. Search for a role, explore companies, save opportunities and organize applications on your device. Apply directly through the original employer listing.
+- **Employer-direct discovery:** find jobs through official career sites and public applicant tracking systems.
+- **No mandatory account:** browse public listings without signing in.
+- **Local-first tracking:** organize applications and notes in your browser, with backup and restore.
+- **Transparent data:** check the original listing, source information and observation dates.
+- **Open source:** inspect the implementation, report issues and help improve coverage.
 
-No mandatory account, paid AI API or production application database is required for the public website.
+## Explore the product
 
-## Explore
-
-| Feature | What you can do |
+| Workspace | What you can do |
 | --- | --- |
-| [Job discovery](https://openapplybot.pages.dev/jobs/) | Search titles, skills and companies; filter by location, experience, employment type and workplace. |
-| [Internships](https://openapplybot.pages.dev/jobs/internships/) | Explore internship-specific results and student-friendly collections. |
-| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Browse monitored employers and their recently observed opportunities. |
-| [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) | Organize applications across stages, add notes and follow-up dates, and export or restore a local backup. |
-| [Career tools](https://openapplybot.pages.dev/jobs/tools/) | Compare resume keywords and estimate gross or take-home compensation using local tools. |
-| [Hiring insights](https://openapplybot.pages.dev/jobs/insights/) | Explore snapshot statistics for monitored sources, not the entire labor market. |
-| [Alerts & feeds](https://openapplybot.pages.dev/jobs/alerts/) | Subscribe to RSS feeds and revisit saved searches or watched companies. |
+| [Jobs](https://openapplybot.pages.dev/jobs/) | Search by title, skills or company; filter by location, experience, employment type and work mode. |
+| [Internships](https://openapplybot.pages.dev/jobs/internships/) | Discover internships and student-friendly opportunities. |
+| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Explore monitored employers and recently observed listings. |
+| [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) | Save opportunities, organize application stages, notes and follow-ups. |
+| [Career tools](https://openapplybot.pages.dev/jobs/tools/) | Compare resume keywords and estimate compensation using local tools. |
+| [Hiring insights](https://openapplybot.pages.dev/jobs/insights/) | Understand the monitored catalog through snapshot statistics. |
+| [Alerts & feeds](https://openapplybot.pages.dev/jobs/alerts/) | Revisit saved searches, watched companies and RSS feeds. |
 
-Try the [interactive demo](https://openapplybot.pages.dev/jobs/demo/) with five clearly labeled fictional jobs. Demo data stays separate from real listings.
+The [interactive demo](https://openapplybot.pages.dev/jobs/demo/) uses clearly labeled fictional listings, separate from live job data.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[Employer careers / ATS] --> B[Local Python scrapers]
-    B --> C[(Local SQLite)]
-    C --> D[Public job snapshots and reports]
+    A[Employer career sites / ATS] --> B[Local Python scrapers]
+    B --> C[(SQLite)]
+    C --> D[Public metadata snapshots]
     D --> E[Static site generator]
     E --> F[Cloudflare Pages]
     F --> G[Browser search and tracker]
     E --> H[Sitemaps and RSS]
 ```
 
-The static production architecture separates scraping from delivery. Scrapers run on an operator's computer; public metadata is published as versioned snapshots. Browser search uses a Web Worker for keyword matching. Content-hashed assets help prevent mixed-version caches. The optional legacy backend and React frontend are retained for development, not required for public static hosting.
+Collection and delivery are separate. Python adapters gather public metadata; SQLite maintains the local catalog. The site generator builds versioned static pages and search indexes. Browser workers perform search without a production application database. The legacy API and React frontend remain available for development, but are not required for static hosting.
 
-## Run locally
+## Getting started
 
-Requirements: Git, Python 3.12+ and a virtual environment. Node.js and npm are needed for browser tests or Wrangler deployments, not for the basic local preview.
+**Requirements:** Git, Python 3.12+, a Python virtual environment and, on Linux, `flock` (util-linux). Node.js is needed for browser testing or Wrangler deployment, not for the basic static preview.
 
 ```bash
 git clone https://github.com/OpenApplyBot/jobs.git
 cd jobs
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt -r site/requirements.txt
-python3 site/build.py
-python3 -m http.server 8080 --directory site/dist
+./run-local-preview.sh
 ```
 
-Open [localhost:8080](http://localhost:8080/) or [the local demo](http://localhost:8080/jobs/demo/). The existing snapshot may age out; a local scrape refreshes it.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080/). The preview uses the available snapshot; a stale seed may show fewer listings.
+
+### Refresh and validate data
 
 ```bash
-# Run a small local scrape first; inspect results before publishing.
-bash run-scrapers.sh --sources openai,anthropic
+# Read-only audit of selected sources; does not update the database.
+./run-scrapers.sh --audit --sources openai,anthropic --workers 2 --retries 0
 
-# Validate the site without uploading.
-python3 -m unittest discover -s site/tests -v
-python3 scripts/seo_audit.py
-bash deploy-cloudflare.sh --check
+# Collect and build locally, without deployment.
+./run-scrapers.sh --sources openai,anthropic
+
+# Validate the build before publishing.
+./deploy-cloudflare.sh --check
 ```
 
-Deploy only to a Pages project you control, using your own credentials and appropriate project/domain configuration. See the [deployment guide](docs/STATIC_LAUNCH.md) and [operator setup](docs/GROWTH_SETUP.md).
+Use `./run-scrapers.sh` for a complete collection run. To publish, use `./deploy-cloudflare.sh` only with an authorized Pages account. See the [operator and deployment guide](docs/STATIC_LAUNCH.md) for Git-connected builds, archive behavior and safeguards.
 
-## Repository
+### Project structure
 
-| Path | Purpose |
+| Directory | Purpose |
 | --- | --- |
-| `site/` | Static website, search worker, UI, SEO generator and tests |
-| `backend/` | Employer scrapers, adapters and optional legacy API |
-| `data/` | Public snapshots, sanitized scraping reports and curated collections |
-| `scripts/` | Local scraping, deployment, validation and publishing utilities |
-| `extension/` | Basic unpacked browser search launcher |
-| `site/brand-kit/` | Brand guidelines and press resources |
-| `frontend/` | Legacy React development interface |
+| [site/](site/) | Static generator, browser UI, search indexes, tests and brand assets |
+| [backend/](backend/) | Employer and ATS adapters, optional legacy API |
+| [data/](data/) | Committed public seed and sanitized reports; active snapshots stay local |
+| [scripts/](scripts/) | Operator commands, audits, archive management and publishing |
+| [docs/](docs/) | Architecture, source coverage and launch documentation |
+| [extension/](extension/) | Unpacked browser search launcher |
+| [frontend/](frontend/) | Legacy React development interface |
 
-## Data, freshness and privacy
+## Data quality, privacy and limits
 
-Listings are observations, not guarantees of active vacancies. Check availability, compensation and eligibility with the original employer. Missing information is not inferred as a qualification. Employer descriptions are published only through the documented authorization workflow. Public snapshots are not a blanket license to republish third-party content.
+OpenApplyBot is an independent discovery tool, not an employer, recruiter or automated application service. Listings are observations, not a guarantee of an active vacancy. Always check compensation, eligibility and availability on the original employer site. Empty results, upstream rate limits and timeouts are not evidence that jobs have closed.
 
-The tracker uses browser storage. Optional public-page advertising and analytics are described in the [privacy notice](https://openapplybot.pages.dev/privacy/). Do not store sensitive personal details in application notes. No sponsored ranking is enabled.
+Application tracking uses browser storage. Back up important records and avoid storing sensitive information in notes. See our [privacy notice](https://openapplybot.pages.dev/privacy/) and [data and licensing notice](NOTICE.md).
 
-## Contribute
+The catalog targets up to one million records or 2 GB before a verified Git archive rollover, subject to hosting and repository limits. A synthetic million-record index benchmark is included in CI; a full two-gigabyte deployment has not been validated. Not every monitored source is live-verified. See the [scraper repair log](SCRAPER_REPAIR_LOG.md) and [deployment guide](docs/STATIC_LAUNCH.md).
 
-Help improve adapters, data quality, accessibility, search and documentation. Read [CONTRIBUTING.md](CONTRIBUTING.md), report [bugs or source suggestions](https://github.com/OpenApplyBot/jobs/issues/new/choose), or follow [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+## Contributing
+
+Help make job discovery more accessible and reliable.
+
+- [Report a bug](https://github.com/OpenApplyBot/jobs/issues/new?template=bug_report.md) or [suggest a feature](https://github.com/OpenApplyBot/jobs/issues/new?template=feature_request.md).
+- [Report an incorrect source or listing](https://github.com/OpenApplyBot/jobs/issues/new?template=source_correction.md).
+- Read the [contribution guide](CONTRIBUTING.md) for setup, tests and source-quality requirements.
+- Report security concerns privately using [SECURITY.md](SECURITY.md).
+
+If you find OpenApplyBot useful, consider starring the repository or sharing it with someone looking for their next role.
 
 ## License
 
-Original project software is licensed under the [GNU Affero General Public License, version 3 only (AGPL-3.0-only)](LICENSE). Covered modifications and redistribution must comply with its terms, including the source-offer requirement for modified network-accessible versions. Third-party components retain their own terms.
-
-The [NOTICE](NOTICE.md) explains the scope of the software license, employer content and brand identity. The [press kit](https://openapplybot.pages.dev/press/) provides media assets, not a grant of trademark rights.
+The original project software is licensed under [AGPL-3.0-only](LICENSE). Third-party dependencies, employer content and brand materials have separate rights and terms; see [NOTICE.md](NOTICE.md). OpenApplyBot is not affiliated with indexed employers.
 
 ---
 
 <div align="center">
 
-[Website](https://openapplybot.pages.dev/) · [GitHub](https://github.com/OpenApplyBot/jobs) · [RSS](https://openapplybot.pages.dev/feed.xml) · [Sitemap](https://openapplybot.pages.dev/sitemap.xml) · [Media & sponsorship](mailto:openapplybot@gmail.com)
+[Website](https://openapplybot.pages.dev/) · [Press & brand kit](https://openapplybot.pages.dev/press/) · [RSS](https://openapplybot.pages.dev/feed.xml) · [Contact](mailto:openapplybot@gmail.com)
 
-Independent job discovery. Apply directly with employers.
+**Discover. Apply. Track.**
 
 </div>
-
-## Local operator workflow
-
-```bash
-./run-scrapers.sh
-./run-local-preview.sh
-./deploy-cloudflare.sh --check
-./deploy-cloudflare.sh
-```
-
-Capacity checks run before and after scraping (default 1,000,000 records or 2 GB). A rollover archives public metadata in dated JSONL parts under `data/history`, pushes bounded commits and verifies the remote before installing a new SQLite database. The previous DB is retained locally. Large active snapshots stay local in `data/active` and are deployed directly, not committed to GitHub. Large browser snapshots use global static trigram-to-shard indexes, exact keyword matching, paginated results and bounded shard caching. Broad searches may still need to scan many shards; the million-row benchmark remains pending. Logs are under `~/.local/share/openapplybot/logs`. GitHub history is finite; monitor repository size.
-
-Use `./run-scrapers.sh --audit` for a live source-by-source diagnostic; an empty response is not proof of closure. Pages asset capacity failures during scrape also trigger verified archive rollover. Transient network, authentication, and monthly deployment quota failures do not cause a reset. `OPENAPPLY_GIT_BUDGET_BYTES` is a conservative local repository guard (4 GB default), not an account quota. Legacy Docker reset launchers are removed; optional development Compose remains available directly.
-
-The static catalog index uses exact substring matching with synonyms and Boolean groups on large snapshots, while smaller snapshots retain fuzzy matching. CI includes a synthetic one-million-record index benchmark (not a full two-gigabyte deployment test). A successful unchanged build can be reused for up to 15 minutes. Run `python3 scripts/benchmark_catalog.py` locally for index metrics. Large CSV exports are explicitly page-scoped.
-
-Production-equivalent audit: `./run-scrapers.sh --audit` checks every source using the same projection as ingestion and never modifies the database. `./run-scrapers.sh --audit --failed-only` checks sources that did not pass the last scrape. SQLite performs disk-backed duplicate removal; public snapshots and collection exports are streamed rather than collecting all records in Python. The static page generator still loads its active metadata for page rendering, so test full build memory on the target laptop.
