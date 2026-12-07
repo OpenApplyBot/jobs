@@ -1,0 +1,1 @@
+(()=>{if(location.pathname!=="/")return;const p=new URLSearchParams(location.search);if([...p.keys()].some(k=>["q","location","mode","kind","company","level","skill","batch","age","saved","watched","sort","page","job","posted-age","unapplied","unviewed"].includes(k)))location.replace("/jobs/"+location.search+location.hash)})();

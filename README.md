@@ -7,7 +7,7 @@
 
 **Employer-direct job discovery, internships and application tracking.**
 
-[Explore jobs](https://openapplybot.pages.dev/) · [Internships](https://openapplybot.pages.dev/internships/) · [Application tracker](https://openapplybot.pages.dev/tracker/) · [Press kit](https://openapplybot.pages.dev/press/)
+[Explore jobs](https://openapplybot.pages.dev/jobs/) · [Internships](https://openapplybot.pages.dev/jobs/internships/) · [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) · [Press kit](https://openapplybot.pages.dev/press/)
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-6246F5)](LICENSE)
 [![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
@@ -27,15 +27,15 @@ No mandatory account, paid AI API or production application database is required
 
 | Feature | What you can do |
 | --- | --- |
-| [Job discovery](https://openapplybot.pages.dev/) | Search titles, skills and companies; filter by location, experience, employment type and workplace. |
-| [Internships](https://openapplybot.pages.dev/internships/) | Explore internship-specific results and student-friendly collections. |
-| [Companies](https://openapplybot.pages.dev/companies/) | Browse monitored employers and their recently observed opportunities. |
-| [Application tracker](https://openapplybot.pages.dev/tracker/) | Organize applications across stages, add notes and follow-up dates, and export or restore a local backup. |
-| [Career tools](https://openapplybot.pages.dev/tools/) | Compare resume keywords and estimate gross or take-home compensation using local tools. |
-| [Hiring insights](https://openapplybot.pages.dev/insights/) | Explore snapshot statistics for monitored sources, not the entire labor market. |
-| [Alerts & feeds](https://openapplybot.pages.dev/alerts/) | Subscribe to RSS feeds and revisit saved searches or watched companies. |
+| [Job discovery](https://openapplybot.pages.dev/jobs/) | Search titles, skills and companies; filter by location, experience, employment type and workplace. |
+| [Internships](https://openapplybot.pages.dev/jobs/internships/) | Explore internship-specific results and student-friendly collections. |
+| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Browse monitored employers and their recently observed opportunities. |
+| [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) | Organize applications across stages, add notes and follow-up dates, and export or restore a local backup. |
+| [Career tools](https://openapplybot.pages.dev/jobs/tools/) | Compare resume keywords and estimate gross or take-home compensation using local tools. |
+| [Hiring insights](https://openapplybot.pages.dev/jobs/insights/) | Explore snapshot statistics for monitored sources, not the entire labor market. |
+| [Alerts & feeds](https://openapplybot.pages.dev/jobs/alerts/) | Subscribe to RSS feeds and revisit saved searches or watched companies. |
 
-Try the [interactive demo](https://openapplybot.pages.dev/demo/) with five clearly labeled fictional jobs. Demo data stays separate from real listings.
+Try the [interactive demo](https://openapplybot.pages.dev/jobs/demo/) with five clearly labeled fictional jobs. Demo data stays separate from real listings.
 
 ## How it works
 
@@ -66,7 +66,7 @@ python3 site/build.py
 python3 -m http.server 8080 --directory site/dist
 ```
 
-Open [localhost:8080](http://localhost:8080/) or [the local demo](http://localhost:8080/demo/). The existing snapshot may age out; a local scrape refreshes it.
+Open [localhost:8080](http://localhost:8080/) or [the local demo](http://localhost:8080/jobs/demo/). The existing snapshot may age out; a local scrape refreshes it.
 
 ```bash
 # Run a small local scrape first; inspect results before publishing.

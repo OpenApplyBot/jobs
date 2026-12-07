@@ -16,8 +16,9 @@ def xml(root,rows,child):
     return '<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(node,encoding="unicode")+"\n"
 def group(path):
     if re.fullmatch(r"/jobs/[0-9a-f]{24}/",path):return "jobs"
-    if path.startswith("/companies/") and path!="/companies/":return "companies"
-    if path.startswith(("/locations/","/skills/","/roles/","/jobs/","/job-directory/","/internships/","/off-campus/")) or path=="/internships/":return "collections"
+    if path.startswith("/jobs/companies/") and path!="/jobs/companies/":return "companies"
+    if path in ("/jobs/","/jobs/companies/","/jobs/tools/","/jobs/insights/","/jobs/data/","/jobs/alerts/","/jobs/explore/","/jobs/students/"):return "pages"
+    if path.startswith("/jobs/"):return "collections"
     return "pages"
 def date(value):
     try:return datetime.fromisoformat(value.replace("Z","+00:00")).date().isoformat()
@@ -50,7 +51,7 @@ def generate(write,out,origin,paths,jobs,generated_at,metadata):
     write("robots.txt",f"User-agent: *\nAllow: /\n\nSitemap: {origin}/sitemap.xml\n")
     write(KEY+".txt",KEY)
     write("data/indexnow-manifest.json",json.dumps({"origin":origin,"key":KEY,"urls":fingerprints},sort_keys=True,separators=(",",":")))
-    sections=[("Discover jobs","/"),("Internships","/internships/"),("Companies","/companies/"),("Explore collections","/explore/"),("Job directory","/job-directory/"),("Hiring insights","/insights/"),("Career tools","/tools/"),("Data and methodology","/data/"),("About","/about/"),("Press and brand kit","/press/")]
+    sections=[("Discover jobs","/jobs/"),("Internships","/jobs/internships/"),("Companies","/jobs/companies/"),("Explore collections","/jobs/explore/"),("Job directory","/jobs/job-directory/"),("Hiring insights","/jobs/insights/"),("Career tools","/jobs/tools/"),("Data and methodology","/jobs/data/"),("About","/about/"),("Press and brand kit","/press/")]
     lines=["# OpenApplyBot",""," > Independent discovery of recently observed public employer vacancies. Always check the official employer listing for availability and eligibility.".strip(),"",f"Snapshot: {generated_at or 'Not yet published'}. {len(jobs):,} recently observed records. Discovery date is not posting date.","","## Main resources"]
     for name,path in sections:
         if path in known:lines.append(f"- [{name}]({origin+path}): {md(metadata[path]['description'])}")
@@ -60,7 +61,7 @@ def generate(write,out,origin,paths,jobs,generated_at,metadata):
     write("markdown/overview.md",overview+"\n")
     collections=["# Public job collections","","Only real observed listings; links reflect the current static build.",""]
     for p in paths:
-        if group(p) in ("collections","companies") and not p.startswith("/job-directory/"):
+        if group(p) in ("collections","companies") and not p.startswith("/jobs/job-directory/"):
             collections.append(f"- [{md(metadata[p]['title'])}]({origin+p}) — {md(metadata[p]['description'])}")
     write("markdown/collections.md","\n".join(collections)+"\n")
     write("llms-full.txt",overview+"\n\n"+"\n".join(collections)+"\n\n## Data access\n"+origin+"/data/index.json\n")
