@@ -30,7 +30,7 @@ def main():
         for loc in entries:
             url=loc.text;assert url.startswith(origin+"/") and url not in seen,url
             path=urlsplit(url).path
-            assert not path.startswith(("/demo/","/tracker/","/radar/")),url
+            assert not path.startswith(("/jobs/demo/","/jobs/tracker/","/radar/","/sign-in/")),url
             file=ROOT/path.lstrip("/")/"index.html"
             h=Head();h.feed(file.read_text())
             assert h.canon==[url] and not h.noindex and h.title and h.desc,url
@@ -40,7 +40,7 @@ def main():
     assert "Sitemap: "+origin+"/sitemap.xml" in (ROOT/"robots.txt").read_text()
     for p in ["llms.txt","llms-full.txt","markdown/overview.md","markdown/collections.md","ads.txt"]:
         assert (ROOT/p).exists(),p
-    for p in ["demo/index.html","tracker/index.html"]:
+    for p in ["jobs/demo/index.html","jobs/tracker/index.html","sign-in/index.html"]:
         h=Head();h.feed((ROOT/p).read_text());assert h.noindex,p
     print(json.dumps(report,indent=2))
     print("SEO audit passed: canonical, unique, indexable sitemap URLs and private-page exclusions.")
