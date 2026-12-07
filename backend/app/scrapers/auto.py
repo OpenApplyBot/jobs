@@ -259,7 +259,7 @@ def scrape(url, known_job_ids=None):
         if len(successful_pages) >= 3:
             break
 
-    for page_url, html in successful_pages[:1]:
+    for page_url, html in successful_pages:
         try:
             rows = jsonld.scrape(page_url)
             if rows:

@@ -9,18 +9,24 @@ import time
 from scrape_static import MANIFEST, DATA, fetch
 
 def latest_failures():
-    paths=sorted([*(DATA/"reports").glob("*.jsonl"),*(DATA/"active"/"reports").glob("*.jsonl")])
-    newest=None
+    # Combine full scrape reports and partial audit reports by source, so a
+    # successful retry does not erase the status of sources not in that retry.
+    folder=Path.home()/".local/share/openapplybot/audit"
+    paths=[*(DATA/"reports").glob("*.jsonl"),*(DATA/"active"/"reports").glob("*.jsonl"),*folder.glob("production-*.json")]
+    latest={}
     for path in paths:
-        for line in path.read_text().splitlines():
-            try:
-                row=json.loads(line)
-                if newest is None or row["finished_at"]>newest["finished_at"]:
-                    newest=row
-            except (ValueError,KeyError,TypeError):
-                pass
-    if not newest:raise SystemExit("No previous scrape report found")
-    return {r["source"] for r in newest["results"] if r["status"]!="ok"}
+        try:
+            reports=[json.loads(path.read_text())] if path.suffix==".json" else [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            for report in reports:
+                stamp=datetime.fromisoformat(report["finished_at"].replace("Z","+00:00"))
+                if stamp.tzinfo is None:stamp=stamp.replace(tzinfo=timezone.utc)
+                for row in report["results"]:
+                    if row["source"] not in latest or stamp>latest[row["source"]][0]:
+                        latest[row["source"]]=(stamp,row["status"])
+        except (OSError,ValueError,KeyError,TypeError):
+            continue
+    if not latest:raise SystemExit("No previous scrape or audit report found")
+    return {source for source,(_,status) in latest.items() if status!="ok"}
 
 def main():
     p=argparse.ArgumentParser()
@@ -46,15 +52,17 @@ def main():
     results=[]
     def retry(source):
         for attempt in range(args.retries+1):
-            result=fetch(source,args.timeout)
-            if result[1]=="ok":return result
+            diag={}
+            result=fetch(source,args.timeout,diag)
+            if result[1]=="ok":return (*result,diag)
             if attempt<args.retries:time.sleep(min(15,2**attempt))
-        return result
+        return (*result,diag)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for future in as_completed([pool.submit(retry,s) for s in sources]):
-            source,status,rows=future.result()
-            row=dict(source=source["slug"],status=status,count=len({j["id"] for j in rows}))
+            source,status,rows,diag=future.result()
+            row=dict(source=source["slug"],status=status,count=len({j["id"] for j in rows}),diagnostics=diag)
             results.append(row)
+            if status!="ok":print(f"  [DIAG] {row['source']} {json.dumps(diag,separators=(',',':'))}",flush=True)
             print(f"[{len(results):04d}/{len(sources):04d}] {row['source']:<30} {status:<22} {row['count']:>7,} jobs",flush=True)
     report=dict(started_at=started.isoformat(),finished_at=datetime.now(timezone.utc).isoformat(),
                 sources=len(sources),successful=sum(r["status"]=="ok" for r in results),results=results)

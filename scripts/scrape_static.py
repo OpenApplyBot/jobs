@@ -3,6 +3,8 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import redirect_stdout
+from collections import Counter
+import tempfile
 from datetime import datetime, timezone, timedelta
 import hashlib
 import ipaddress
@@ -68,11 +70,20 @@ def clean(value, size=300):
 
 ATS_HOSTS = ("greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com", "workable.com", "recruitee.com", "teamtailor.com", "icims.com", "jobvite.com", "oraclecloud.com", "successfactors.com", "phenompeople.com", "eightfold.ai", "ultipro.com", "careers-page.com")
 
-OFFICIAL_ALIASES = {"netflix": ("explore.jobs.netflix.net", "jobs.netflix.net"), "github": ("github.careers",), "waymo": ("careers.withwaymo.com",), "xai": ("spacexsi.com",)}
+OFFICIAL_ALIASES = {
+    "netflix": ("jobs.netflix.net",), "github": ("github.careers",),
+    "waymo": ("careers.withwaymo.com",), "xai": ("spacexsi.com",),
+    "lg_electronics": ("globalcareers.lge.com",),
+    "tiktok": ("lifeattiktok.com",), "bytedance": ("joinbytedance.com",),
+    "slice": ("slice.bank.in",), "ltimindtree": ("careers.ltm.com",),
+    "wells_fargo": ("wellsfargojobs.com",), "coursera": ("careers.coursera.com",),
+}
 
 def approved_host(url, source):
     host = urlsplit(url).hostname or ""
     official = source["official_domain"].lower().removeprefix("www.")
+    if source.get("slug") == "slice" and host == "careers.kula.ai":
+        return urlsplit(url).path.strip("/").split("/")[0] == "slice"
     return any(host == suffix or host.endswith("." + suffix) for suffix in (official, *OFFICIAL_ALIASES.get(source.get("slug"), ()), *ATS_HOSTS))
 
 def project(row, source, at):
@@ -113,11 +124,38 @@ def child(domain):
         rows = fetch_jobs("company", domain)
     print(json.dumps(rows, default=str, ensure_ascii=False))
 
-def fetch(source, timeout):
+def rejection_reason(row, source):
+    if not isinstance(row, dict): return "invalid_row"
+    if not clean(row.get("title"), 500): return "missing_title"
+    if not clean(row.get("source_job_id")): return "missing_id"
+    value = row.get("url")
+    url = public_url(value)
+    if not url:
+        return "unsafe_or_invalid_url"
+    if not approved_host(url, source):
+        return "unapproved_host"
+    return None
+
+def safe_error(stderr):
+    # Only exception class and status; never expose request URLs, query strings,
+    # headers, raw responses, local paths or exception messages.
+    text = stderr.decode("utf-8", "replace") if isinstance(stderr, bytes) else str(stderr)
+    classes = re.findall(r"(?m)^(?:[\w.]+\.)?([A-Za-z][A-Za-z0-9]*(?:Error|Exception|Timeout)):", text)
+    codes = re.findall(r"\b([45]\d{2})\s+(?:Client Error|Server Error|Too Many Requests|Forbidden|Not Found)", text, re.I)
+    return {"exception": classes[-1] if classes else "child_exit", "http_status": int(codes[-1]) if codes else None}
+
+def fetch(source, timeout, diagnostics=None):
+    diag = diagnostics if diagnostics is not None else {}
+    diag.clear()
     try:
-        result = subprocess.run([sys.executable, __file__, "--child", source["official_domain"]],
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                timeout=timeout, check=True)
+        with tempfile.TemporaryFile() as errors:
+            result = subprocess.run([sys.executable, __file__, "--child", source["official_domain"]],
+                                    stdout=subprocess.PIPE, stderr=errors,
+                                    timeout=timeout, check=False)
+            if result.returncode:
+                errors.seek(max(0, errors.tell() - 32768))
+                diag.update(safe_error(errors.read(32768)))
+                return source, "error", []
         if len(result.stdout) > 80_000_000:
             return source, "oversize", []
         rows = json.loads(result.stdout)
@@ -126,9 +164,20 @@ def fetch(source, timeout):
         at = stamp()
         policy=json.loads(POLICY.read_text()).get(source["slug"],{}) if POLICY.exists() else {}
         valid=[]
+        rejected=Counter(); hosts=Counter()
+        diag["raw_count"]=len(rows)
         for row in rows:
+            reason=rejection_reason(row,source)
+            if reason:
+                rejected[reason]+=1
+                if reason=="unapproved_host":
+                    host=urlsplit(public_url(row["url"])).hostname or ""
+                    if re.fullmatch(r"[a-z0-9.-]{1,253}",host):hosts[host]+=1
+                continue
             x=project(row,source,at)
-            if not x:continue
+            if not x:
+                rejected["projection_failed"]+=1
+                continue
             x=normalize(x)
             details=authorized_details(row,x,policy,now())
             if details:
@@ -138,10 +187,14 @@ def fetch(source, timeout):
                 for key in ("graduation_batches","paid","off_campus","visa_sponsorship","deadline","experience_text","education_text"):
                     if key in details:x[key]=details[key]
             valid.append(x)
+        diag["rejections"]=dict(rejected)
+        diag["rejected_hosts"]=dict(hosts.most_common(10))
         return source, ("ok" if valid else "filtered_unconfirmed" if rows else "empty_unconfirmed"), valid
     except subprocess.TimeoutExpired:
+        diag["exception"]="TimeoutExpired"
         return source, "timeout", []
-    except (subprocess.CalledProcessError, ValueError, OSError):
+    except (subprocess.CalledProcessError, ValueError, OSError) as exc:
+        diag["exception"]=type(exc).__name__
         return source, "error", []
 
 def open_db(path):

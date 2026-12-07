@@ -760,7 +760,7 @@
     "company_name": "LTIMindtree",
     "slug": "ltimindtree",
     "module": "ltimindtree_com.py",
-    "official_careers_url": "https://ltimindtree.com/careers",
+    "official_careers_url": "https://careers.ltm.com/?locale=en_US",
     "official_domain": "ltimindtree.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -778,7 +778,7 @@
     "company_name": "Kyndryl",
     "slug": "kyndryl",
     "module": "kyndryl_com.py",
-    "official_careers_url": "https://kyndryl.com/careers",
+    "official_careers_url": "https://www.kyndryl.com/us/en/careers",
     "official_domain": "kyndryl.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -868,7 +868,7 @@
     "company_name": "Slice",
     "slug": "slice",
     "module": "sliceit_com.py",
-    "official_careers_url": "https://sliceit.com/careers",
+    "official_careers_url": "https://careers.kula.ai/slice?jobs=true",
     "official_domain": "sliceit.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1048,7 +1048,7 @@
     "company_name": "Coursera",
     "slug": "coursera",
     "module": "coursera_org.py",
-    "official_careers_url": "https://coursera.org/careers",
+    "official_careers_url": "https://careers.coursera.com/jobs/search",
     "official_domain": "coursera.org",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1066,7 +1066,7 @@
     "company_name": "Wells Fargo",
     "slug": "wells_fargo",
     "module": "wellsfargo_com.py",
-    "official_careers_url": "https://wellsfargo.com/careers",
+    "official_careers_url": "https://www.wellsfargojobs.com/en/jobs/",
     "official_domain": "wellsfargo.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1111,7 +1111,7 @@
     "company_name": "Siemens Healthineers",
     "slug": "siemens_healthineers",
     "module": "siemens_healthineers_com.py",
-    "official_careers_url": "https://siemens-healthineers.com/careers",
+    "official_careers_url": "https://careers.siemens-healthineers.com/global/en/search-results",
     "official_domain": "siemens-healthineers.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1120,7 +1120,7 @@
     "company_name": "Illumina",
     "slug": "illumina",
     "module": "illumina_com.py",
-    "official_careers_url": "https://illumina.com/careers",
+    "official_careers_url": "https://www.illumina.com/company/careers.html",
     "official_domain": "illumina.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1129,7 +1129,7 @@
     "company_name": "Moderna",
     "slug": "moderna",
     "module": "modernatx_com.py",
-    "official_careers_url": "https://modernatx.com/careers",
+    "official_careers_url": "https://modernatx.wd1.myworkdayjobs.com/M_tx",
     "official_domain": "modernatx.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1183,7 +1183,7 @@
     "company_name": "Coca-Cola",
     "slug": "coca_cola",
     "module": "coca_colacompany_com.py",
-    "official_careers_url": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
+    "official_careers_url": "https://www.coca-colacompany.com/careers",
     "official_domain": "coca-colacompany.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1228,7 +1228,7 @@
     "company_name": "PTC",
     "slug": "ptc",
     "module": "ptc_com.py",
-    "official_careers_url": "https://ptc.com/careers",
+    "official_careers_url": "https://careers.ptc.com/",
     "official_domain": "ptc.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },
@@ -1309,7 +1309,7 @@
     "company_name": "Rapid7",
     "slug": "rapid7",
     "module": "rapid7_com.py",
-    "official_careers_url": "https://rapid7.com/careers",
+    "official_careers_url": "https://careers.rapid7.com/jobs/search",
     "official_domain": "rapid7.com",
     "verification_status": "Passed local live scrape test (2026-10-23)"
   },

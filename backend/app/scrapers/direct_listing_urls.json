@@ -53,7 +53,7 @@
     "pepsicojobs.com": "https://www.pepsicojobs.com/main/jobs",
     "jobs-ups.com": "https://www.jobs-ups.com/imea/en/search-results",
     "pgcareers.com": "https://www.pgcareers.com/in/en/engineering-new#search-results",
-    "coca-colacompany.com": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
+    "coca-colacompany.com": "https://www.coca-colacompany.com/careers",
     "autodesk.com": "https://jobs.autodesk.com/careers",
     "careers.adidas-group.com": "https://careers.adidas-group.com/",
     "mathworks.com": "https://in.mathworks.com/company/jobs/opportunities/search/",
@@ -121,13 +121,22 @@
     "jobs.gehealthcare.com": "https://jobs.gehealthcare.com/",
     "bayer.com": "https://bayer.eightfold.ai/careers?query=&location=&hl=en",
     "inditexpeople.com": "https://www.inditexpeople.com/us/en/joinus/offers",
-    "coke.wd1.myworkdayjobs.com": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
     "seeacareerwithus.com": "https://www.seeacareerwithus.com/search-jobs#search-results",
     "crowdstrike.com": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers",
     "darktrace.com": "https://darktrace.wd3.myworkdayjobs.com/DarktaceExternal",
     "waymo.com": "https://careers.withwaymo.com/jobs/search",
     "github.com": "https://www.github.careers/careers-home/jobs",
     "appliedmaterials.com": "https://jobs.appliedmaterials.com/en/search-jobs",
-    "f5.com": "https://www.f5.com/company/careers"
+    "f5.com": "https://www.f5.com/company/careers",
+    "sliceit.com": "https://careers.kula.ai/slice?jobs=true",
+    "ltimindtree.com": "https://careers.ltm.com/?locale=en_US",
+    "wellsfargo.com": "https://www.wellsfargojobs.com/en/jobs/",
+    "coursera.org": "https://careers.coursera.com/jobs/search",
+    "rapid7.com": "https://careers.rapid7.com/jobs/search",
+    "siemens-healthineers.com": "https://careers.siemens-healthineers.com/global/en/search-results",
+    "ptc.com": "https://careers.ptc.com/",
+    "modernatx.com": "https://modernatx.wd1.myworkdayjobs.com/M_tx",
+    "illumina.com": "https://www.illumina.com/company/careers.html",
+    "kyndryl.com": "https://www.kyndryl.com/us/en/careers"
   }
 }
