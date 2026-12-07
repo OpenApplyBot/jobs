@@ -103,9 +103,9 @@
     "company_name": "Sony",
     "slug": "sony",
     "module": "sony_com.py",
-    "official_careers_url": "https://sony.com/careers",
+    "official_careers_url": "https://sonyglobal.wd1.myworkdayjobs.com/SonyGlobalCareers",
     "official_domain": "sony.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 13,
@@ -778,9 +778,9 @@
     "company_name": "Kyndryl",
     "slug": "kyndryl",
     "module": "kyndryl_com.py",
-    "official_careers_url": "https://kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers",
+    "official_careers_url": "https://kyndryl.wd5.myworkdayjobs.com/kyndrylprofessionalcareers",
     "official_domain": "kyndryl.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 88,
@@ -1102,18 +1102,18 @@
     "company_name": "Northrop Grumman",
     "slug": "northrop_grumman",
     "module": "northropgrumman_com.py",
-    "official_careers_url": "https://jobs.northropgrumman.com/careers?start=0&pid=1340074844495&sort_by=timestamp",
+    "official_careers_url": "https://jobs.northropgrumman.com/careers?start=0&pid=1340075630689&sort_by=timestamp",
     "official_domain": "northropgrumman.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 124,
     "company_name": "Siemens Healthineers",
     "slug": "siemens_healthineers",
     "module": "siemens_healthineers_com.py",
-    "official_careers_url": "https://careers.siemens-healthineers.com/global/en/search-results",
+    "official_careers_url": "https://onehealthineers.wd3.myworkdayjobs.com/SHSJB",
     "official_domain": "siemens-healthineers.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 125,
@@ -1183,9 +1183,9 @@
     "company_name": "Coca-Cola",
     "slug": "coca_cola",
     "module": "coca_colacompany_com.py",
-    "official_careers_url": "https://careers.coca-colacompany.com/",
+    "official_careers_url": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
     "official_domain": "coca-colacompany.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 133,
@@ -1228,9 +1228,9 @@
     "company_name": "PTC",
     "slug": "ptc",
     "module": "ptc_com.py",
-    "official_careers_url": "https://careers.ptc.com/",
+    "official_careers_url": "https://careers.ptc.com/careers?domain=ptc.com",
     "official_domain": "ptc.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 138,
@@ -1311,7 +1311,7 @@
     "module": "rapid7_com.py",
     "official_careers_url": "https://careers.rapid7.com/jobs/search",
     "official_domain": "rapid7.com",
-    "verification_status": "Passed local live scrape test (2026-10-23)"
+    "verification_status": "Official portal identified; live scraper verification pending (2026-12-07)"
   },
   {
     "rank": 147,

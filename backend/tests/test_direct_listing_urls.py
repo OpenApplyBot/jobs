@@ -26,7 +26,7 @@ COMPANY_LISTING_URLS = {
     "carousell_com": "https://careers.carousell.com/openings/",
     "mathworks_com": "https://in.mathworks.com/company/jobs/opportunities/search/",
     "autodesk_com": "https://jobs.autodesk.com/careers",
-    "coca_colacompany_com": "https://careers.coca-colacompany.com/",
+    "coca_colacompany_com": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
     "seeacareerwithus_com": "https://www.seeacareerwithus.com/search-jobs#search-results",
     "fedex_com": "https://careers.fedex.com/jobs",
     "pepsico_com": "https://www.pepsicojobs.com/main/jobs",

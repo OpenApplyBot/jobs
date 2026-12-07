@@ -1,15 +1,8 @@
-"""Company-specific scraper for Northrop Grumman.
-Official careers URL candidate: https://northropgrumman.com/careers
-Expected company domain: northropgrumman.com
-Customize this module with a verified public API/parser after live testing.
-"""
-from .auto import scrape as _auto_scrape
-
-COMPANY_NAME = 'Northrop Grumman'
-CAREERS_URL = 'https://northropgrumman.com/careers'
-OFFICIAL_DOMAIN = 'northropgrumman.com'
-CSV_RANK = 371
-
-def scrape(token: str | None = None):
-    """Fetch current public listings. An explicit URL token overrides the CSV URL."""
-    return _auto_scrape(token.strip() if token and token.strip() else CAREERS_URL)
+"""Company-specific public listing adapter for Northrop Grumman."""
+from .eightfold import scrape as _scrape
+COMPANY_NAME="Northrop Grumman"
+OFFICIAL_DOMAIN="northropgrumman.com"
+CAREERS_URL="https://jobs.northropgrumman.com/careers?start=0&pid=1340075630689&sort_by=timestamp"
+CSV_RANK=371
+def scrape(token=None):
+    return _scrape(CAREERS_URL,"ngc.com",COMPANY_NAME)

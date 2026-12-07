@@ -10,7 +10,7 @@
     "pfizer.com": "https://www.pfizer.com/about/careers/search-results?langcode=en&count=10&sort=latest",
     "philips.com": "https://www.careers.philips.com/global/en/search-results",
     "medtronic.com": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
-    "northropgrumman.com": "https://jobs.northropgrumman.com/careers",
+    "northropgrumman.com": "https://jobs.northropgrumman.com/careers?start=0&pid=1340075630689&sort_by=timestamp",
     "rtx.com": "https://careers.rtx.com/global/en/search-results",
     "3m.com": "https://3m.wd1.myworkdayjobs.com/en-US/Search",
     "deere.com": "https://careers.deere.com/careers",
@@ -53,7 +53,7 @@
     "pepsicojobs.com": "https://www.pepsicojobs.com/main/jobs",
     "jobs-ups.com": "https://www.jobs-ups.com/imea/en/search-results",
     "pgcareers.com": "https://www.pgcareers.com/in/en/engineering-new#search-results",
-    "coca-colacompany.com": "https://careers.coca-colacompany.com/",
+    "coca-colacompany.com": "https://coke.wd1.myworkdayjobs.com/coca-cola-careers",
     "autodesk.com": "https://jobs.autodesk.com/careers",
     "careers.adidas-group.com": "https://careers.adidas-group.com/",
     "mathworks.com": "https://in.mathworks.com/company/jobs/opportunities/search/",
@@ -133,15 +133,16 @@
     "wellsfargo.com": "https://www.wellsfargojobs.com/en/jobs/",
     "coursera.org": "https://careers.coursera.com/jobs/search",
     "rapid7.com": "https://careers.rapid7.com/jobs/search",
-    "siemens-healthineers.com": "https://careers.siemens-healthineers.com/global/en/search-results",
-    "ptc.com": "https://careers.ptc.com/careers?domain=ptc.com&query=%2A",
+    "siemens-healthineers.com": "https://onehealthineers.wd3.myworkdayjobs.com/SHSJB",
+    "ptc.com": "https://careers.ptc.com/careers?domain=ptc.com",
     "modernatx.com": "https://modernatx.wd1.myworkdayjobs.com/M_tx",
     "illumina.com": "https://illumina.wd1.myworkdayjobs.com/illumina-careers",
-    "kyndryl.com": "https://kyndryl.wd5.myworkdayjobs.com/KyndrylProfessionalCareers",
+    "kyndryl.com": "https://kyndryl.wd5.myworkdayjobs.com/kyndrylprofessionalcareers",
     "qualys.com": "https://qualys.wd5.myworkdayjobs.com/Careers",
     "proofpoint.com": "https://proofpoint.wd5.myworkdayjobs.com/ProofpointCareers",
     "scaleway.com": "https://jobs.lever.co/scaleway",
     "bentley.com": "https://jobs.bentley.com/",
-    "fractal.ai": "https://fractal.wd1.myworkdayjobs.com/en-US/Careers"
+    "fractal.ai": "https://fractal.wd1.myworkdayjobs.com/en-US/Careers",
+    "sony.com": "https://sonyglobal.wd1.myworkdayjobs.com/SonyGlobalCareers"
   }
 }

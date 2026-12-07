@@ -180,7 +180,8 @@ def _run_targets(targets):
                 rows = _FUNCTIONS[provider].scrape(token)
             if rows:
                 return rows
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             # One stale board link must not block other public feeds on the page.
             continue
     return []
@@ -236,7 +237,8 @@ def scrape(url, known_job_ids=None):
         attempted.add(candidate)
         try:
             response = get(candidate)
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             continue
 
         final_url = getattr(response, "url", None) or candidate
@@ -268,7 +270,8 @@ def scrape(url, known_job_ids=None):
             rows = jsonld.scrape(page_url)
             if rows:
                 return rows
-        except Exception:
+        except Exception as exc:
+            if getattr(getattr(exc,"response",None),"status_code",None)==429:raise
             continue
 
     return []
