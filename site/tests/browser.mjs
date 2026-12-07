@@ -18,6 +18,14 @@ try{
   assert.equal(await page.locator(".landing-hero").count(),1);
   assert.equal(await page.locator("#results").count(),0);
   assert.equal(await page.locator(".hero-search").getAttribute("action"),"/jobs/");
+  assert.equal(await page.locator(".landing-section").count(),0);
+  assert.equal(await page.locator(".header-api").getAttribute("href"),"/api/");
+  await page.goto("http://127.0.0.1:8123/api/");
+  assert.equal(await page.locator(".api-plan-cta").count(),5);
+  assert.deepEqual(await page.locator(".api-price").allTextContents(),["$45","$95","$175","$250","$500"]);
+  await page.locator(".api-plan-cta").nth(1).click();
+  assert.match(await page.locator("#waitlist-intro").textContent(),/\$95\/month/);
+  assert.equal(await page.locator("#api-interest").inputValue(),"API plan $95/month");
   await page.goto("http://127.0.0.1:8123/?q=Python");
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
