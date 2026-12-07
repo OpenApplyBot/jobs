@@ -12,6 +12,7 @@ from job_classification import classify, is_internship
 from growth_metadata import normalize, word, CITIES, explicitly_paid, eligible_batch, is_offcampus, posted_today
 from seo import generate as generate_seo
 from versioning import assets as version_assets, json_asset
+from snapshot_store import read_snapshot
 from social_cards import card as social_card
 from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
@@ -30,7 +31,7 @@ e = lambda s: html.escape(str(s or ""), quote=True)
 now = datetime.now(timezone.utc)
 cutoff = now-timedelta(days=3)
 manifest = json.loads((ROOT/"backend/app/scrapers/manifest.json").read_text())
-snapshot = json.loads((ROOT/"data/jobs.json").read_text())
+snapshot = read_snapshot(ROOT/"data")
 verified_path=ROOT/"data/verified-job-details.json"
 verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
 if not isinstance(verified,dict): raise SystemExit("verified-job-details.json must map IDs to verified metadata")
@@ -61,7 +62,8 @@ def enrich(j):
 jobs = [enrich(j) for j in snapshot["jobs"] if fresh(j) and not j.get("demo") and not verified_expired(j,verified.get(j["id"]),now)]
 jobs.sort(key=lambda j: (j.get("posted_at") or "",j["last_seen"],j["id"]), reverse=True)
 # Cap generated detail pages to preserve headroom for Cloudflare's 20k-file limit.
-detail_ids = {j["id"] for j in jobs[:14000]}
+detail_limit = min(14000, max(1000, 14000 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
+detail_ids = {j["id"] for j in jobs[:detail_limit]}
 if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir()
@@ -140,7 +142,7 @@ def save_button(j):
     return f'<button type="button" class="secondary static-save" data-job="{e(json.dumps(public,ensure_ascii=False))}" aria-pressed="false" hidden>Save job</button>'
 # Keep potentially large, authorized descriptions out of the search index.
 detail_rows={}
-for j in jobs:
+for j in jobs[:detail_limit]:
     d=verified.get(j["id"],{})
     if d.get("redistribution_allowed") is True and d.get("source_url")==j["url"] and isinstance(d.get("description"),str):
         detail_rows[j["id"]]={"description":d["description"][:30000]}
@@ -260,7 +262,7 @@ resume_tool='<div class="content"><h1>Free resume keyword checker</h1><p>Compare
 emit("/tools/resume-checker/","Free resume keyword checker","Compare resume keywords with a job description privately.",resume_tool,True,True)
 emit("/tools/ctc-calculator/","CTC to take-home calculator","Estimate monthly take-home using your own deductions, not guessed taxes.",'<div class="content"><h1>CTC to take-home calculator</h1><p>Enter annual CTC and actual annual employer-side contributions, bonus excluded from monthly pay, and employee deductions including taxes. This is arithmetic, not tax advice.</p><section class="workspace"><label for="ctc">Annual CTC (INR)</label><input id="ctc" type="number" min="0"><label for="ctc-employer">Employer contributions / noncash benefits (annual INR)</label><input id="ctc-employer" type="number" min="0" value="0"><label for="ctc-bonus">Annual variable bonus excluded from monthly pay</label><input id="ctc-bonus" type="number" min="0" value="0"><label for="ctc-deduct">Annual employee deductions, including tax</label><input id="ctc-deduct" type="number" min="0" value="0"><button id="ctc-calc" class="primary">Calculate</button><p id="ctc-output" role="status"></p></section></div>',True,True)
 emit("/tools/salary-converter/","Salary converter","Convert annual gross pay to monthly and hourly gross pay.",'<div class="content"><h1>Salary converter</h1><section class="workspace"><label for="annual">Annual gross compensation</label><input id="annual" type="number" min="0"><label for="hours">Weekly hours</label><input id="hours" type="number" value="40" min="1" max="168"><button id="salary-calc" class="primary">Calculate</button><p id="salary-output" role="status"></p></section></div>',True,True)
-emit("/data/","Open job data","Public factual job metadata and RSS feeds.",'<div class="content"><h1>Open job data</h1><p>Use the <a href="/feed.xml">RSS feed</a> or <a href="/data/index.json">snapshot index</a> to follow recently observed listings. No personal data or raw scraper responses. Review original source terms before redistribution.</p><p><a href="https://github.com/OpenApplyBot/jobs/tree/main/data">GitHub data and reports ↗</a></p></div>')
+emit("/data/","Open job data","Public factual job metadata and RSS feeds.",'<div class="content"><h1>Open job data</h1><p>Use the <a href="/feed.xml">RSS feed</a> or <a href="/data/index.json">snapshot index</a> to follow recently observed listings. No personal data or raw scraper responses. Review original source terms before redistribution.</p><p><a href="https://github.com/OpenApplyBot/jobs/tree/main/data">GitHub data and reports ↗</a> · <a href="https://github.com/OpenApplyBot/jobs/tree/main/data/history">Historical job archives ↗</a></p></div>')
 feed_items="".join(f"<item><title>{e(j['title']+' at '+j['company'])}</title><link>{e(ORIGIN+link(j) if link(j).startswith('/') else link(j))}</link><guid isPermaLink=\"false\">{e(j['id'])}</guid><description>{e(j.get('location') or 'Location not supplied')}</description><pubDate>{e(format_datetime(datetime.fromisoformat(j['first_seen'])))}</pubDate></item>" for j in sorted([x for x in jobs if x.get("first_seen")],key=lambda x:x["first_seen"],reverse=True)[:100])
 write("feed.xml",'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>OpenApplyBot discoveries</title><link>'+e(ORIGIN)+'</link><description>Newly discovered official job metadata</description>'+feed_items+'</channel></rss>')
 def rss(name,rows,path):
@@ -296,7 +298,7 @@ for s in manifest:
         hub(f"/companies/{slug}/internships/",s["company_name"]+" internships","Recently observed internships at this employer.",company_interns)
 emit("/companies/","Company directory","Browse monitored employer career sites.",'<div class="content"><h1>Company directory</h1><p>Monitored sources, not hiring guarantees.</p><div class="company-grid">'+ "".join(company_cards)+'</div></div>')
 eligible_urls=[]
-for j in jobs[:14000]:
+for j in jobs[:detail_limit]:
     path="/jobs/"+j["id"]+"/"
     schema=verified_schema(j,verified.get(j["id"]),now)
     related=[r for r in companies[j["company_slug"]] if r["id"]!=j["id"]][:3]
@@ -327,7 +329,7 @@ emit("/privacy/","Privacy","How the static website uses local storage.",'<div cl
 write("404.html",page("Page not found","Return to current job listings.","/404.html",'<div class="content"><h1>Listing unavailable</h1><p>It may have expired or been removed.</p><a href="/jobs/">Browse current listings</a></div>',False))
 emit("/explore/","Explore job collections","Browse available job hubs by location, role, skill and employer.",\
      '<div class="content"><h1>Explore job collections</h1><p>Browse indexable collections with real listings.</p><ul>'+''.join(f'<li><a href="{e(p)}">{e(p.strip("/").replace("/"," · ").replace("-"," ").title())}</a></li>' for p in paths if p.startswith(("/jobs/locations/","/jobs/roles/","/jobs/skills/","/jobs/internships/","/jobs/remote/","/jobs/india/","/jobs/entry-level/")) and len(p.split("/"))<6)+'</ul></div>',bool(jobs))
-directory_jobs=jobs[:14000]
+directory_jobs=jobs[:detail_limit]
 directory_pages=(len(directory_jobs)+99)//100
 directory_links=''.join(f'<a class="secondary" href="/job-directory/{i}/">Page {i}</a>' for i in range(1,directory_pages+1))
 emit("/job-directory/","Job directory","Browse generated individual vacancies without JavaScript.",f'<div class="content"><h1>Job directory</h1><p>{len(directory_jobs):,} recently observed vacancies with individual pages. <a href="/jobs/">Search all listings</a>.</p><nav class="quick" aria-label="Job directory pages">{directory_links}</nav></div>',bool(directory_jobs))

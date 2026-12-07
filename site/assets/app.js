@@ -19,7 +19,7 @@ let worker=null,revision=0,answerKey="",pendingKey="",scores={};try{worker=new W
 const indexJobs=rows=>{if(worker){worker.postMessage({type:"add",jobs:rows});revision++}};
 if(worker){worker.onmessage=({data:m})=>{if(m.key!==pendingKey)return;answerKey=m.key;scores=m.scores;pendingKey="";render()};worker.onerror=()=>{worker.terminate();worker=null;render()}}
 const ids=["query","location","mode","kind","company","level","skill","batch","age","posted-age","salary","offcampus","visa","unapplied","unviewed","saved","watched","sort"];
-const previousVisit=read(prefix+"lastVisit.v1",null);let sinceVisit=false,loading=false,totalExpected=0;
+const previousVisit=read(prefix+"lastVisit.v1",null);let sinceVisit=false,loading=false,totalExpected=0,windowLabel="";
 const params=new URLSearchParams(location.search);page=Math.max(0,Math.min(100000,Math.trunc(Number(params.get("page")||1)-1)))||0;
 function rememberPage(){const q=query();if(page>0)q.set("page",String(page+1));if(currentId&&!demo)q.set("job",currentId);history.replaceState(null,"",location.pathname+(q.size?"?"+q:""))}
 const hiddenJobs=new Set(read(prefix+"hidden.v1",[])),seenJobs=new Set(read(prefix+"viewed.v1",[]));let timer;const debounce=()=>{clearTimeout(timer);timer=setTimeout(change,140)};
@@ -30,7 +30,7 @@ const matches=(id,v)=>!values(id).length||values(id).includes(v);
 const clear=id=>{if(checkbox(id))$(id).checked=false;else if(multi(id))for(const o of $(id).options)o.selected=false;else $(id).value=""};
 let currentId=params.get("job")||"", currentJob=null, detailSequence=0;const desktop=matchMedia("(min-width: 1000px)"), detailCache=new Map();
 function applyParams(p){for(const id of ids){const v=p.get(id==="query"?"q":id);if(multi(id)){const set=p.getAll(id);for(const o of $(id).options)o.selected=set.includes(o.value)&&Boolean(o.value);continue}if(checkbox(id))$(id).checked=v==="1";else if($(id).tagName!=="SELECT"||[...$(id).options].some(o=>o.value===v))$(id).value=v|| (id==="sort"?"relevance":"");else $(id).value=id==="sort"?"relevance":""}}
-function query(){const p=new URLSearchParams();for(const id of ids){if(multi(id)){for(const v of values(id))p.append(id,v);continue}const v=checkbox(id)?($(id).checked?"1":""):$(id).value;if(v&&!(id==="sort"&&v==="relevance"))p.set(id==="query"?"q":id,v)}return p}
+function query(){const p=new URLSearchParams();if(params.has("window"))p.set("window",params.get("window"));for(const id of ids){if(multi(id)){for(const v of values(id))p.append(id,v);continue}const v=checkbox(id)?($(id).checked?"1":""):$(id).value;if(v&&!(id==="sort"&&v==="relevance"))p.set(id==="query"?"q":id,v)}return p}
 function change(){page=0;rememberPage();render()}
 function chip(text){return el("span",text,"chip")}
 function workspace(){
@@ -51,7 +51,7 @@ function render(){
  if($("sort").value==="relevance"&&words.length){const score=j=> (j.title.toLowerCase()===phrase?1000:j.title.toLowerCase().startsWith(phrase)?100:j.title.toLowerCase().includes(phrase)?40:0)+words.reduce((n,w)=>n+(j.title.toLowerCase()===w?100:j.title.toLowerCase().startsWith(w)?20:j.title.toLowerCase().includes(w)?10:0)+(j.company.toLowerCase().includes(w)?5:0)+((j.skills||[]).some(s=>s.toLowerCase()===w)?7:0),0);filtered.sort((a,b)=>worker?(scores[b.id]||0)-(scores[a.id]||0):score(b)-score(a))}if($("sort").value==="relevance"&&!words.length)filtered.sort((a,b)=>(b.first_seen||"").localeCompare(a.first_seen||""));if($("sort").value==="new")filtered.sort((a,b)=>(b.posted_at||"").localeCompare(a.posted_at||"")||b.last_seen.localeCompare(a.last_seen));if($("sort").value==="title")filtered.sort((a,b)=>a.title.localeCompare(b.title));if($("sort").value==="seen")filtered.sort((a,b)=>b.last_seen.localeCompare(a.last_seen));if($("sort").value==="discovery")filtered.sort((a,b)=>(b.first_seen||"").localeCompare(a.first_seen||""));
  const active=$("active-filters");active.replaceChildren();
  for(const id of ids){if(id==="sort")continue;const v=checkbox(id)?($(id).checked?"Yes":""):values(id).join(", ");if(!v)continue;const label={query:"Search",location:"Location",mode:"Workplace",kind:"Employment",company:"Company",level:"Experience",skill:"Skill",batch:"Graduation batch",offcampus:"Off-campus",visa:"Visa sponsorship",age:"Discovered within","posted-age":"Employer date",unapplied:"Not yet applied",unviewed:"Not yet viewed",salary:"Pay disclosed",saved:"Saved only",watched:"Watched only"}[id];const b=button(label+": "+(id==="age"?v+"h":v)+" ×",()=>{clear(id);change();$("query").focus()},"filter-chip");b.setAttribute("aria-label","Remove "+label+" filter");active.append(b)}
- const pages=Math.max(1,Math.ceil(filtered.length/20));if(!loading)page=Math.min(page,pages-1);$("status").textContent=filtered.length.toLocaleString()+" "+(demo?"demo":"matching")+" jobs"+(loading?" · Loading "+jobs.length.toLocaleString()+" / "+totalExpected.toLocaleString():"");$("page").textContent=(page+1)+" / "+pages;$("prev").disabled=page===0;$("next").disabled=page+1>=pages;$("results").replaceChildren();
+ const pages=Math.max(1,Math.ceil(filtered.length/20));if(!loading)page=Math.min(page,pages-1);$("status").textContent=filtered.length.toLocaleString()+" "+(demo?"demo":"matching")+" jobs"+(loading?" · Loading "+jobs.length.toLocaleString()+" / "+totalExpected.toLocaleString():"")+(windowLabel?" · "+windowLabel:"");$("page").textContent=(page+1)+" / "+pages;$("prev").disabled=page===0;$("next").disabled=page+1>=pages;$("results").replaceChildren();
  if(!filtered.length){const empty=el("div","","empty");empty.append(el("h3","No matching opportunities"),el("p","Try clearing filters or returning after the next snapshot."),button("Clear filters",reset));$("results").append(empty)}
  for(const j of filtered.slice(page*20,page*20+20)){
  const card=el("article","","job");card.dataset.jobId=j.id;card.classList.toggle("selected-job",j.id===currentId);const mark=el("div",j.company.slice(0,2).toUpperCase(),"mark");mark.setAttribute("aria-hidden","true");if(j.favicon_domain&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(j.favicon_domain)){const img=el("img");img.className="company-icon";img.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(j.favicon_domain)+"&sz=64";img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.addEventListener("error",()=>img.remove());mark.append(img)}const content=el("div"),heading=el("h3");const titleButton=button(j.title,()=>showPreview(j),"job-title-button");titleButton.setAttribute("aria-label","View "+j.title);heading.append(titleButton);const meta=el("div","","chips");for(const x of [...new Set([j.location,j.employment_type,j.work_mode,j.level,j.compensation].filter(x=>x&&x!=="Unknown"))])meta.append(chip(x));const skill=el("div","","chips");for(const s of (j.skills||[]).slice(0,4))skill.append(chip(s));content.append(el("p",(j.demo?"DEMO · ":"")+j.company,"company"),heading,meta,skill,el("p","Discovered "+relative(j.first_seen)+(j.posted_date_verified&&j.posted_at?" · Posted "+j.posted_at:""),"small muted"));
@@ -138,14 +138,26 @@ try{
  const get=async url=>{if(!/^\/immutable\/data\/[a-z0-9-]+\.[a-f0-9]{24}\.json$/.test(url))throw Error("invalid snapshot URL");const r=await fetch(url);if(!r.ok)throw Error("snapshot unavailable");return r.json()};
  const index=await get($("results").dataset.feed);
  if(demo){if(!Array.isArray(index))throw Error("invalid demo");jobs=index;indexJobs(jobs);}else{
- if(!Number.isInteger(index.shards)||index.shards<0||index.shards>1000||!Array.isArray(index.files)||index.files.length!==index.shards)throw Error("invalid index");
+ if(!Number.isInteger(index.shards)||index.shards<0||index.shards>4000||!Array.isArray(index.files)||index.files.length!==index.shards)throw Error("invalid index");
  loading=true;totalExpected=index.count;
  for(const [id,key] of [["company","company"],["kind","employment_type"]])for(const v of [...new Set([...(index.facets?.[key]||[]),...(id==="kind"?["Internship"]:[])])].filter(Boolean)){const o=el("option",v);o.value=v;$(id).append(o)}
  for(let y=new Date().getFullYear();y<=new Date().getFullYear()+4;y++){const o=el("option",String(y));o.value=String(y);$("batch").append(o)}
  applyParams(params);if(scope==="internship")clear("kind");
  for(const id of ids)$(id).addEventListener($(id).tagName==="INPUT"&&!checkbox(id)?"input":"change",id==="query"?debounce:change);
- for(let i=0;i<index.files.length;i+=4){const parts=await Promise.all(index.files.slice(i,i+4).map(get));if(parts.some(p=>!Array.isArray(p)))throw Error("invalid shard");const rows=parts.flat();jobs.push(...rows);indexJobs(rows);if(i===0||i%12===0)render()}
- if(jobs.length!==index.count)throw Error("incomplete snapshot");loading=false;
+ // Bound memory and downloads for very large snapshots.
+ const windowSize=20, large=index.files.length>windowSize;
+ const windowCount=Math.max(1,Math.ceil(index.files.length/windowSize));
+ const windowNumber=large?Math.min(windowCount,Math.max(1,Math.trunc(Number(params.get("window"))||1))):1;
+ const first=large?(windowNumber-1)*windowSize:0, end=large?Math.min(first+windowSize,index.files.length):index.files.length;
+ if(large){
+   windowLabel="Segment "+windowNumber+" / "+windowCount+" (filters apply to this segment)";
+   const controls=el("div","","quick"),label=el("label","Dataset segment "),picker=el("select");picker.setAttribute("aria-label","Dataset segment");
+   for(let n=1;n<=windowCount;n++){const o=el("option",String(n));o.value=String(n);picker.append(o)}picker.value=String(windowNumber);
+   picker.addEventListener("change",()=>{const p=query();p.set("window",picker.value);location.assign(location.pathname+"?"+p)});
+   label.append(picker);controls.append(label,el("span","Search covers the selected segment, not the full dataset.","small muted"));$("status").parentNode.append(controls);
+ }
+ for(let i=first;i<end;i+=4){const parts=await Promise.all(index.files.slice(i,Math.min(i+4,end)).map(get));if(parts.some(p=>!Array.isArray(p)))throw Error("invalid shard");const rows=parts.flat();jobs.push(...rows);indexJobs(rows);if(i===first||(i-first)%12===0)render()}
+ if(!large&&jobs.length!==index.count)throw Error("incomplete snapshot");loading=false;
 }
  if(scope==="internship"){jobs=jobs.filter(j=>j.is_internship===true);$("kind").disabled=true;}
  for(const j of jobs){if(saved[j.id])savedRecords[j.id]=j}put(prefix+"savedRecords.v1",savedRecords);

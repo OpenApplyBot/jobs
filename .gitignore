@@ -11,3 +11,5 @@ test.db
 backend/test-results/
 data/*.tmp
 *.sqlite3
+
+data/active/

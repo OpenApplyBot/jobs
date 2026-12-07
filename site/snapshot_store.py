@@ -1,0 +1,74 @@
+"""Bounded, checksummed public snapshot files; read legacy schema 1 too."""
+import hashlib
+import json
+from pathlib import Path
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+def atomic(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp")
+    temp.write_bytes(content)
+    temp.replace(path)
+
+def chunks(rows, budget=8*1024*1024):
+    batch, size = [], 2
+    for row in rows:
+        raw = encode(row)
+        if len(raw) + 2 > budget:
+            raise ValueError("Individual record exceeds snapshot budget")
+        if batch and size + len(raw) + 1 > budget:
+            yield batch
+            batch, size = [], 2
+        batch.append(row)
+        size += len(raw) + 1
+    if batch:
+        yield batch
+
+def read_snapshot(data):
+    data = Path(data)
+    # Large active snapshots are local only. The tracked legacy seed remains usable in CI.
+    manifest = data/"active"/"manifest.json"
+    result = json.loads((manifest if manifest.exists() else data/"jobs.json").read_text())
+    if result.get("schema") != 2:
+        return result
+    for kind in ("jobs", "unverified"):
+        rows = []
+        for part in result["parts"][kind]:
+            name = part["name"]
+            if Path(name).name != name or not name.endswith(".json"):
+                raise ValueError("Invalid snapshot part")
+            content = (data/"active"/name).read_bytes()
+            if hashlib.sha256(content).hexdigest() != part["sha256"]:
+                raise ValueError("Snapshot checksum mismatch: " + name)
+            chunk = json.loads(content)
+            if len(chunk) != part["count"]:
+                raise ValueError("Snapshot part count mismatch")
+            rows.extend(chunk)
+        if len(rows) != result["counts"][kind]:
+            raise ValueError("Snapshot total mismatch")
+        result[kind] = rows
+    return result
+
+def write_snapshot(data, snapshot):
+    data = Path(data)
+    parts, counts, keep = {}, {}, set()
+    for kind in ("jobs", "unverified"):
+        rows = snapshot.get(kind, [])
+        counts[kind] = len(rows)
+        parts[kind] = []
+        for batch in chunks(rows):
+            content = encode(batch)
+            digest = hashlib.sha256(content).hexdigest()
+            name = kind + "-" + digest + ".json"
+            target = data/"active"/name
+            if not target.exists():
+                atomic(target, content)
+            keep.add(name)
+            parts[kind].append(dict(name=name, sha256=digest, count=len(batch), bytes=len(content)))
+    manifest = dict(schema=2, generated_at=snapshot.get("generated_at"), parts=parts, counts=counts)
+    atomic(data/"active"/"manifest.json", encode(manifest)+b"\n")
+    for p in (data/"active").glob("*.json"):
+        if p.name not in keep and p.name != "manifest.json":
+            p.unlink()

@@ -117,3 +117,14 @@ The [NOTICE](NOTICE.md) explains the scope of the software license, employer con
 Independent job discovery. Apply directly with employers.
 
 </div>
+
+## Local operator workflow
+
+```bash
+./run-scrapers.sh
+./run-local-preview.sh
+./deploy-cloudflare.sh --check
+./deploy-cloudflare.sh
+```
+
+Capacity checks run before and after scraping (default 1,000,000 records or 2 GB). A rollover archives public metadata in dated JSONL parts under `data/history`, pushes bounded commits and verifies the remote before installing a new SQLite database. The previous DB is retained locally. Large active snapshots stay local in `data/active` and are deployed directly, not committed to GitHub. Large browser snapshots use explicit 10,000-job segments; filters are scoped to the selected segment. Global search and million-row load testing remain pending. Logs are under `~/.local/share/openapplybot/logs`. GitHub history is finite; monitor repository size.

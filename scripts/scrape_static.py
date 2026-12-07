@@ -20,6 +20,7 @@ from job_classification import is_internship
 from growth_metadata import normalize
 from authorized_enrichment import authorized_details
 from ats_facts import public_facts, skills
+from snapshot_store import read_snapshot, write_snapshot
 MANIFEST = ROOT / "backend/app/scrapers/manifest.json"
 DATA = ROOT / "data"
 TTL = timedelta(days=3)
@@ -159,18 +160,27 @@ def collect(args):
     started = stamp()
     results = []
     verified_path=DATA/"verified-job-details.json"
-    verified=json.loads(verified_path.read_text()) if verified_path.exists() else {}
+    verified=json.loads(verified_path.read_text()) if verified_path.exists() and not args.fresh else {}
     with open_db(args.db) as db:
         # Recover recent published state if the laptop database is new.
         snapshot = DATA / "jobs.json"
-        if snapshot.exists():
-            old_snapshot=json.loads(snapshot.read_text())
+        if snapshot.exists() and not args.fresh:
+            old_snapshot=read_snapshot(DATA)
             for row in old_snapshot.get("jobs", [])+old_snapshot.get("unverified",[]):
                 db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(row["id"],row.get("first_seen") or row["last_seen"]))
                 db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?)",
                            (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
-            for source, status, rows in pool.map(lambda s: fetch(s, args.timeout), sources):
+            def retry(source):
+                for attempt in range(args.retries + 1):
+                    result = fetch(source, args.timeout)
+                    if result[1] == "ok":
+                        return result
+                    if attempt < args.retries:
+                        import time
+                        time.sleep(min(15, 2 ** attempt))
+                return result
+            for source, status, rows in pool.map(retry, sources):
                 unique = {r["id"]: r for r in rows}
                 for row in unique.values():
                     detail=row.pop("_authorized_details",None)
@@ -182,7 +192,7 @@ def collect(args):
                                (row["id"], row["last_seen"], json.dumps(row, ensure_ascii=False)))
                 db.commit()
                 results.append(dict(source=source["slug"], status=status, count=len(unique)))
-                print(source["slug"], status, len(unique), flush=True)
+                print(f"[{len(results):04d}/{len(sources):04d}] {source['slug']:<30} {status:<18} {len(unique):>7,} jobs", flush=True)
         cutoff = (now()-TTL).isoformat(timespec="seconds")
         # Missing or failed sources are never interpreted as proven closures.
         db.execute("DELETE FROM jobs WHERE last_seen < ?", ((now()-RETENTION).isoformat(timespec="seconds"),))
@@ -206,7 +216,9 @@ def collect(args):
     report_path.parent.mkdir(parents=True, exist_ok=True)
     with report_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(report, separators=(",", ":")) + "\n")
-    atomic(DATA / "jobs.json", dict(schema=1, generated_at=finished, jobs=jobs, unverified=unverified))
+    if not report["successful"]:
+        raise SystemExit("No source returned valid listings; previous public snapshot retained.")
+    write_snapshot(DATA, dict(generated_at=finished, jobs=jobs, unverified=unverified))
     atomic(verified_path,verified)
     from export_collections import generate
     generate(DATA, jobs, finished)
@@ -215,6 +227,8 @@ def collect(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--child", help=argparse.SUPPRESS)
+    parser.add_argument("--fresh", action="store_true", help="Skip recovery; requires a new empty database")
+    parser.add_argument("--retries", type=int, choices=range(0, 4), default=1)
     parser.add_argument("--sources", help="Comma-separated manifest slugs; default all")
     parser.add_argument("--workers", type=int, choices=range(1,9), default=3)
     parser.add_argument("--timeout", type=int, default=180)
@@ -225,6 +239,8 @@ def main():
     else:
         if not 10 <= args.timeout <= 1800:
             parser.error("timeout must be 10–1800 seconds")
+        if args.fresh and args.db.exists():
+            parser.error("--fresh requires a new database path")
         collect(args)
 
 if __name__ == "__main__":
