@@ -18,6 +18,10 @@ try{
   assert.equal(await page.locator(".landing-hero").count(),1);
   assert.equal(await page.locator("#results").count(),0);
   assert.equal(await page.locator(".hero-search").getAttribute("action"),"/jobs/");
+  await page.locator("#hero-query").fill("Python");
+  await page.locator("#hero-location").fill("Pune");
+  await page.locator(".hero-search button").click();
+  await page.waitForURL(url=>url.pathname==="/jobs/"&&url.searchParams.get("q")==="Python"&&url.searchParams.get("location")==="Pune");
   await page.goto("http://127.0.0.1:8123/?q=Python");
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
@@ -130,6 +134,10 @@ try{
         if(name==="discovery")await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="5 demo jobs");
         await page.screenshot({path:"site/test-artifacts/"+name+"-"+device+"-"+theme+".png",animations:"disabled"});
         const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+        if(name==="home"){
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"Homepage overflow: "+device+" "+theme);
+          assert.deepEqual(results.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[],"Homepage accessibility: "+device+" "+theme);
+        }
         accessibility.push({route,device,theme,violations:results.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
       }
     }
