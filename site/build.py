@@ -62,7 +62,14 @@ def enrich(j):
     domain=domains.get(row.get("company_slug"),"")
     row["favicon_domain"]=domain if re.fullmatch(r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",domain) else ""
     return row
-jobs = [enrich(j) for j in snapshot["jobs"] if fresh(j) and not j.get("demo") and not verified_expired(j,verified.get(j["id"]),now)]
+from adaptive_batches import ordered_map
+
+eligible_jobs = (j for j in snapshot["jobs"] if fresh(j) and not j.get("demo")
+                 and not verified_expired(j, verified.get(j["id"]), now))
+# Fork before opening output files or the incremental cache. Workers inherit
+# the permission-filtered verification map and return only enriched copies.
+jobs = list(ordered_map(enrich, eligible_jobs, stage="site enrichment", context="fork",
+                        enabled=os.environ.get("OPENAPPLY_ADAPTIVE_BUILD") == "1"))
 jobs.sort(key=lambda j: (j.get("posted_at") or "",j["last_seen"],j["id"]), reverse=True)
 # Cap generated detail pages to preserve headroom for Cloudflare's 20k-file limit.
 detail_limit = min(14000, max(1000, 13500 - 2*((len(jobs)+499)//500) - 2*((sum(bool(j.get("is_internship")) for j in jobs)+499)//500)))
