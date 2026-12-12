@@ -19,6 +19,7 @@ from routes import route as canonical_route, links as route_links, redirects
 from landing import home, waitlist
 from brand_press import publish_kit, press_page
 from build_output import BuildOutput
+from incremental_cache import IncrementalCache, fingerprint
 from email.utils import format_datetime
 import re
 
@@ -68,6 +69,7 @@ detail_limit = min(14000, max(1000, 13500 - 2*((len(jobs)+499)//500) - 2*((sum(b
 detail_ids = {j["id"] for j in jobs[:detail_limit]}
 build_output=BuildOutput(SITE)
 OUT=build_output.output
+incremental_cache=IncrementalCache(SITE/'.incremental-build.sqlite3')
 shutil.copytree(SITE/"assets", OUT/"assets")
 asset_urls=version_assets(SITE/"assets",OUT)
 for row in jobs:
@@ -91,7 +93,7 @@ def write(path, value):
         value=route_links(value)
         for original,versioned in asset_urls.items():
             value=value.replace(original+'"',versioned+'"').replace(original+"'",versioned+"'")
-    build_output.write_text(path, value)
+    return build_output.write_text(path, value)
 def site_footer(compact=False):
     legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div>'
     if compact:
@@ -141,9 +143,23 @@ def page(title, description, path, body, index=True, script=False, schema=None):
         jsonld+='<script type="application/ld+json">'+json.dumps(crumb_schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
         breadcrumbs=f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{e(title)}</span></nav>'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="NczSFqrDJ60L5JSflwFEJ066sAO0MVin0DsfjVDHWW0" /><title>{e(title)} | OpenApplyBot</title><meta name="description" content="{e(description)}"><link rel="canonical" href="{e(canonical)}">{meta}{ads}{analytics}<meta property="og:type" content="website"><meta property="og:site_name" content="OpenApplyBot"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{e(canonical)}"><meta property="og:image" content="{e(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="OpenApplyBot — Discover, Apply, Track"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{e(image)}"><link rel="describedby" href="/llms.txt"><link rel="alternate" type="application/rss+xml" title="Latest OpenApplyBot jobs" href="/feed.xml"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/logo.svg" type="image/svg+xml">{touch_icon}<link rel="stylesheet" href="/assets/brand/tokens.css"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/product.css">{js}<script defer src="/assets/product.js"></script>{jsonld}</head><body class="{'discovery-page' if discovery_page else 'landing-page' if path=='/' else 'standard-page'}"><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="/">{nav_brand}</a><button id="mobile-nav-toggle" class="secondary mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav"><span class="ui-icon" data-icon="menu" aria-hidden="true"></span> Menu</button><nav id="main-nav" aria-label="Main" class="main-nav"><a href="/jobs/">Jobs</a><a href="/internships/">Internships</a><a href="/companies/">Companies</a><details class="nav-group"><summary>Workspace <span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></summary><div class="nav-dropdown"><a href="/jobs/?saved=1">Saved jobs</a><a href="/tracker/">Application tracker</a><a href="/settings/">Settings</a></div></details><details class="nav-group"><summary>Resources <span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></summary><div class="nav-dropdown"><a href="/off-campus/">Off-campus</a><a href="/insights/">Hiring insights</a><a href="/tools/">Career tools</a><a href="/alerts/">Alerts &amp; feeds</a><a href="/explore/">Job collections</a></div></details><a class="nav-signin" href="/sign-in/">Early access</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme"><span class="ui-icon" data-icon="moon" aria-hidden="true"></span></button></nav></header><nav class="mobile-bottom" aria-label="Quick navigation"><a href="/"><span class="ui-icon" data-icon="home" aria-hidden="true"></span>Home</a><a href="/jobs/"><span class="ui-icon" data-icon="search" aria-hidden="true"></span>Jobs</a><a href="/companies/"><span class="ui-icon" data-icon="building" aria-hidden="true"></span>Companies</a><a href="/jobs/?saved=1"><span class="ui-icon" data-icon="bookmark" aria-hidden="true"></span>Saved</a><a href="/tracker/"><span class="ui-icon" data-icon="board" aria-hidden="true"></span>Tracker</a></nav><main id="main">{breadcrumbs}{body}<div class="quick share-page" data-share-page{' hidden' if private or discovery_page else ""}><button type="button" data-native-share>Share page ↗</button><a class="secondary" data-whatsapp>WhatsApp</a><a class="secondary" data-telegram>Telegram</a></div>{sponsor}</main>{site_footer(discovery_page or private or path.startswith("/jobs/"))}</body></html>'''
+# Shared-card mode has no per-page rendering side effects. Fingerprint code,
+# resolved assets, public configuration, and all page inputs; the prior file
+# is also independently hashed before reuse.
+from hashlib import sha256
+render_version=fingerprint([[(p.name,sha256(p.read_bytes()).hexdigest()) for p in sorted(SITE.glob("*.py"))],
+                            ORIGIN,asset_urls,nav_brand,touch_icon,shared_social,social_mode,bool(jobs),
+                            os.environ.get("OPENAPPLY_ANALYTICS_TOKEN","")])
 def emit(path, title, desc, body, index=True, script=False, schema=None):
     path=canonical_route(path)
-    write(path.lstrip("/")+"index.html",page(title,desc,path,body,index,script,schema))
+    output_path=path.lstrip("/")+"index.html"
+    if social_mode=="shared":
+        key=fingerprint([render_version,path,title,desc,body,index,script,schema])
+        if not incremental_cache.reuse(build_output,output_path,key):
+            digest=write(output_path,page(title,desc,path,body,index,script,schema))
+            incremental_cache.remember(output_path,key,digest)
+    else:
+        write(output_path,page(title,desc,path,body,index,script,schema))
     if index:
         paths.append(path)
         seo_metadata[path]={"title":title,"description":desc}
@@ -174,7 +190,7 @@ def build_feed(rows,prefix):
     large=len(rows)>10000
     if large:
         rows=sorted(rows,key=lambda j:(j.get("first_seen") or "",j["id"]),reverse=True)
-    search=ShardIndex() if large else None
+    search=ShardIndex(incremental_cache) if large else None
     files=[]
     search_files=[]
     for i in range(0,len(rows),500):
@@ -432,4 +448,6 @@ if len(files)>19000 or any(p.stat().st_size>24*1024*1024 for p in files):
     print("Static asset budget exceeded; do not deploy")
     raise SystemExit(42)
 build_output.publish()
+incremental_cache.finish()
+print(f"Incremental cache: {incremental_cache.page_hits} rendered pages reused; {incremental_cache.term_hits} search term hits, {incremental_cache.term_misses} misses.")
 print(f"Built {count} listings, {len(files)} files; {len(paths)} indexable pages; reused {build_output.reused}, wrote {build_output.written} generated text files.")
