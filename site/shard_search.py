@@ -1,6 +1,8 @@
 """Static trigram-to-shard postings; no server, no per-user API quota."""
 from collections import defaultdict
 from functools import lru_cache
+from hashlib import sha256
+from pathlib import Path
 from versioning import json_asset
 
 FIELDS=("title","company","location","location_search","department","level","work_mode")
@@ -15,14 +17,14 @@ def bucket(term):
     return sum(ord(c) for c in term)%64
 
 class ShardIndex:
-    def __init__(self):
+    def __init__(self, cache=None):
+        self.cache=cache
+        self.version=sha256(Path(__file__).read_bytes()).hexdigest()
         self.postings=defaultdict(list)
         self.facets=[]
     def add(self, rows):
-        terms=set()
-        for j in rows:
-            hay=" ".join(str(v or "") for v in [*(j.get(k) for k in FIELDS),*(j.get("skills") or [])])
-            terms.update(trigrams(hay))
+        texts=[" ".join(str(v or "") for v in [*(j.get(k) for k in FIELDS),*(j.get("skills") or [])]).lower() for j in rows]
+        terms=self.cache.search_terms(texts,self.version,trigrams) if self.cache else set().union(*(trigrams(hay) for hay in texts))
         idx=len(self.facets)
         for term in terms:
             self.postings[term].append(idx)
