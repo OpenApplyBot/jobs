@@ -2,6 +2,7 @@
 import atexit
 import fcntl
 import os
+from hashlib import sha256
 import shutil
 import tempfile
 from pathlib import Path
@@ -22,6 +23,24 @@ class BuildOutput:
         self.written=0
         atexit.register(self.close)
 
+    def reuse_digest(self, path, digest):
+        rel=Path(path)
+        if rel.is_absolute() or '..' in rel.parts:
+            raise ValueError('invalid output path')
+        old=self.dist/rel
+        dst=self.output/rel
+        if not old.is_file() or old.is_symlink() or sha256(old.read_bytes()).hexdigest()!=digest:
+            return False
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        if dst.exists() or dst.is_symlink():
+            dst.unlink()
+        try:
+            os.link(old,dst)
+            self.reused+=1
+            return True
+        except OSError:
+            return False
+
     def write_text(self, path, value):
         """Reuse byte-identical prior output; never modify the published inode."""
         rel = Path(path)
@@ -39,11 +58,12 @@ class BuildOutput:
                 if old.read_bytes() == data:
                     os.link(old, dst)
                     self.reused += 1
-                    return
+                    return sha256(data).hexdigest()
             except OSError:
                 pass
         dst.write_bytes(data)
         self.written += 1
+        return sha256(data).hexdigest()
 
     def publish(self):
         if not all((self.output/name).is_file() for name in ("index.html","404.html","_headers","_redirects","robots.txt","sitemap.xml","data/seo-report.json","data/indexnow-manifest.json")):
