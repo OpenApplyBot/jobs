@@ -91,7 +91,7 @@ def write(path, value):
         value=route_links(value)
         for original,versioned in asset_urls.items():
             value=value.replace(original+'"',versioned+'"').replace(original+"'",versioned+"'")
-    file.write_text(value, encoding="utf-8")
+    build_output.write_text(path, value)
 def site_footer(compact=False):
     legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div>'
     if compact:
@@ -432,4 +432,4 @@ if len(files)>19000 or any(p.stat().st_size>24*1024*1024 for p in files):
     print("Static asset budget exceeded; do not deploy")
     raise SystemExit(42)
 build_output.publish()
-print(f"Built {count} listings, {len(files)} files; {len(paths)} indexable pages.")
+print(f"Built {count} listings, {len(files)} files; {len(paths)} indexable pages; reused {build_output.reused}, wrote {build_output.written} generated text files.")
