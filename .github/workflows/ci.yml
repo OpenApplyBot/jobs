@@ -55,7 +55,7 @@ jobs:
           node-version: "22"
       - run: pip install "Pillow>=11,<13"
       - run: python3 -m unittest discover -s site/tests -v
-      - run: python3 site/build.py
+      - run: OPENAPPLY_ADAPTIVE_BUILD=1 python3 site/build.py
       - run: python3 scripts/seo_audit.py
       - run: python3 scripts/deploy_preflight.py
       - run: bash -n scripts/deploy-pages.sh
