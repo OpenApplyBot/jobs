@@ -10,8 +10,10 @@ CREATE TABLE IF NOT EXISTS catalog_state (
 INSERT OR IGNORE INTO catalog_state (id, current_snapshot_id, synced_at)
 VALUES (1, NULL, NULL);
 
+-- A composite key keeps the currently published snapshot visible while the
+-- next snapshot is uploaded. The catalog pointer changes only at finalize time.
 CREATE TABLE IF NOT EXISTS jobs (
-  job_id TEXT PRIMARY KEY,
+  job_id TEXT NOT NULL,
   snapshot_id TEXT NOT NULL,
   title TEXT NOT NULL,
   apply_url TEXT NOT NULL,
@@ -28,7 +30,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   first_seen TEXT NOT NULL,
   last_seen TEXT NOT NULL,
   posted_at TEXT NOT NULL DEFAULT '',
-  metadata_json TEXT NOT NULL DEFAULT '{}'
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  PRIMARY KEY (job_id, snapshot_id)
 );
 
 CREATE INDEX IF NOT EXISTS jobs_snapshot_last_seen_idx
