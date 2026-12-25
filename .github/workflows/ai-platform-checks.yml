@@ -1,0 +1,50 @@
+name: AI platform checks
+
+on:
+  pull_request:
+    paths:
+      - "ai-platform/**"
+      - "site/minimal/**"
+      - "scripts/sync_jobs_to_cloudflare.py"
+      - "scripts/tests/test_cloudflare_sync.py"
+      - ".github/workflows/ai-platform-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ai-platform/**"
+      - "site/minimal/**"
+      - "scripts/sync_jobs_to_cloudflare.py"
+      - "scripts/tests/test_cloudflare_sync.py"
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test snapshot sync projection
+        run: python -m unittest discover -s scripts/tests -p "test_cloudflare_sync.py"
+      - name: Build minimal website
+        run: python site/minimal/build.py
+
+  worker-typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-platform/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ai-platform/worker/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check Worker
+        run: npm run typecheck
