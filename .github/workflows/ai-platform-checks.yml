@@ -56,6 +56,11 @@ jobs:
         run: |
           curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/health -o health.json
           python -c "import json; d=json.load(open('health.json')); assert d.get('ok') is True, d; print(d)"
+      - name: Check minimal Pages preview
+        run: |
+          curl --fail --silent --show-error https://ai-agent-preview.openapplybot.pages.dev/ -o preview.html
+          curl --fail --silent --show-error https://ai-agent-preview.openapplybot.pages.dev/config.js -o config.js
+          python -c "from pathlib import Path; h=Path('preview.html').read_text(); c=Path('config.js').read_text(); assert 'Find your next opportunity.' in h; assert 'https://openapplybot-api.om-khalane-dev.workers.dev' in c; print('Pages preview serves the minimal site and points to the live API.')"
       - name: Check MCP initialize and tool discovery
         run: |
           curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/mcp \
