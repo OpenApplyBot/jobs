@@ -29,12 +29,12 @@
 - [x] Preview/production deployment script with explicit production guard.
 - [x] REST OpenAPI specification and operator setup guide.
 - [ ] Pass TypeScript type-check against the pinned toolchain.
-- [ ] Run D1 migration locally and verify REST/MCP behavior with seeded test records.
+- [x] Apply D1 schema remotely and pass live Worker health/MCP initialize/tools-list smoke checks.\n- [ ] Verify REST/MCP search with seeded job records.
 - [ ] Build the minimal website and verify on desktop/mobile.
 - [x] Provision D1 and deploy the REST/MCP Worker in the OpenApplyBot Cloudflare account.
 - [ ] Add INGEST_TOKEN to Worker secrets and GitHub Actions using scripts/configure-cloudflare-ingest.sh; then run a dry-run sync.
 - [ ] Sync a fresh production snapshot and verify representative application links.
-- [ ] Deploy a Pages preview and get sign-off before production cutover.
+- [x] Deploy minimal Pages preview at https://ai-agent-preview.openapplybot.pages.dev.\n- [ ] Populate the preview with a fresh job snapshot and get sign-off before production cutover.
 
 The D1 database and Worker have now been provisioned in the OpenApplyBot Cloudflare account. The public API URL is https://openapplybot-api.om-khalane-dev.workers.dev. Ingestion remains locked until the operator runs the secure secret setup script and syncs a fresh snapshot.
 
@@ -50,7 +50,7 @@ The D1 database and Worker have now been provisioned in the OpenApplyBot Cloudfl
 - [ ] Confirm public privacy, source attribution, freshness wording, and contact links.
 - [ ] Verify the old production site can be restored from the previous Pages deployment.
 
-**Acceptance criteria:** the homepage loads quickly, search works, every visible application link uses HTTPS, and no old product features appear in the public interface.
+**Acceptance criteria:** the preview renders only job title and Apply link, points to the deployed REST API, and has no old product features. Search needs a populated catalog before final sign-off.
 
 ## Phase 2 — D1 catalog and ingestion
 
