@@ -48,3 +48,21 @@ jobs:
         run: node --check src/standalone.js
       - name: Type-check Worker
         run: npm run typecheck
+
+  live-worker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed Worker health
+        run: |
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/health -o health.json
+          python -c "import json; d=json.load(open('health.json')); assert d.get('ok') is True, d; print(d)"
+      - name: Check MCP initialize and tool discovery
+        run: |
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/mcp \
+            -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1.0.0"}}}' -o initialize.json
+          python -c "import json; d=json.load(open('initialize.json')); assert d.get('result',{}).get('serverInfo',{}).get('name') == 'OpenApplyBot', d"
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/mcp \
+            -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' -o tools.json
+          python -c "import json; d=json.load(open('tools.json')); names={x['name'] for x in d.get('result',{}).get('tools',[])}; assert {'search_jobs','get_job','list_job_filters'} <= names, names; print(sorted(names))"
