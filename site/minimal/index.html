@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <meta name="description" content="Search employer-direct job opportunities and apply on the original company website.">
+  <title>OpenApplyBot — Find jobs. Apply directly.</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/config.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="OpenApplyBot home">OpenApplyBot</a>
+      <span class="tagline">Employer-direct jobs</span>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">DISCOVER · APPLY</p>
+      <h1 id="page-title">Find your next opportunity.</h1>
+      <p class="intro">Search jobs. Apply directly on the employer's website.</p>
+      <form id="search-form" role="search">
+        <label class="visually-hidden" for="query">Search job titles</label>
+        <input id="query" name="q" type="search" maxlength="120"
+          placeholder="Search job titles..." autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <section class="results" aria-label="Job listings">
+      <p id="status" class="status" role="status" aria-live="polite">Loading jobs…</p>
+      <div id="jobs" class="jobs"></div>
+      <button id="load-more" class="load-more" type="button" hidden>Load more</button>
+    </section>
+
+    <footer class="footer">
+      <span>OpenApplyBot</span>
+      <a href="https://github.com/OpenApplyBot/jobs" target="_blank" rel="noopener noreferrer">Open source</a>
+    </footer>
+  </main>
+</body>
+</html>
