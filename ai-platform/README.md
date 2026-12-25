@@ -34,7 +34,7 @@ Run the setup helper from a local clone after authenticating with both Wrangler 
 
     gh auth login
     npx wrangler login
-    ./scripts/configure-cloudflare-ingest.sh
+    bash scripts/configure-cloudflare-ingest.sh
 
 The helper generates a random token locally, stores it as a Worker secret, and adds the same value as the GitHub Actions repository secret. It never prints or commits the token.
 
