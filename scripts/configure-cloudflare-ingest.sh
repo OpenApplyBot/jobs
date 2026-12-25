@@ -19,9 +19,11 @@ cleanup() { unset TOKEN; }
 trap cleanup EXIT
 
 cd "$ROOT/ai-platform/worker"
+npm install
+npx wrangler whoami >/dev/null
 printf '%s' "$TOKEN" | npx wrangler secret put INGEST_TOKEN
 
-printf '%s' "$TOKEN" | gh secret set "$SECRET_NAME" --repo "$REPO" --body -
+printf '%s' "$TOKEN" | gh secret set "$SECRET_NAME" --repo "$REPO"
 unset TOKEN
 
 echo "Configured the Worker ingestion secret and GitHub Actions secret."
