@@ -4,8 +4,8 @@ info:
   version: 0.1.0
   description: Public, read-only search API for recently observed employer-direct jobs.
 servers:
-  - url: https://openapplybot-api.example.workers.dev
-    description: Replace with the deployed Cloudflare Worker URL.
+  - url: https://openapplybot-api.om-khalane-dev.workers.dev
+    description: Live Cloudflare Worker deployment.
 paths:
   /health:
     get:
