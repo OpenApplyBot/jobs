@@ -28,15 +28,15 @@
 - [x] Minimal static website that renders only job title and Apply link.
 - [x] Preview/production deployment script with explicit production guard.
 - [x] REST OpenAPI specification and operator setup guide.
-- [ ] Install dependencies and pass TypeScript type-check against the pinned toolchain.
+- [ ] Pass TypeScript type-check against the pinned toolchain.
 - [ ] Run D1 migration locally and verify REST/MCP behavior with seeded test records.
 - [ ] Build the minimal website and verify on desktop/mobile.
-- [ ] Deploy Worker and D1 in the OpenApplyBot Cloudflare account.
-- [ ] Create INGEST_TOKEN in Worker secrets and run a dry-run sync.
+- [x] Provision D1 and deploy the REST/MCP Worker in the OpenApplyBot Cloudflare account.
+- [ ] Add INGEST_TOKEN to Worker secrets and GitHub Actions using scripts/configure-cloudflare-ingest.sh; then run a dry-run sync.
 - [ ] Sync a fresh production snapshot and verify representative application links.
 - [ ] Deploy a Pages preview and get sign-off before production cutover.
 
-The repository changes do not by themselves create Cloudflare resources or deploy a production Worker. Those steps require access to the OpenApplyBot Cloudflare account.
+The D1 database and Worker have now been provisioned in the OpenApplyBot Cloudflare account. The public API URL is https://openapplybot-api.om-khalane-dev.workers.dev. Ingestion remains locked until the operator runs the secure secret setup script and syncs a fresh snapshot.
 
 ## Phase 1 — Minimal website cutover
 
@@ -56,9 +56,9 @@ The repository changes do not by themselves create Cloudflare resources or deplo
 
 **Goal:** keep the remote AI-search catalog synchronized with the existing Python pipeline.
 
-- [ ] Create the D1 database using ai-platform/worker/wrangler.jsonc.
-- [ ] Apply migration 0001_initial.sql.
-- [ ] Configure INGEST_TOKEN as a Worker secret.
+- [x] Create the D1 database using ai-platform/worker/wrangler.jsonc.
+- [x] Apply the D1 schema (tables and indexes) remotely.
+- [ ] Configure INGEST_TOKEN as a Worker secret and GitHub Actions secret.
 - [ ] Run scripts/sync_jobs_to_cloudflare.py --dry-run.
 - [ ] Upload in batches of at most 50 records.
 - [ ] Publish a new snapshot only after every batch succeeds.
