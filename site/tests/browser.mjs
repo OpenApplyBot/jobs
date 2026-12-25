@@ -40,8 +40,12 @@ try{
   assert.equal(await page.locator("#results .job").count(),1);
   // Clear only the keyword. Remote and Hybrid within the same dimension combine with OR.
   assert.deepEqual(await page.locator("#mode").evaluate(s=>[...s.selectedOptions].map(o=>o.value)),["Remote","Hybrid"]);
-  await page.locator("#query").fill("");
-  assert.equal(await page.locator("#query").inputValue(),"");
+  const searchInput = page.locator("#query");
+  await searchInput.focus();
+  await searchInput.press("Control+A");
+  await searchInput.press("Backspace");
+  await page.waitForFunction(() => document.querySelector("#query").value === "");
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has("q"));
   await page.waitForFunction(()=>document.querySelector("#status").textContent==="4 demo jobs");
   assert.equal(await page.locator("#results .job").count(),4);
   assert.deepEqual(await page.locator("#mode").evaluate(s=>[...s.selectedOptions].map(o=>o.value)),["Remote","Hybrid"]);
