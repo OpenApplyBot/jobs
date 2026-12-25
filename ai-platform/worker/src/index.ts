@@ -376,9 +376,17 @@ async function ingestBatch(request: Request, env: Env) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (contentLength > 500_000) return error("Request body is too large", 413);
 
+  let rawBody = "";
+  try {
+    rawBody = await request.text();
+  } catch {
+    return error("Expected a JSON request body");
+  }
+  if (rawBody.length > 500_000) return error("Request body is too large", 413);
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return error("Expected a JSON request body");
   }
@@ -399,7 +407,7 @@ async function ingestBatch(request: Request, env: Env) {
     "department, employment_type, work_mode, experience_level, skills_json, compensation, " +
     "is_internship, first_seen, last_seen, posted_at, metadata_json) " +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-    "ON CONFLICT(job_id) DO UPDATE SET snapshot_id = excluded.snapshot_id, title = excluded.title, " +
+    "ON CONFLICT(job_id, snapshot_id) DO UPDATE SET snapshot_id = excluded.snapshot_id, title = excluded.title, " +
     "apply_url = excluded.apply_url, company = excluded.company, company_slug = excluded.company_slug, " +
     "location = excluded.location, department = excluded.department, employment_type = excluded.employment_type, " +
     "work_mode = excluded.work_mode, experience_level = excluded.experience_level, skills_json = excluded.skills_json, " +
