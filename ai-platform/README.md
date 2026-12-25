@@ -30,10 +30,13 @@ The migration creates jobs and catalog_state. Job rows are keyed by both job ID 
 
 ## 2. Configure the ingestion secret
 
-Create a long random secret and store it in the Worker:
+Run the setup helper from a local clone after authenticating with both Wrangler and GitHub CLI:
 
-    openssl rand -hex 32
-    npx wrangler secret put INGEST_TOKEN
+    gh auth login
+    npx wrangler login
+    ./scripts/configure-cloudflare-ingest.sh
+
+The helper generates a random token locally, stores it as a Worker secret, and adds the same value as the GitHub Actions repository secret. It never prints or commits the token.
 
 Do not commit the token or place it in frontend code. The secret authorizes only the two ingestion routes; public search tools are read-only.
 
@@ -70,7 +73,7 @@ Run the existing scraper and static snapshot workflow first:
 
 Set the Worker URL and ingestion secret in the shell that performs the sync (or run the GitHub Actions workflow after configuring the repository secret):
 
-    export OPENAPPLYBOT_API_URL="https://openapplybot-api.<your-account>.workers.dev"
+    export OPENAPPLYBOT_API_URL="https://openapplybot-api.om-khalane-dev.workers.dev"
     export OPENAPPLYBOT_INGEST_TOKEN="<the-secret-you-created>"
     python3 scripts/sync_jobs_to_cloudflare.py
 
@@ -80,11 +83,13 @@ The script reads only the active 72-hour snapshot and projects allowlisted metad
 
 Set the public Worker URL at build time:
 
-    export OPENAPPLYBOT_API_BASE="https://openapplybot-api.<your-account>.workers.dev"
+    export OPENAPPLYBOT_API_BASE="https://openapplybot-api.om-khalane-dev.workers.dev"
     python3 site/minimal/build.py
     python3 -m http.server 8080 --directory site/minimal/dist
 
 Open http://127.0.0.1:8080 in a browser. The public page displays only the job title and the original application link. The search box sends the query to the REST API.
+
+The manual GitHub Actions workflow **Sync jobs to Cloudflare** publishes the current `main` branch snapshot after the repository secret is configured.
 
 To deploy a Pages preview:
 
@@ -100,7 +105,7 @@ Do not switch the current public Pages site until the Worker is deployed, a fres
 
 For Claude Code:
 
-    claude mcp add --transport http openapplybot https://openapplybot-api.<your-account>.workers.dev/mcp
+    claude mcp add --transport http openapplybot https://openapplybot-api.om-khalane-dev.workers.dev/mcp
     claude mcp list
 
 The same /mcp endpoint works with other MCP clients that support Streamable HTTP. For ChatGPT, connector availability depends on the ChatGPT plan and product settings; the REST API remains available independently.
