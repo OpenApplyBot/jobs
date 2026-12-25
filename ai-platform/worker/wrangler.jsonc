@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "openapplybot-jobs",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "d8076bfe-8bfa-4c82-97ff-c3f176f801f1",
       "migrations_dir": "../migrations"
     }
   ]
