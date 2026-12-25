@@ -18,9 +18,9 @@ From the repository root:
 
     cd ai-platform/worker
     npm install
-    npx wrangler d1 create openapplybot-jobs
+    # Already provisioned: openapplybot-jobs
 
-Copy the database ID printed by Wrangler into wrangler.jsonc, replacing REPLACE_WITH_D1_DATABASE_ID.
+The production D1 database is already provisioned in the OpenApplyBot Cloudflare account. Its ID is configured in wrangler.jsonc.
 
 Apply the migration remotely:
 
@@ -59,7 +59,7 @@ Wrangler prints the Worker URL. The public endpoints are:
 | GET /api/filters | Discover available filter values |
 | /mcp | Streamable HTTP MCP server |
 
-The MCP server exposes search_jobs, get_job and list_job_filters.
+The deployed MCP endpoint is `https://openapplybot-api.om-khalane-dev.workers.dev/mcp`. It exposes `search_jobs`, `get_job` and `list_job_filters` over stateless Streamable HTTP.
 
 ## 4. Publish a fresh scraper snapshot
 
@@ -68,7 +68,7 @@ Run the existing scraper and static snapshot workflow first:
     ./run-scrapers.sh
     python3 scripts/sync_jobs_to_cloudflare.py --dry-run
 
-Set the Worker URL and ingestion secret in the shell that performs the sync:
+Set the Worker URL and ingestion secret in the shell that performs the sync (or run the GitHub Actions workflow after configuring the repository secret):
 
     export OPENAPPLYBOT_API_URL="https://openapplybot-api.<your-account>.workers.dev"
     export OPENAPPLYBOT_INGEST_TOKEN="<the-secret-you-created>"
