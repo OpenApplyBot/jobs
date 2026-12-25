@@ -89,7 +89,7 @@ Set the public Worker URL at build time:
 
 Open http://127.0.0.1:8080 in a browser. The public page displays only the job title and the original application link. The search box sends the query to the REST API.
 
-The manual GitHub Actions workflow **Sync jobs to Cloudflare** publishes the current `main` branch snapshot after the repository secret is configured.
+A Pages preview is deployed at https://ai-agent-preview.openapplybot.pages.dev. It uses the live Worker API, but the D1 catalog is currently empty until the ingestion secret is configured and a fresh snapshot is synced. The manual GitHub Actions workflow **Sync jobs to Cloudflare** publishes the current `main` branch snapshot after the repository secret is configured.
 
 To deploy a Pages preview:
 
