@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openapplybot-api",
+  "main": "src/standalone.js",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openapplybot-jobs",
+      "database_id": "d8076bfe-8bfa-4c82-97ff-c3f176f801f1",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "secrets": {
+    "required": [
+      "INGEST_TOKEN"
+    ]
+  }
+}

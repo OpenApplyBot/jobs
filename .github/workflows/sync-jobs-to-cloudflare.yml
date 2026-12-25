@@ -1,0 +1,36 @@
+name: Sync jobs to Cloudflare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapplybot-cloudflare-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENAPPLYBOT_API_URL: https://openapplybot-api.om-khalane-dev.workers.dev
+      OPENAPPLYBOT_INGEST_TOKEN: ${{ secrets.OPENAPPLYBOT_INGEST_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify ingestion secret is configured
+        run: |
+          if [[ -z "$OPENAPPLYBOT_INGEST_TOKEN" ]]; then
+            echo "::error::Add the OPENAPPLYBOT_INGEST_TOKEN repository secret before running this workflow."
+            exit 1
+          fi
+      - name: Validate active snapshot
+        run: python3 scripts/sync_jobs_to_cloudflare.py --dry-run
+      - name: Publish active snapshot
+        run: python3 scripts/sync_jobs_to_cloudflare.py

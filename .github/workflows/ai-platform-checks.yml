@@ -1,0 +1,83 @@
+name: AI platform checks
+
+on:
+  pull_request:
+    paths:
+      - "ai-platform/**"
+      - "site/minimal/**"
+      - "scripts/sync_jobs_to_cloudflare.py"
+      - "scripts/tests/test_cloudflare_sync.py"
+      - "scripts/configure-cloudflare-ingest.sh"
+      - "scripts/deploy-minimal-site.sh"
+      - ".github/workflows/sync-jobs-to-cloudflare.yml"
+      - ".github/workflows/ai-platform-checks.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ai-platform/**"
+      - "site/minimal/**"
+      - "scripts/sync_jobs_to_cloudflare.py"
+      - "scripts/tests/test_cloudflare_sync.py"
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test snapshot sync projection
+        run: python -m unittest discover -s scripts/tests -p "test_cloudflare_sync.py"
+      - name: Build minimal website
+        run: python site/minimal/build.py
+      - name: Validate deployment scripts
+        run: bash -n scripts/configure-cloudflare-ingest.sh scripts/deploy-minimal-site.sh
+
+  worker-typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-platform/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: Syntax-check deployed standalone Worker
+        run: node --check src/standalone.js
+      - name: Type-check Worker
+        run: npm run typecheck
+
+  live-worker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed Worker health
+        run: |
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/health -o health.json
+          python -c "import json; d=json.load(open('health.json')); assert d.get('ok') is True, d; print(d)"
+      - name: Check REST search and filters
+        run: |
+          curl --fail --silent --show-error 'https://openapplybot-api.om-khalane-dev.workers.dev/api/jobs?limit=5' -o jobs.json
+          curl --fail --silent --show-error 'https://openapplybot-api.om-khalane-dev.workers.dev/api/filters' -o filters.json
+          python -c "import json; j=json.load(open('jobs.json')); f=json.load(open('filters.json')); assert isinstance(j.get('jobs'), list) and 'next_cursor' in j; assert all(k in f for k in ('locations','employment_types','work_modes','experience_levels')); print('REST search and filter endpoints respond correctly.')"
+      - name: Check minimal Pages preview
+        run: |
+          curl --fail --silent --show-error https://ai-agent-preview.openapplybot.pages.dev/ -o preview.html
+          curl --fail --silent --show-error https://ai-agent-preview.openapplybot.pages.dev/config.js -o config.js
+          python -c "from pathlib import Path; h=Path('preview.html').read_text(); c=Path('config.js').read_text(); assert 'Find your next opportunity.' in h; assert 'https://openapplybot-api.om-khalane-dev.workers.dev' in c; print('Pages preview serves the minimal site and points to the live API.')"
+      - name: Check MCP initialize and tool discovery
+        run: |
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/mcp \
+            -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1.0.0"}}}' -o initialize.json
+          python -c "import json; d=json.load(open('initialize.json')); assert d.get('result',{}).get('serverInfo',{}).get('name') == 'OpenApplyBot', d"
+          curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/mcp \
+            -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' -o tools.json
+          python -c "import json; d=json.load(open('tools.json')); names={x['name'] for x in d.get('result',{}).get('tools',[])}; assert {'search_jobs','get_job','list_job_filters'} <= names, names; print(sorted(names))"
