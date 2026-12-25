@@ -7,6 +7,9 @@ on:
       - "site/minimal/**"
       - "scripts/sync_jobs_to_cloudflare.py"
       - "scripts/tests/test_cloudflare_sync.py"
+      - "scripts/configure-cloudflare-ingest.sh"
+      - "scripts/deploy-minimal-site.sh"
+      - ".github/workflows/sync-jobs-to-cloudflare.yml"
       - ".github/workflows/ai-platform-checks.yml"
   push:
     branches: [main]
@@ -31,6 +34,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p "test_cloudflare_sync.py"
       - name: Build minimal website
         run: python site/minimal/build.py
+      - name: Validate deployment scripts
+        run: bash -n scripts/configure-cloudflare-ingest.sh scripts/deploy-minimal-site.sh
 
   worker-typecheck:
     runs-on: ubuntu-latest
@@ -56,6 +61,11 @@ jobs:
         run: |
           curl --fail --silent --show-error https://openapplybot-api.om-khalane-dev.workers.dev/health -o health.json
           python -c "import json; d=json.load(open('health.json')); assert d.get('ok') is True, d; print(d)"
+      - name: Check REST search and filters
+        run: |
+          curl --fail --silent --show-error 'https://openapplybot-api.om-khalane-dev.workers.dev/api/jobs?limit=5' -o jobs.json
+          curl --fail --silent --show-error 'https://openapplybot-api.om-khalane-dev.workers.dev/api/filters' -o filters.json
+          python -c "import json; j=json.load(open('jobs.json')); f=json.load(open('filters.json')); assert isinstance(j.get('jobs'), list) and 'next_cursor' in j; assert all(k in f for k in ('locations','employment_types','work_modes','experience_levels')); print('REST search and filter endpoints respond correctly.')"
       - name: Check minimal Pages preview
         run: |
           curl --fail --silent --show-error https://ai-agent-preview.openapplybot.pages.dev/ -o preview.html
