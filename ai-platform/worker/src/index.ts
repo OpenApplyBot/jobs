@@ -179,8 +179,8 @@ async function searchJobs(env: Env, filters: SearchFilters) {
     where.push("is_internship = ?");
     bindings.push(filters.internship ? 1 : 0);
   }
-  if (filters.remote === true) {
-    where.push("lower(work_mode) LIKE ?");
+  if (filters.remote !== undefined) {
+    where.push(filters.remote ? "lower(work_mode) LIKE ?" : "lower(work_mode) NOT LIKE ?");
     bindings.push("%remote%");
   }
   addLike(where, bindings, "lower(employment_type)", filters.employment_type || "");
@@ -426,10 +426,20 @@ async function ingestBatch(request: Request, env: Env) {
 
 async function completeIngest(request: Request, env: Env) {
   if (!ingestTokenMatches(request, env.INGEST_TOKEN)) return error("Unauthorized", 401);
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > 8_192) return error("Request body is too large", 413);
+
+  let rawBody = "";
+  try {
+    rawBody = await request.text();
+  } catch {
+    return error("Expected a JSON request body");
+  }
+  if (rawBody.length > 8_192) return error("Request body is too large", 413);
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return error("Expected a JSON request body");
   }
