@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$BASH_SOURCE")/.." && pwd)"
-MODE="$1"
-if [[ -z "$MODE" ]]; then MODE="--preview"; fi
+MODE="--preview"
+if [[ "$#" -gt 0 ]]; then MODE="$1"; fi
 
 if [[ -z "$(printenv OPENAPPLYBOT_API_BASE || true)" ]]; then
   echo "Set OPENAPPLYBOT_API_BASE to the deployed HTTPS Worker URL first." >&2
