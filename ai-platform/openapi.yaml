@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: OpenApplyBot Jobs API
+  version: 0.1.0
+  description: Public, read-only search API for recently observed employer-direct jobs.
+servers:
+  - url: https://openapplybot-api.example.workers.dev
+    description: Replace with the deployed Cloudflare Worker URL.
+paths:
+  /health:
+    get:
+      summary: Check API and catalog status
+      operationId: getHealth
+      responses:
+        "200":
+          description: Worker is responding.
+  /api/jobs:
+    get:
+      summary: Search jobs
+      operationId: searchJobs
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 240 }
+        - name: location
+          in: query
+          description: Comma-separated location fragments.
+          schema: { type: string }
+        - name: skills
+          in: query
+          description: Comma-separated skill keywords.
+          schema: { type: string }
+        - name: internship
+          in: query
+          schema: { type: boolean }
+        - name: remote
+          in: query
+          schema: { type: boolean }
+        - name: employment_type
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: experience_level
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Matching jobs and a cursor for the next page.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSearchResponse"
+        "400":
+          description: Invalid filter or cursor.
+  /api/jobs/{id}:
+    get:
+      summary: Retrieve a job
+      operationId: getJob
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[a-f0-9]{24}$"
+      responses:
+        "200":
+          description: Job record.
+        "404":
+          description: Job is not in the active catalog.
+  /api/filters:
+    get:
+      summary: List available filter values
+      operationId: listJobFilters
+      responses:
+        "200":
+          description: Current locations, employment types, work modes, and experience levels.
+components:
+  schemas:
+    Job:
+      type: object
+      required: [id, title, apply_url, company, location, skills, is_internship, first_seen, last_seen]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        apply_url: { type: string, format: uri }
+        company: { type: string }
+        location: { type: string }
+        department: { type: string }
+        employment_type: { type: string }
+        work_mode: { type: string }
+        experience_level: { type: string }
+        skills:
+          type: array
+          items: { type: string }
+        is_internship: { type: boolean }
+        first_seen: { type: string, format: date-time }
+        last_seen: { type: string, format: date-time }
+        posted_at: { type: [string, "null"] }
+        metadata: { type: object }
+    JobSearchResponse:
+      type: object
+      required: [jobs, next_cursor]
+      properties:
+        jobs:
+          type: array
+          items: { $ref: "#/components/schemas/Job" }
+        next_cursor:
+          type: [string, "null"]
