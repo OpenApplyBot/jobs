@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "OpenApplyBot",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Search jobs",
+      "request": {
+        "method": "GET",
+        "url": "https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs?query=engineer&limit=3",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Get job by key",
+      "request": {
+        "method": "GET",
+        "url": "https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/get_job?key={{job_key}}",
+        "description": "Set job_key to a key from Search jobs.",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "job_key",
+      "value": ""
+    }
+  ]
+}
