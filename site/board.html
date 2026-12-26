@@ -58,6 +58,7 @@ const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=
 const q=$('#q'), loc=$('#loc'), type=$('select'), statusLine=$('strong')
 const initial=list.innerHTML, params=new URLSearchParams(location.search)
 let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
+if(/^[a-f0-9]{24}$/i.test(params.get('id')))detail=params.get('id')
 q.value=params.get('q')||''
 loc.value=params.get('location')||''
 if(['Remote','Hybrid','Internships'].includes(params.get('mode')))type.value=params.get('mode')
