@@ -68,27 +68,49 @@
   rest();
   canvas.dataset.ready = 'true';
   panel.dataset.reveal = 'hidden';
+  const atEnd = () => {
+    const root = document.scrollingElement || document.documentElement;
+    return root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+  };
+  let wasAtEnd = atEnd();
+  let pendingEnd = false;
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting && entry.intersectionRatio >= .18;
     panel.dataset.reveal = visible ? 'shown' : 'hidden';
-    if (!visible) rest();
-    else if (!started) {
+    if (!visible) { rest(); return; }
+    if (!started) {
       started = true;
       glow(520);
-    }
+    } else if (pendingEnd && atEnd()) glow();
+    pendingEnd = false;
   }, {threshold:[0,.18]}).observe(panel);
 
-  // Listen on the artwork only, including at the bottom of the document.
-  panel.addEventListener('wheel', e => {
-    if (e.deltaY && !e.ctrlKey) glow();
+  // A wheel or swipe at the limit may not dispatch another scroll event.
+  window.addEventListener('scroll', () => {
+    const end = atEnd();
+    if (end && !wasAtEnd) {
+      if (visible) glow();
+      else pendingEnd = true;
+    }
+    if (!end) pendingEnd = false;
+    wasAtEnd = end;
+  }, {passive:true});
+  window.addEventListener('wheel', e => {
+    if (!e.ctrlKey && e.deltaY && (panel.contains(e.target) || atEnd())) glow();
   }, {passive:true});
   let touchY;
-  panel.addEventListener('touchstart', e => {
+  window.addEventListener('touchstart', e => {
     touchY = e.touches[0].clientY;
   }, {passive:true});
-  panel.addEventListener('touchmove', e => {
-    if (e.touches.length === 1 && Math.abs(e.touches[0].clientY-touchY)>8) glow();
+  window.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && Math.abs(e.touches[0].clientY-touchY)>8 &&
+        (panel.contains(e.target) || atEnd())) glow();
   }, {passive:true});
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        e.target.closest?.('input, textarea, select, button, [contenteditable]')) return;
+    if (['End','PageDown','ArrowDown',' '].includes(e.key) && atEnd()) glow();
+  });
   motion.addEventListener('change',rest);
   document.addEventListener('visibilitychange',rest);
 })();
