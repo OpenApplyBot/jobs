@@ -109,7 +109,7 @@ def site_footer(compact=False):
         ("Discover", (("All jobs","/jobs/"),("Internships","/internships/"),("Remote jobs","/jobs/remote/"),("Companies","/companies/"),("Job collections","/explore/"))),
         ("Workspace", (("Saved jobs","/jobs/?saved=1"),("Application tracker","/tracker/"),("Preferences","/settings/"),("Early access","/sign-in/"))),
         ("Resources", (("Career tools","/tools/"),("Hiring insights","/insights/"),("Student resources","/students/"),("Alerts &amp; feeds","/alerts/"),("Open data","/data/"),("Job directory","/job-directory/"),("Unverified listings","/unverified/"))),
-        ("OpenApplyBot", (("About &amp; contact","/about/"),("Press &amp; brand kit","/press/"),("Demo","/demo/"),("GitHub ↗","https://github.com/OpenApplyBot/jobs"),("Sponsor us","mailto:openapplybot@gmail.com"),("RSS","/feed.xml"))),
+        ("OpenApplyBot", (("About &amp; contact","/about/"),("Press &amp; brand kit","/press/"),("GitHub ↗","https://github.com/OpenApplyBot/jobs"),("Sponsor us","mailto:openapplybot@gmail.com"),("RSS","/feed.xml"))),
     )
     columns="".join('<section class="footer-group"><h2>'+name+'</h2>'+"".join('<a href="'+e(url)+'">'+label+'</a>' for label,url in items)+'</section>' for name,items in groups)
     return '<footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="/">'+nav_brand+'</a><p>Discover opportunities. Apply directly with employers.</p></div>'+columns+'</div>'+legal+'</footer>'
