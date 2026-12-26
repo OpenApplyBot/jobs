@@ -43,22 +43,24 @@ a{grid-column:3;grid-row:1;padding:7px 9px;font-size:13px}
 h2{font-size:15px}h1{margin:18px 0 12px}
 }
 </style></head>
-<body><header><div><img src="/assets/brand/horizontal-primary.svg" alt="OpenApplyBot">Catalog · @DATE@</div></header>
+<body><header><div><a style="background:none;padding:0" href="/"><img src="/assets/brand/horizontal-primary.svg" alt="OpenApplyBot"></a>Catalog · @DATE@</div></header>
 <main><h1>Find jobs</h1>
 <form role="search">
-<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Job title, company or skill" placeholder="Job title, company or skill"></label>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Job title, company or skill" placeholder="Try “software engineer jobs in Pune”" maxlength="160"></label>
 <label><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="loc" type="search" aria-label="Location" placeholder="City or country"></label>
 <select aria-label="Job filter"><option>All jobs</option><option>Remote</option><option>Hybrid</option><option>Internships</option></select>
 <button>Search</button></form>
-<div class="bar"><strong role="status">@TOTAL@ jobs</strong><button id="clear" hidden>Clear filters</button></div>
+<p id="intent" hidden></p><div class="bar"><strong role="status">@TOTAL@ jobs</strong><button id="clear" hidden>Clear filters</button></div>
 <section>@ROWS@</section><button id="more">Show more jobs</button></main>
 <script>
+@PARSER@
 const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=$('#clear')
 const q=$('#q'), loc=$('#loc'), type=$('select'), statusLine=$('strong')
 const initial=list.innerHTML, params=new URLSearchParams(location.search)
 let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
 q.value=params.get('q')||''
 loc.value=params.get('location')||''
+if(['Remote','Hybrid','Internships'].includes(params.get('mode')))type.value=params.get('mode')
 if(location.pathname.includes('/internships'))type.value='Internships'
 const seed=new Set([...list.children].map(el=>el.dataset.id))
 const data=[], loaded=new Set()
@@ -75,8 +77,10 @@ function card(j){
  return el
 }
 function render(){
- const words=lower(q.value).split(/\s+/), place=lower(loc.value), mode=type.value
- const filtered=!!(detail||words[0]||place||type.selectedIndex)
+ const intent=compileSearch(q.value), place=lower(loc.value), mode=type.value
+ const filtered=!!(detail||q.value.trim()||place||type.selectedIndex)
+ $('#intent').hidden=!intent.labels.length
+ $('#intent').textContent='Searching for '+intent.labels.join(' · ')
  clear.hidden=!filtered
  if(!filtered&&limit===18){
    if(!list.firstElementChild?.dataset.id||list.children.length!==18)list.innerHTML=initial
@@ -85,7 +89,7 @@ function render(){
    return
  }
  const matches=data.filter(j=>detail?j.id===detail:
-   (!place||j.where.includes(place))&&words.every(w=>j.text.includes(w))&&
+   (!place||j.where.includes(place))&&intent.test(j)&&
    (mode==='All jobs'||(mode==='Internships'?j.is_internship:j.work_mode===mode)))
  if(!filtered){
    if(list.firstElementChild?.dataset.id===undefined)list.innerHTML=initial
@@ -144,7 +148,11 @@ function search(){
  clearTimeout(timer)
  detail=null
  limit=18
- history.replaceState(null,'','/jobs/')
+ const args=new URLSearchParams()
+ if(q.value)args.set('q',q.value)
+ if(loc.value)args.set('location',loc.value)
+ if(type.selectedIndex)args.set('mode',type.value)
+ history.replaceState(null,'','/jobs/'+(args.size?'?'+args:''))
  load()
  render()
 }
@@ -155,3 +163,4 @@ clear.onclick=()=>{$('form').reset();search()}
 more.onclick=()=>{limit+=18;load();render()}
 if(detail||q.value||loc.value||type.selectedIndex)load()
 </script></body></html>
+
