@@ -13,6 +13,18 @@ if any(out.iterdir()):
     raise SystemExit('Use an empty output directory')
 index = max((dist/'immutable/data').glob('index.*.json'), key=lambda p:p.stat().st_mtime)
 meta = json.loads(index.read_text())
+if not meta.get('files') or not meta.get('count'):
+    raise SystemExit('Refusing to publish an empty jobs catalog')
+if len(set(meta['files'])) != len(meta['files']):
+    raise SystemExit('Duplicate job shard in catalog')
+total = 0
+for shard in meta['files']:
+    rows = json.loads((dist / shard.lstrip('/')).read_text())
+    if not isinstance(rows, list) or not rows:
+        raise SystemExit(f'Invalid or empty job shard {shard}')
+    total += len(rows)
+if total != meta['count']:
+    raise SystemExit(f'Expected {meta["count"]} jobs, found {total}')
 index_url = '/' + index.relative_to(dist).as_posix()
 
 def copy(path):
