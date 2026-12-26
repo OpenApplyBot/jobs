@@ -38,16 +38,34 @@ def apply_footer(directory, worker):
     # The worker embeds HTML inside a JS template literal.
     require("`" not in footer and "${" not in footer, "Unsafe footer template")
     old = re.compile(r'<div class="oab-bottom" role="contentinfo">.*?</svg></div>', re.S)
+    identity = site / "identity"
+    shutil.copytree(identity, directory / "identity", ignore=shutil.ignore_patterns("head.html"))
+    shutil.copyfile(identity / "favicon.ico", directory / "favicon.ico")
+    legacy = directory / "assets/brand/app-icon-violet.png"
+    legacy.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(identity / "icon-192.png", legacy)
+    head = (identity / "head.html").read_text()
+    logo = '<img alt="" src="/identity/icon-192.png" width="26" height="26">'
+
+    def brand(markup):
+        markup = re.sub(r'<meta [^>]*name="twitter:card"[^>]*>', "", markup)
+        markup = markup.replace("</head>", head + "</head>", 1)
+        markup = markup.replace("<i></i>OpenApplyBot", logo + "OpenApplyBot")
+        markup = markup.replace("/assets/brand/app-icon-violet.png", "/identity/icon-192.png")
+        markup = markup.replace('"@type": "Organization", "name": "OpenApplyBot"',
+                                '"@type": "Organization", "logo": "https://openapplybot.pages.dev/identity/spiral.png", "name": "OpenApplyBot"')
+        return re.sub(r'<svg [^>]*>\s*<rect class="brand-bar brand-bar-1".*?</svg>', logo, markup, flags=re.S)
+
     for page in directory.rglob("*.html"):
         updated, count = old.subn(lambda _: footer, page.read_text())
         require(count == 1, f"Unexpected footer count in {page}")
-        page.write_text(updated)
+        page.write_text(brand(updated))
     worker, count = old.subn(lambda _: footer, worker)
     require(count == 1, "Missing job footer")
     shutil.copyfile(site / "footer-v1.js", directory / "footer-v1.js")
     with (directory / "styles/site-v2.css").open("a") as css:
         css.write("\n" + (site / "footer.css").read_text())
-    return worker
+    return brand(worker)
 
 
 def build():
@@ -92,3 +110,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+

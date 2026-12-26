@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const canvas = document.querySelector('#oab-foot canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -7,7 +7,19 @@
   const mask = document.createElement('canvas');
   mask.width = 180; mask.height = 26;
   const pen = mask.getContext('2d');
-  pen.fillRect(2,2,21,5); pen.fillRect(0,10,27,5); pen.fillRect(2,18,16,5);
+  const logo = document.querySelector('#oab-foot .ft-brand img');
+  try { await logo.decode(); } catch { return; }
+  function spiral(color) {
+    const stamp = document.createElement('canvas');
+    stamp.width = stamp.height = 300;
+    const brush = stamp.getContext('2d');
+    brush.drawImage(logo,0,0,300,300);
+    brush.globalCompositeOperation = 'source-in';
+    brush.fillStyle = color;
+    brush.fillRect(0,0,300,300);
+    return stamp;
+  }
+  const activeLogo = spiral('#b90538');
   pen.font = 'bold 25px Arial, sans-serif';
   pen.letterSpacing = '-1px';
   const label = 'openapply.bot';
@@ -31,6 +43,7 @@
   gray.width = canvas.width;
   gray.height = canvas.height;
   const base = gray.getContext('2d');
+  base.drawImage(spiral('#d5d2d3'),0,6);
   base.fillStyle = '#d5d2d3';
   for (const [x,y,size] of dots) base.fillRect(x,y,size,size);
 
@@ -53,6 +66,8 @@
         const fade = Math.min(1,(2850-t)/800);
         ctx.globalAlpha = 1;
         ctx.drawImage(gray,0,0);
+        ctx.globalAlpha = Math.min(1,t/260)*fade;
+        ctx.drawImage(activeLogo,0,6);
         ctx.fillStyle = ink;
         for (const [x,y,size,lag] of dots) {
           if (t < lag) continue;

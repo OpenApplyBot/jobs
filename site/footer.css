@@ -6,7 +6,6 @@
 #oab-foot a:hover{color:#b90538;text-decoration:underline;text-underline-offset:4px}
 #oab-foot a:focus-visible{outline:2px solid #b90538;outline-offset:4px}
 #oab-foot .ft-brand{font-weight:700;letter-spacing:-.55px;font-size:18px}
-#oab-foot .ft-brand svg{color:#b90538;width:21px;height:17px}
 #oab-foot .ft-intro p{font:inherit;max-width:270px;margin:12px 0 0;color:#65565d}
 #oab-foot strong{font:inherit;color:#65565d;margin-bottom:7px}
 #oab-foot .ft-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(42px,5vw,80px) 0 34px;color:#65565d;font-size:13px}
@@ -17,8 +16,10 @@
 #oab-foot canvas:not([data-ready])+span{display:block;color:#b90538;font:bold min(12vw,180px)/1 Arial,sans-serif;letter-spacing:-.065em;text-align:center}
 @media(max-width:950px){#oab-foot .ft-grid{grid-template-columns:repeat(4,1fr)}#oab-foot .ft-intro{grid-column:1/-1;margin-bottom:12px}#oab-foot .ft-intro p{max-width:100%}}
 @media(max-width:660px){#oab-foot .ft-grid{grid-template-columns:repeat(2,1fr);gap:30px 14px}#oab-foot{font-size:15px}#oab-foot .ft-bottom{font-size:12px;padding-bottom:24px}}
-#oab-foot .ft-brand svg path{fill:url(#ft-brand-ink)}
 #oab-foot .ft-art[data-reveal]{opacity:0;transform:translateY(14px);transition:opacity .42s ease,transform .5s ease}
 #oab-foot .ft-art[data-reveal="shown"]{opacity:1;transform:none}
 #oab-foot canvas{filter:drop-shadow(0 0 10px rgb(220 44 79 / var(--glow,0)))}
 @media(prefers-reduced-motion:reduce){#oab-foot .ft-art[data-reveal]{transition:none;transform:none}}
+
+.oab-top .oab-logo img,#oab-foot .ft-brand img,#hub-card .brand-mark img{display:block;flex:none;width:26px;height:26px;object-fit:contain;border:0;background:transparent;border-radius:0}
+@media(max-width:480px){.oab-top .oab-logo img{width:22px;height:22px}}
