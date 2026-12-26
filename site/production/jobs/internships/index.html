@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9fa;color:#181b30;font:15px/1.5 system-ui,sans-serif}
+main,header>div{width:min(1080px,92%);margin:auto}
+header{background:white;border-bottom:1px solid #e6e8ee}
+header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:70px;font-size:13px;color:#61677b}
+header img{width:166px;max-height:46px}
+h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px;margin:30px 0 17px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+label{display:flex;align-items:center;gap:10px;min-width:0}
+label,button{background:white;border:1px solid #d9dce7;border-radius:10px;padding:13px 16px;font:inherit;color:inherit}
+input{border:0;outline:none;width:100%;font:inherit;color:inherit;background:none;min-width:0}
+svg{width:20px;height:20px;flex:none;stroke:#74788f;fill:none;stroke-width:1.8}
+button{cursor:pointer}
+label:focus-within,:focus-visible{outline:3px solid #ffb6c5}
+button{background:#b90538;color:white;border-color:transparent;font-weight:600}
+button:hover{background:#92052b}
+.bar{margin:23px 0 11px;color:#596079;font-size:14px}
+#clear{color:#b90538;background:none;padding:3px}
+section{background:white;border:1px solid #e2e4ed;border-radius:16px;overflow:hidden}
+article{display:grid;grid-template-columns:46px minmax(0,1.55fr) minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 24px;overflow-wrap:anywhere}
+article+article{border-top:1px solid #eceef4}
+article:hover{background:#fafaff}
+article img{object-fit:contain;border-radius:9px}
+h2{font-size:17px;line-height:1.35;letter-spacing:-.3px;margin:0 0 4px}
+span,.location{color:#606780;font-size:14px}
+a{color:#b90538;font-weight:600;text-decoration:none;background:#fff0f3;border-radius:9px;padding:10px 16px;white-space:nowrap}
+a:hover{background:#ffd9e2}
+#more{display:block;margin:22px auto}
+[hidden]{display:none!important}
+main{padding-bottom:50px}
+@media(max-width:740px){
+form{gap:6px}label{padding:12px 9px}input{font-size:16px}button{padding:12px}
+header img{width:135px}header>div{font-size:11px;height:58px}
+article{grid-template-columns:32px minmax(0,1fr) auto;padding:16px 12px;gap:5px 11px}
+article img{width:30px;height:30px;align-self:start}
+.location{grid-column:2/4;font-size:13px}
+a{grid-column:3;grid-row:1;padding:7px 9px;font-size:13px}
+h2{font-size:15px}h1{margin:18px 0 12px}
+}
+.help,#intent{font-size:14px;color:#565e78;margin:10px 0}#intent{font-weight:600;color:#5137bd}form label{padding-block:16px} header a{display:flex;align-items:center;gap:7px;font-size:18px;color:#211a1b}header a svg{stroke:none;width:23px;height:23px}button,article a{border-radius:30px}</style><title>Browse internships by company and location | OpenApplyBot</title><link href="https://openapplybot.pages.dev/jobs/internships/" rel="canonical"/><meta content="Explore internships and apply directly through employer career sites." name="description"/><meta content="Browse internships by company and location | OpenApplyBot" property="og:title"/><meta content="Explore internships and apply directly through employer career sites." property="og:description"/><meta content="https://openapplybot.pages.dev/jobs/internships/" property="og:url"/><meta content="website" property="og:type"/><meta content="summary" name="twitter:card"/><link href="/styles/site-v2.css" rel="stylesheet"/></head>
+<body class="inside board"><div class="oab-top" id="site-top" role="banner"><div><a class="oab-logo" href="/"><i></i>OpenApplyBot</a><div aria-label="Primary" role="navigation"><a href="/jobs/companies/">Companies</a><a href="/#coverage">Coverage</a><a href="/setup/">MCP Setup</a></div><a class="oab-btn" href="/jobs/">Browse jobs  ↗</a></div></div>
+<main><h1>Find internships</h1>
+<form role="search">
+<label><svg viewbox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input aria-label="Describe the job you want" id="q" maxlength="160" placeholder="Try “Remote jobs in India”" type="search"/></label>
+<button>Search</button></form>
+<p class="help">Describe a role, location, company or work arrangement in one sentence.</p><p hidden="" id="intent"></p><div class="bar"><strong role="status">3,346 internships</strong><button hidden="" id="clear">Clear search</button></div>
+<section><article data-id="06188ed296fb868d516d7963"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/06188ed296fb868d516d7963/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Cost Engineering Analyst Internship (Maranello)</h2></a><span>Ferrari N.V.</span></div><div class="location">Maranello, IT</div><a href="https://jobs.ferrari.com/job/Maranello-Cost-Engineering-Analyst-Internship-%28Maranello%29/1378862055/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="0671a7aa85725cd619c3232f"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/0671a7aa85725cd619c3232f/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Manufacturing Engineering Intern - Summer 2027</h2></a><span>RHI Magnesita</span></div><div class="location">York, PA, US, 17408</div><a href="https://careers.rhimagnesita.com/job/York-Manufacturing-Engineering-Intern-Summer-2027-PA-17408/1373627757/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="06963f2532065b259b06f430"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/06963f2532065b259b06f430/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Digital Transformation &amp; Business Analyst Internship - Q&amp;FS</h2></a><span>Barilla Group</span></div><div class="location">Parma</div><a href="https://jobs.barillagroup.com/job/Parma-Digital-Transformation-&amp;-Business-Analyst-Internship-Q&amp;FS-Parm-Parma/1461426833/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="0c129edcf74320dadfeec45e"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/0c129edcf74320dadfeec45e/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Internship R&amp;D - Modelling Damage Mechanisms in Recycled Aluminium Alloys</h2></a><span>Constellium SE</span></div><div class="location">Voreppe, FR, 38341</div><a href="https://jobs.constellium.com/job/Voreppe-Internship-R&amp;D-Modelling-Damage-Mechanisms-in-Recycled-Aluminium-Alloys-38341/1442703533/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="14686653003d04599d68a561"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/14686653003d04599d68a561/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>P&amp;C Engineering Intern</h2></a><span>NXG Career Portal</span></div><div class="location">Sarriguren, ES, 31621</div><a href="https://jobs.nordex-online.com/job/Sarriguren-P&amp;C-Engineering-Intern-%28mfd%29-31621/1461362333/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="2268071865d243b791dbec93"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/2268071865d243b791dbec93/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Internship Programme</h2></a><span>Inchcape</span></div><div class="location">CO</div><a href="https://careers.inchcape.com/job/Internship-Programme/1376031457/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="2fd44a8a3eb2e7859e09d9f7"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/2fd44a8a3eb2e7859e09d9f7/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Trade Marketing OOH Intern</h2></a><span>Bonduelle</span></div><div class="location">San Paolo d'Argon Bergamo, BG, IT, 24060</div><a href="https://jobs.bonduelle.com/job/San-Paolo-d&amp;apos;Argon-Bergamo-Trade-Marketing-OOH-Intern-BG-24060/1417386333/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="32e19c4fb885c905cb1c3da3"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/32e19c4fb885c905cb1c3da3/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Foreign Internship Dual Education in China or India</h2></a><span>Endress+Hauser</span></div><div class="location">Maulburg, DE, 79689</div><a href="https://careers.endress.com/other-countries-regions/job/Maulburg-Auslandspraktikum-Duale-Bildung-in-China-oder-Indien-79689/1442650533/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="4134bbb220867b00764c00a8"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/4134bbb220867b00764c00a8/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Marketing Intern</h2></a><span>Coty</span></div><div class="location">Amsterdam, NH, NL, 1082VA</div><a href="https://careers.coty.com/job/Amsterdam-Marketing-Intern-NH-1082VA/1461459733/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="4162972433aae346992644ae"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/4162972433aae346992644ae/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Marketing Prestige intern - Burberry, Kylie and Lancster</h2></a><span>Coty</span></div><div class="location">Amsterdam, NH, NL, 1082VA</div><a href="https://careers.coty.com/job/Amsterdam-Marketing-Prestige-intern-Burberry%2C-Kylie-and-Lancster-NH-1082VA/1461506833/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="45763521d333fff5bdf32864"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/45763521d333fff5bdf32864/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>The engineering stage (a) – Internship</h2></a><span>Schott AG</span></div><div class="location">Itupeva, SP, BR</div><a href="https://join.schott.com/job/Itupeva-Estagi%C3%A1rio%28a%29-engenharia-%28mwd%29-SP/1407167633/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="46710dc1ffb412c6366d5f86"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/46710dc1ffb412c6366d5f86/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Practicing in Payment Processing &amp; Investigation – Internship</h2></a><span>Landesbank Baden-Württemberg</span></div><div class="location">Stuttgart, DE, 70173</div><a href="https://karriere.lbbw.de/job/Stuttgart-Praktikant-%28mwd%29-im-Bereich-Payment-Processing-&amp;-Investigation-70173/1461376333/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="4e480bedf5b3185bddff9af4"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/4e480bedf5b3185bddff9af4/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Construction Intern - Field</h2></a><span>Black &amp; Veatch Family of Companies</span></div><div class="location">Field Assignment, KS, US</div><a href="https://careers.bv.com/job/Field-Assignment-Construction-Intern-Field-KS/1434033033/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="4f2ba9379f24ca51a04692a3"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/4f2ba9379f24ca51a04692a3/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>STAGE (6 MEMBERS) - Stageary continuous improvement of robotic welding (Bac+5) – Internship</h2></a><span>Alstom</span></div><div class="location">Le Creusot, I, FR</div><a href="https://jobsearch.alstom.com/job/Le-Creusot-STAGE-%286-MOIS%29-Stagiaire-am%C3%A9lioration-continue-soudage-robotis%C3%A9-%28FH%29-%28Bac%2B5%29-I/1442707433/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="538ca1f37cd1b36f85b85e98"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/538ca1f37cd1b36f85b85e98/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Retail Sales Internship for School Students</h2></a><span>ALDI SÜD</span></div><div class="location">Gemünden am Main, BY, DE, 97737</div><a href="https://jobs.aldi-sued.de/Karriere/job/Gem%C3%BCnden-am-Main-Praktikum-Sch%C3%BCler-Verkauf-%28mwd%29-BY-97737/1432300033/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="65be30ca0a7ed9c2540dc0db"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/65be30ca0a7ed9c2540dc0db/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Internship R&amp;D - Modelling and Optimization of Aluminium Alloy Recycling</h2></a><span>Constellium SE</span></div><div class="location">Voreppe, FR, 38341</div><a href="https://jobs.constellium.com/job/Voreppe-Internship-R&amp;D-Modelling-and-Optimization-of-Aluminium-Alloy-Recycling-38341/1442920533/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="65e80d0da32121751496edbf"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/65e80d0da32121751496edbf/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Student Intern, Process and Applications (SCM)</h2></a><span>Celestica</span></div><div class="location">Toronto, ON, CA</div><a href="https://careers.celestica.com/job/Toronto-Student-Intern%2C-Process-and-Applications-%28SCM%29-ON/1452625733/" rel="noopener noreferrer">Apply ↗</a></article><article data-id="6c2cd3be3b10960e344c5210"><img alt="" height="38" src="/assets/brand/app-icon-violet.png" width="38"/><div><a href="/jobs/6c2cd3be3b10960e344c5210/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>E-Commerce Commercial Intern</h2></a><span>Coty</span></div><div class="location">Amsterdam, NH, NL, 1028VA</div><a href="https://careers.coty.com/job/Amsterdam-E-Commerce-Commercial-Intern-NH-1028VA/1461507333/" rel="noopener noreferrer">Apply ↗</a></article></section><button id="more">Show more jobs</button><p><a href="/jobs/companies/">Browse all companies</a> <a href="/jobs/">All jobs</a></p></main><div class="oab-bottom" role="contentinfo"><div><div><a class="oab-logo" href="/"><i></i>OpenApplyBot</a><p>Job listings for people and AI assistants.</p></div><div><b>Find work</b><a href="/jobs/">All jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/?q=Remote+jobs">Remote jobs</a></div><div><b>Developers</b><a href="/setup/">Setup guide</a><a href="/setup/#rest">REST API</a><a href="/#compatibility">MCP connection</a></div><div><b>Explore</b><a href="/jobs/companies/">Companies</a><a href="/#coverage">Coverage</a><a href="/#global-coverage">Locations</a></div></div><div class="oab-end">© 2026 OpenApplyBot<a href="#site-top">Back to top ↑</a></div><svg aria-label="openapply.bot" class="w-full h-auto" role="img" viewbox="0 0 1200 170">
+<defs>
+<lineargradient id="wordmarkGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#B90538"></stop>
+<stop offset="55%" stop-color="#DC2C4F"></stop>
+<stop offset="100%" stop-color="#D97722"></stop>
+</lineargradient>
+<pattern height="8" id="pixelGrid" patternunits="userSpaceOnUse" width="8">
+<rect fill="white" height="6" width="6" x="0" y="0"></rect>
+</pattern>
+<mask id="pixelMask">
+<rect fill="url(#pixelGrid)" height="170" width="1200"></rect>
+</mask>
+</defs>
+<text fill="url(#wordmarkGrad)" font-family="Spline Sans, sans-serif" font-size="156" font-weight="700" letter-spacing="-3" mask="url(#pixelMask)" x="0" y="142">openapply.bot</text>
+</svg></div>
+<script>
+// Compile common job-search phrases once per query, shared by Pages and the Worker.
+function compileSearch(input=''){
+ const norm=s=>String(s||'').toLowerCase().replace(/\b(?:bengaluru|banglore)\b/g,'bangalore').replace(/\b(?:gurugram)\b/g,'gurgaon').replace(/\b(back|front|full)[ -](end|stack)\b/g,'$1$2')
+ const rules=[], labels=[]
+ let q=norm(input).replace(/\b(engineer|developer|designer|analyst|manager)s\b/g,'$1').replace(/[?,!]/g,' ').replace(/\b(work from home|wfh|remotely)\b/g,'remote')
+ function take(pattern,label,match){
+   if(pattern.test(q)){
+     q=q.replace(pattern,' ')
+     labels.push(label)
+     rules.push(match)
+   }
+ }
+ take(/\b(?:excluding|except|no|not) (?:senior|sr)\b/g,'Exclude senior',j=>!/(^|\W)(sr|senior|staff|principal|lead)\b/i.test(j.title+' '+j.level))
+ take(/\b(?:internships?|interns?)\b/g,'Internship',j=>j.is_internship||/\bintern(ship)?\b/i.test(j.title))
+ take(/\b(?:entry[ -]level|freshers?|junior|new grads?|new graduates?)\b/g,'Entry level',j=>/\b(entry|junior|graduate|new grad|fresher|jr)\b/i.test(j.level+' '+j.title))
+ const modes=q.match(/\b(remote|hybrid|on[ -]?site)\b/g)||[]
+ if(modes.length){
+   const clean=x=>norm(x).replace(/[ -]/g,'')
+   const accepted=modes.map(clean)
+   take(/\b(remote|hybrid|on[ -]?site)\b(?:\s+or\s+(remote|hybrid|on[ -]?site)\b)?/g,modes.join(' or '),j=>accepted.includes(clean(j.work_mode)))
+ }
+ take(/\b(?:full[ -]time)\b/g,'Full-time',j=>/full[ -]?time/i.test(j.employment_type))
+ take(/\b(?:part[ -]time)\b/g,'Part-time',j=>/part[ -]?time/i.test(j.employment_type))
+ take(/\b(?:senior|sr)\b/g,'Senior',j=>/\b(sr|senior)\b/i.test(j.title+' '+j.level))
+ q=q.replace(/\b(?:i'm|i am|i’d like|i'd like|based out of|based in|located in)\b/g,v=>v.endsWith('in')||v.endsWith('of')?'in':' ')
+ q=q.replace(/\b(?:with|using|requiring|for)\s+([^]+)$/g,(all,tail)=>/\b(?:in|near|at)\s+/.test(q.slice(0,q.indexOf(all)))?' | '+tail:all)
+ q=q.replace(/\b(?:find|show|give|list|please|me|i|want|looking|search|for|open|available|jobs?|roles?|positions?|opportunities|openings?|as|an?|the|with|using|and|only|that|are|can|you|work)\b/g,' ').replace(/\s+/g,' ').trim()
+ q=q.replace(/\s*\|\s*$/,'')
+ q=q.replace(/\b(in|near|based in|at|from) (.+?)(?= (?:in|near|at|from|\|) |$)/g,(_,prep,value)=>{
+   const choices=value.trim().split(/ or /)
+   const company=prep==='at'
+   labels.push(value.trim())
+   rules.push(j=>choices.some(v=>{
+     if(company)return norm(j.company).includes(v)
+     const location=norm(j.location_search||j.location).replace(/[^a-z0-9\u0080-\uffff]+/g,' ')
+     return (' '+location+' ').includes(' '+v.replace(/[-.]/g,' ')+' ')
+   }))
+   return ' '
+ })
+ q=q.replace(/\|/g,' ').replace(/\s+/g,' ').trim()
+ const groups=q.trim().split(/\s+or\s+/).map(part=>part.split(/\s+/).filter(Boolean))
+ if(q.trim())labels.unshift(q.trim())
+ return {labels,test(j){
+   if(!rules.every(fn=>fn(j)))return false
+   const text=norm(j.text||[j.title,j.company,j.department,j.employment_type,...(j.skills||[])].join(' '))
+   return groups.some(group=>group.every(w=>{
+     if(w==='swe'||w==='sde')return /software (development )?(engineer|developer)|\bs[wd]e\b/.test(text)
+     if(w==='developer'||w==='engineer')return /developer|engineer/.test(text)
+     return text.includes(w)||norm(j.location_search||j.location).includes(w)
+   }))
+ }}
+}
+
+const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=$('#clear')
+const q=$('#q'), statusLine=$('strong')
+const initial=list.innerHTML, params=new URLSearchParams(location.search)
+let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
+if(/^[a-f0-9]{24}$/i.test(params.get('id')))detail=params.get('id')
+q.value=params.get('q')||''
+const legacyMode=location.pathname.includes('/internships')?'Internships':params.get('mode')
+if(['Remote','Hybrid','Internships'].includes(legacyMode))q.value=(legacyMode+' '+q.value).trim()
+if(params.get('location'))q.value=(q.value+' in '+params.get('location')).trim()
+const seed=new Set([...list.children].map(el=>el.dataset.id))
+const data=[], loaded=new Set()
+let index,running=false,limit=18,timer
+const lower=s=>String(s||'').toLowerCase().trim()
+function card(j){
+ const el=document.createElement('article')
+ el.innerHTML='<img alt="" width="38" height="38"><div><h2></h2><span></span></div><div class="location"></div><a target="_blank" rel="noopener noreferrer">Apply ↗</a>'
+ el.querySelector('img').src=j.favicon_url||'/assets/brand/app-icon-violet.png'
+ el.querySelector('h2').textContent=j.title
+ el.querySelector('span').textContent=[j.company,j.work_mode!=='Unknown'&&j.work_mode,j.employment_type,j.compensation].filter(Boolean).join(' · ')
+ el.querySelector('.location').textContent=j.location
+ el.querySelector('a').href=j.url
+ return el
+}
+function render(){
+ const intent=compileSearch(q.value)
+ const filtered=!!(detail||q.value.trim())
+ $('.help').hidden=filtered
+ $('#intent').hidden=!intent.labels.length
+ $('#intent').textContent='Matching '+intent.labels.join(' · ')
+ clear.hidden=!filtered
+ if(!filtered&&limit===18){
+   if(!list.firstElementChild?.dataset.id||list.children.length!==18)list.innerHTML=initial
+   statusLine.textContent='87,555 jobs'
+   more.hidden=false
+   return
+ }
+ const matches=data.filter(j=>detail?j.id===detail:
+   intent.test(j))
+ if(!filtered){
+   if(list.firstElementChild?.dataset.id===undefined)list.innerHTML=initial
+   while(list.children.length>18)list.lastElementChild.remove()
+   list.append(...matches.filter(j=>!seed.has(j.id)).slice(0,limit-18).map(card))
+   more.hidden=limit>=index?.count
+   statusLine.textContent='87,555 jobs'
+   return
+ }
+ const pending=!index||loaded.size<index.files.length
+ const n=matches.length
+ statusLine.textContent=(n?n.toLocaleString()+' job'+(n===1?'':'s'):'')+
+   (pending?(n?' · Searching…':'Searching jobs…'):n?'':'No matches. Try a different title or location.')
+ if(n||!pending||filtered)list.replaceChildren(...matches.slice(0,limit).map(card))
+ more.hidden=n<=limit && (!pending||running)
+}
+async function get(url){
+ const r=await fetch(url)
+ if(!r.ok)throw Error()
+ return r.json()
+}
+async function load(){
+ if(running)return
+ running=true
+ render()
+ try{
+   index??=await get('/immutable/data/index.d813452cc82e56dc8922d47d.json')
+   const queue=index.files.filter(f=>!loaded.has(f))
+   async function consume(){
+     while(queue.length){
+       const file=queue.shift()
+       try{
+         const rows=await get(file)
+         for(const j of rows){
+           if(!/^https?:\/\//i.test(j.url))continue
+           j.where=lower(j.location_search||j.location)
+           j.text=lower([j.title,j.company,j.department,...(j.skills||[])].join(' '))
+           data.push(j)
+         }
+         loaded.add(file)
+         if(loaded.size%4===0||loaded.size===1)render()
+       }catch{}
+     }
+   }
+   await Promise.all(Array.from({length:5},consume))
+ }catch{}
+ running=false
+ render()
+ if(!index||loaded.size<index.files.length){
+   statusLine.textContent='Some jobs couldn’t load. Showing available results.'
+   more.hidden=false
+   more.textContent='Retry loading jobs'
+ }else more.textContent='Show more jobs'
+}
+function search(){
+ clearTimeout(timer)
+ detail=null
+ limit=18
+ const args=new URLSearchParams()
+ if(q.value)args.set('q',q.value)
+ history.replaceState(null,'','/jobs/'+(args.size?'?'+args:''))
+ load()
+ render()
+}
+$('form').onsubmit=e=>{e.preventDefault();search()}
+q.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,350)}
+
+clear.onclick=()=>{$('form').reset();search()}
+more.onclick=()=>{limit+=18;load();render()}
+if(detail||q.value)load()
+</script></body></html>

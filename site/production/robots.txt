@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /lookup/
+Sitemap: https://openapplybot.pages.dev/sitemap.xml

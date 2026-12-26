@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff9fa;color:#181b30;font:15px/1.5 system-ui,sans-serif}
+main,header>div{width:min(1080px,92%);margin:auto}
+header{background:white;border-bottom:1px solid #e6e8ee}
+header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:70px;font-size:13px;color:#61677b}
+header img{width:166px;max-height:46px}
+h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px;margin:30px 0 17px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+label{display:flex;align-items:center;gap:10px;min-width:0}
+label,button{background:white;border:1px solid #d9dce7;border-radius:10px;padding:13px 16px;font:inherit;color:inherit}
+input{border:0;outline:none;width:100%;font:inherit;color:inherit;background:none;min-width:0}
+svg{width:20px;height:20px;flex:none;stroke:#74788f;fill:none;stroke-width:1.8}
+button{cursor:pointer}
+label:focus-within,:focus-visible{outline:3px solid #ffb6c5}
+button{background:#b90538;color:white;border-color:transparent;font-weight:600}
+button:hover{background:#92052b}
+.bar{margin:23px 0 11px;color:#596079;font-size:14px}
+#clear{color:#b90538;background:none;padding:3px}
+section{background:white;border:1px solid #e2e4ed;border-radius:16px;overflow:hidden}
+article{display:grid;grid-template-columns:46px minmax(0,1.55fr) minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 24px;overflow-wrap:anywhere}
+article+article{border-top:1px solid #eceef4}
+article:hover{background:#fafaff}
+article img{object-fit:contain;border-radius:9px}
+h2{font-size:17px;line-height:1.35;letter-spacing:-.3px;margin:0 0 4px}
+span,.location{color:#606780;font-size:14px}
+a{color:#b90538;font-weight:600;text-decoration:none;background:#fff0f3;border-radius:9px;padding:10px 16px;white-space:nowrap}
+a:hover{background:#ffd9e2}
+#more{display:block;margin:22px auto}
+[hidden]{display:none!important}
+main{padding-bottom:50px}
+@media(max-width:740px){
+form{gap:6px}label{padding:12px 9px}input{font-size:16px}button{padding:12px}
+header img{width:135px}header>div{font-size:11px;height:58px}
+article{grid-template-columns:32px minmax(0,1fr) auto;padding:16px 12px;gap:5px 11px}
+article img{width:30px;height:30px;align-self:start}
+.location{grid-column:2/4;font-size:13px}
+a{grid-column:3;grid-row:1;padding:7px 9px;font-size:13px}
+h2{font-size:15px}h1{margin:18px 0 12px}
+}
+.help,#intent{font-size:14px;color:#565e78;margin:10px 0}#intent{font-weight:600;color:#5137bd}form label{padding-block:16px} header a{display:flex;align-items:center;gap:7px;font-size:18px;color:#211a1b}header a svg{stroke:none;width:23px;height:23px}button,article a{border-radius:30px}</style><title>Search jobs by role, company and location | OpenApplyBot</title><link href="https://openapplybot.pages.dev/jobs/" rel="canonical"/><meta content="Search English job listings across 646 employer names. Filter for remote work, internships, roles and locations in plain English." name="description"/><meta content="Search jobs by role, company and location | OpenApplyBot" property="og:title"/><meta content="Search English job listings across 646 employer names. Filter for remote work, internships, roles and locations in plain English." property="og:description"/><meta content="https://openapplybot.pages.dev/jobs/" property="og:url"/><meta content="website" property="og:type"/><meta content="summary" name="twitter:card"/><link href="/styles/site-v2.css" rel="stylesheet"/></head>
+<body class="inside board"><div class="oab-top" id="site-top" role="banner"><div><a class="oab-logo" href="/"><i></i>OpenApplyBot</a><div aria-label="Primary" role="navigation"><a href="/jobs/companies/">Companies</a><a href="/#coverage">Coverage</a><a href="/setup/">MCP Setup</a></div><a class="oab-btn" href="/jobs/">Browse jobs  ↗</a></div></div>
+<main><h1>Find jobs</h1>
+<form role="search">
+<label><svg viewbox="0 0 24 24"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input aria-label="Describe the job you want" id="q" maxlength="160" placeholder="Try “Remote jobs in India”" type="search"/></label>
+<button>Search</button></form>
+<p class="help">Describe a role, location, company or work arrangement in one sentence.</p><p hidden="" id="intent"></p><div class="bar"><strong role="status">87,555 jobs</strong><button hidden="" id="clear">Clear search</button></div>
+<section><article data-id="be7d02425ea6405e8266860c"><img alt="" height="38" src="/immutable/assets/company-icons/salesforce.com.84b29fbdfe323de33fc6ae90.png" width="38"/><div><a href="/jobs/be7d02425ea6405e8266860c/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Manager, Tableau</h2></a><span>Salesforce</span></div><div class="location">Taiwan - Remote</div><a href="https://salesforce.wd12.myworkdayjobs.com/External_Career_Site/job/Taiwan---Remote/Manager--Tableau_JR371573-1" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="414608490068402437d13e6d"><img alt="" height="38" src="/immutable/assets/company-icons/hpe.com.ac5e14034f1876cbc291a61f.png" width="38"/><div><a href="/jobs/414608490068402437d13e6d/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Key Account Manager - Vodafone Turkey</h2></a><span>HPE</span></div><div class="location">Istanbul, İstanbul, Turkey</div><a href="https://hpe.wd5.myworkdayjobs.com/Jobsathpe/job/Istanbul-stanbul-Turkey/Key-Account-Manager-Vodafone-Turkey-Service-Provider_1219116" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="ae219f0522c7f4a27bfd1863"><img alt="" height="38" src="/immutable/assets/company-icons/lilly.com.e308b213eaed921c56d3eeed.png" width="38"/><div><a href="/jobs/ae219f0522c7f4a27bfd1863/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Pharmaceutical Sales Representative – Neuroscience Division</h2></a><span>Eli Lilly</span></div><div class="location">Nanjing, China</div><a href="https://lilly.wd115.myworkdayjobs.com/LLY/job/China-Nan-Jing-/-_R-117539-1" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="b0044965a73006529d831250"><img alt="" height="38" src="/immutable/assets/company-icons/cisco.com.5e56bcc481154c15005a815a.png" width="38"/><div><a href="/jobs/b0044965a73006529d831250/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Software Engineer</h2></a><span>Cisco</span></div><div class="location">Armenia</div><a href="https://cisco.wd5.myworkdayjobs.com/Cisco_Careers/job/Armenia/Software-Engineer_2034829" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="fc65c54598d27b90d450417c"><img alt="" height="38" src="/immutable/assets/company-icons/bosch.com.02f49aedffccbb4ee472afb8.png" width="38"/><div><a href="/jobs/fc65c54598d27b90d450417c/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>JMP-AI Engineer</h2></a><span>Bosch</span></div><div class="location">wuxi, , China</div><a href="https://jobs.smartrecruiters.com/BoschGroup/744000169001559" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="f4c4f5e02496e3b5bda84cc8"><img alt="" height="38" src="/immutable/assets/company-icons/adobe.com.fa87850146818cafe71ec0a6.png" width="38"/><div><a href="/jobs/f4c4f5e02496e3b5bda84cc8/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Revenue Recognition Accountant</h2></a><span>Adobe</span></div><div class="location">Lehi</div><a href="https://adobe.wd5.myworkdayjobs.com/external_experienced/job/Lehi/Revenue-Recognition-Accountant_R174147" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="620229c3967202392581ff94"><img alt="" height="38" src="/immutable/assets/company-icons/snowflake.com.aa149e76f91fb7c9be86887e.png" width="38"/><div><a href="/jobs/620229c3967202392581ff94/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Enterprise Account Executive</h2></a><span>Snowflake</span></div><div class="location">JP-Tokyo</div><a href="https://jobs.ashbyhq.com/snowflake/7c2df064-0f9b-4ff8-b170-90ca2a0fd9db" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="9548a80d17020646eced4adb"><img alt="" height="38" src="/immutable/assets/company-icons/flexport.com.0e0d92916c1ad97806e9c3ec.png" width="38"/><div><a href="/jobs/9548a80d17020646eced4adb/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Senior Manager, Trucking Procurement</h2></a><span>Flexport</span></div><div class="location">Atlanta, Georgia, United States</div><a href="https://job-boards.greenhouse.io/flexport/jobs/8466481" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="80eccbdfe47bf915ccf23f60"><img alt="" height="38" src="/immutable/assets/company-icons/samsara.com.fb8aa49de3536595ccee8a7b.png" width="38"/><div><a href="/jobs/80eccbdfe47bf915ccf23f60/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Program Manager, Finance – Order-to-Cash Escalations</h2></a><span>Samsara</span></div><div class="location">Remote - UK</div><a href="https://www.samsara.com/company/careers/roles/8433718?gh_jid=8433718" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="439a3b86fbcef5c45434a1eb"><img alt="" height="38" src="/immutable/assets/company-icons/paytm.com.368c7a75c47a270e2adf8338.png" width="38"/><div><a href="/jobs/439a3b86fbcef5c45434a1eb/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Product Management - Product Manager | Experience :2 - 5 yrs</h2></a><span>Paytm</span></div><div class="location">Noida, Uttar Pradesh</div><a href="https://jobs.lever.co/paytm/54bf71dc-4496-4d3d-a6db-24d7e71f54b9" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="98a9f90e03dbccefe6d3da42"><img alt="" height="38" src="/immutable/assets/company-icons/openai.com.ec111bf5c92e7ad88a08546c.png" width="38"/><div><a href="/jobs/98a9f90e03dbccefe6d3da42/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Head of Strategic Buying Programs</h2></a><span>OpenAI</span></div><div class="location">San Francisco</div><a href="https://jobs.ashbyhq.com/openai/3b20d48a-a3a9-47cd-8f59-7a87d00e7e23" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="424183d5db3e6d8631652480"><img alt="" height="38" src="/immutable/assets/company-icons/monzo.com.db515a5fa0a20c3f103d511c.png" width="38"/><div><a href="/jobs/424183d5db3e6d8631652480/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Disputes Expert</h2></a><span>Monzo</span></div><div class="location">Remote (UK)</div><a href="https://job-boards.greenhouse.io/monzo/jobs/8405454" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="5a68c6409045b8e0d1f23bbf"><img alt="" height="38" src="/immutable/assets/company-icons/mongodb.com.a0f5bb87f3197f31386c819e.png" width="38"/><div><a href="/jobs/5a68c6409045b8e0d1f23bbf/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Field Marketing Manager</h2></a><span>MongoDB</span></div><div class="location">Gurugram</div><a href="https://www.mongodb.com/careers/job/?gh_jid=8507403" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="1db14ea6a1ceded73cc0aa89"><img alt="" height="38" src="/immutable/assets/company-icons/intercom.com.4dcbbb13e4f88989c47374cf.png" width="38"/><div><a href="/jobs/1db14ea6a1ceded73cc0aa89/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Staff Product Designer, Web Foundations</h2></a><span>Intercom</span></div><div class="location">Berlin, Germany; Dublin, Ireland; London, England</div><a href="https://job-boards.greenhouse.io/intercom/jobs/8509526" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="b8346e0c85eb7f95b59e87a2"><img alt="" height="38" src="/immutable/assets/company-icons/gitlab.com.e7d857c514df6a89c6a00be5.png" width="38"/><div><a href="/jobs/b8346e0c85eb7f95b59e87a2/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Strategic Pursuits Account Executive, DACH</h2></a><span>GitLab</span></div><div class="location">Remote, Germany</div><a href="https://job-boards.greenhouse.io/gitlab/jobs/8993714002" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="04b6c0a41aa66c380e9a0e5d"><img alt="" height="38" src="/immutable/assets/company-icons/expediagroup.com.3622c734c7418d47d3a4f9e0.png" width="38"/><div><a href="/jobs/04b6c0a41aa66c380e9a0e5d/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Senior Marketing Finance Manager</h2></a><span>Expedia Group</span></div><div class="location">Washington - Seattle Campus</div><a href="https://expedia.wd108.myworkdayjobs.com/search/job/Washington---Seattle-Campus/Senior-Marketing-Finance-Manager_R-111499" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="deffdc8d93e6db52cdf0603d"><img alt="" height="38" src="/immutable/assets/company-icons/deloitte.com.896e1c32ed60caa65b8c1970.png" width="38"/><div><a href="/jobs/deffdc8d93e6db52cdf0603d/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Manager, Fraud Risk Management, Investigations &amp; Litigation Support</h2></a><span>Deloitte</span></div><div class="location">Nairobi, Nairobi County, Kenya</div><a href="https://jobs.smartrecruiters.com/Deloitte6/744000168884449" rel="noopener noreferrer" target="_blank">Apply ↗</a></article><article data-id="29adb0f244b53740bd53006d"><img alt="" height="38" src="/immutable/assets/company-icons/databricks.com.011bb5d721c45d80be513a17.png" width="38"/><div><a href="/jobs/29adb0f244b53740bd53006d/" style="background:none;color:inherit;white-space:normal;padding:0"><h2>Workday Integration Developer</h2></a><span>Databricks</span></div><div class="location">Bengaluru, India</div><a href="https://databricks.com/company/careers/open-positions/job?gh_jid=8998855002" rel="noopener noreferrer" target="_blank">Apply ↗</a></article></section><button id="more">Show more jobs</button><p><a href="/jobs/companies/">Browse all companies</a> <a href="/jobs/internships/">Internships</a></p></main><div class="oab-bottom" role="contentinfo"><div><div><a class="oab-logo" href="/"><i></i>OpenApplyBot</a><p>Job listings for people and AI assistants.</p></div><div><b>Find work</b><a href="/jobs/">All jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/?q=Remote+jobs">Remote jobs</a></div><div><b>Developers</b><a href="/setup/">Setup guide</a><a href="/setup/#rest">REST API</a><a href="/#compatibility">MCP connection</a></div><div><b>Explore</b><a href="/jobs/companies/">Companies</a><a href="/#coverage">Coverage</a><a href="/#global-coverage">Locations</a></div></div><div class="oab-end">© 2026 OpenApplyBot<a href="#site-top">Back to top ↑</a></div><svg aria-label="openapply.bot" class="w-full h-auto" role="img" viewbox="0 0 1200 170">
+<defs>
+<lineargradient id="wordmarkGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#B90538"></stop>
+<stop offset="55%" stop-color="#DC2C4F"></stop>
+<stop offset="100%" stop-color="#D97722"></stop>
+</lineargradient>
+<pattern height="8" id="pixelGrid" patternunits="userSpaceOnUse" width="8">
+<rect fill="white" height="6" width="6" x="0" y="0"></rect>
+</pattern>
+<mask id="pixelMask">
+<rect fill="url(#pixelGrid)" height="170" width="1200"></rect>
+</mask>
+</defs>
+<text fill="url(#wordmarkGrad)" font-family="Spline Sans, sans-serif" font-size="156" font-weight="700" letter-spacing="-3" mask="url(#pixelMask)" x="0" y="142">openapply.bot</text>
+</svg></div>
+<script>
+// Compile common job-search phrases once per query, shared by Pages and the Worker.
+function compileSearch(input=''){
+ const norm=s=>String(s||'').toLowerCase().replace(/\b(?:bengaluru|banglore)\b/g,'bangalore').replace(/\b(?:gurugram)\b/g,'gurgaon').replace(/\b(back|front|full)[ -](end|stack)\b/g,'$1$2')
+ const rules=[], labels=[]
+ let q=norm(input).replace(/\b(engineer|developer|designer|analyst|manager)s\b/g,'$1').replace(/[?,!]/g,' ').replace(/\b(work from home|wfh|remotely)\b/g,'remote')
+ function take(pattern,label,match){
+   if(pattern.test(q)){
+     q=q.replace(pattern,' ')
+     labels.push(label)
+     rules.push(match)
+   }
+ }
+ take(/\b(?:excluding|except|no|not) (?:senior|sr)\b/g,'Exclude senior',j=>!/(^|\W)(sr|senior|staff|principal|lead)\b/i.test(j.title+' '+j.level))
+ take(/\b(?:internships?|interns?)\b/g,'Internship',j=>j.is_internship||/\bintern(ship)?\b/i.test(j.title))
+ take(/\b(?:entry[ -]level|freshers?|junior|new grads?|new graduates?)\b/g,'Entry level',j=>/\b(entry|junior|graduate|new grad|fresher|jr)\b/i.test(j.level+' '+j.title))
+ const modes=q.match(/\b(remote|hybrid|on[ -]?site)\b/g)||[]
+ if(modes.length){
+   const clean=x=>norm(x).replace(/[ -]/g,'')
+   const accepted=modes.map(clean)
+   take(/\b(remote|hybrid|on[ -]?site)\b(?:\s+or\s+(remote|hybrid|on[ -]?site)\b)?/g,modes.join(' or '),j=>accepted.includes(clean(j.work_mode)))
+ }
+ take(/\b(?:full[ -]time)\b/g,'Full-time',j=>/full[ -]?time/i.test(j.employment_type))
+ take(/\b(?:part[ -]time)\b/g,'Part-time',j=>/part[ -]?time/i.test(j.employment_type))
+ take(/\b(?:senior|sr)\b/g,'Senior',j=>/\b(sr|senior)\b/i.test(j.title+' '+j.level))
+ q=q.replace(/\b(?:i'm|i am|i’d like|i'd like|based out of|based in|located in)\b/g,v=>v.endsWith('in')||v.endsWith('of')?'in':' ')
+ q=q.replace(/\b(?:with|using|requiring|for)\s+([^]+)$/g,(all,tail)=>/\b(?:in|near|at)\s+/.test(q.slice(0,q.indexOf(all)))?' | '+tail:all)
+ q=q.replace(/\b(?:find|show|give|list|please|me|i|want|looking|search|for|open|available|jobs?|roles?|positions?|opportunities|openings?|as|an?|the|with|using|and|only|that|are|can|you|work)\b/g,' ').replace(/\s+/g,' ').trim()
+ q=q.replace(/\s*\|\s*$/,'')
+ q=q.replace(/\b(in|near|based in|at|from) (.+?)(?= (?:in|near|at|from|\|) |$)/g,(_,prep,value)=>{
+   const choices=value.trim().split(/ or /)
+   const company=prep==='at'
+   labels.push(value.trim())
+   rules.push(j=>choices.some(v=>{
+     if(company)return norm(j.company).includes(v)
+     const location=norm(j.location_search||j.location).replace(/[^a-z0-9\u0080-\uffff]+/g,' ')
+     return (' '+location+' ').includes(' '+v.replace(/[-.]/g,' ')+' ')
+   }))
+   return ' '
+ })
+ q=q.replace(/\|/g,' ').replace(/\s+/g,' ').trim()
+ const groups=q.trim().split(/\s+or\s+/).map(part=>part.split(/\s+/).filter(Boolean))
+ if(q.trim())labels.unshift(q.trim())
+ return {labels,test(j){
+   if(!rules.every(fn=>fn(j)))return false
+   const text=norm(j.text||[j.title,j.company,j.department,j.employment_type,...(j.skills||[])].join(' '))
+   return groups.some(group=>group.every(w=>{
+     if(w==='swe'||w==='sde')return /software (development )?(engineer|developer)|\bs[wd]e\b/.test(text)
+     if(w==='developer'||w==='engineer')return /developer|engineer/.test(text)
+     return text.includes(w)||norm(j.location_search||j.location).includes(w)
+   }))
+ }}
+}
+
+const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=$('#clear')
+const q=$('#q'), statusLine=$('strong')
+const initial=list.innerHTML, params=new URLSearchParams(location.search)
+let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
+if(/^[a-f0-9]{24}$/i.test(params.get('id')))detail=params.get('id')
+q.value=params.get('q')||''
+const legacyMode=location.pathname.includes('/internships')?'Internships':params.get('mode')
+if(['Remote','Hybrid','Internships'].includes(legacyMode))q.value=(legacyMode+' '+q.value).trim()
+if(params.get('location'))q.value=(q.value+' in '+params.get('location')).trim()
+const seed=new Set([...list.children].map(el=>el.dataset.id))
+const data=[], loaded=new Set()
+let index,running=false,limit=18,timer
+const lower=s=>String(s||'').toLowerCase().trim()
+function card(j){
+ const el=document.createElement('article')
+ el.innerHTML='<img alt="" width="38" height="38"><div><h2></h2><span></span></div><div class="location"></div><a target="_blank" rel="noopener noreferrer">Apply ↗</a>'
+ el.querySelector('img').src=j.favicon_url||'/assets/brand/app-icon-violet.png'
+ el.querySelector('h2').textContent=j.title
+ el.querySelector('span').textContent=[j.company,j.work_mode!=='Unknown'&&j.work_mode,j.employment_type,j.compensation].filter(Boolean).join(' · ')
+ el.querySelector('.location').textContent=j.location
+ el.querySelector('a').href=j.url
+ return el
+}
+function render(){
+ const intent=compileSearch(q.value)
+ const filtered=!!(detail||q.value.trim())
+ $('.help').hidden=filtered
+ $('#intent').hidden=!intent.labels.length
+ $('#intent').textContent='Matching '+intent.labels.join(' · ')
+ clear.hidden=!filtered
+ if(!filtered&&limit===18){
+   if(!list.firstElementChild?.dataset.id||list.children.length!==18)list.innerHTML=initial
+   statusLine.textContent='87,555 jobs'
+   more.hidden=false
+   return
+ }
+ const matches=data.filter(j=>detail?j.id===detail:
+   intent.test(j))
+ if(!filtered){
+   if(list.firstElementChild?.dataset.id===undefined)list.innerHTML=initial
+   while(list.children.length>18)list.lastElementChild.remove()
+   list.append(...matches.filter(j=>!seed.has(j.id)).slice(0,limit-18).map(card))
+   more.hidden=limit>=index?.count
+   statusLine.textContent='87,555 jobs'
+   return
+ }
+ const pending=!index||loaded.size<index.files.length
+ const n=matches.length
+ statusLine.textContent=(n?n.toLocaleString()+' job'+(n===1?'':'s'):'')+
+   (pending?(n?' · Searching…':'Searching jobs…'):n?'':'No matches. Try a different title or location.')
+ if(n||!pending||filtered)list.replaceChildren(...matches.slice(0,limit).map(card))
+ more.hidden=n<=limit && (!pending||running)
+}
+async function get(url){
+ const r=await fetch(url)
+ if(!r.ok)throw Error()
+ return r.json()
+}
+async function load(){
+ if(running)return
+ running=true
+ render()
+ try{
+   index??=await get('/immutable/data/index.d813452cc82e56dc8922d47d.json')
+   const queue=index.files.filter(f=>!loaded.has(f))
+   async function consume(){
+     while(queue.length){
+       const file=queue.shift()
+       try{
+         const rows=await get(file)
+         for(const j of rows){
+           if(!/^https?:\/\//i.test(j.url))continue
+           j.where=lower(j.location_search||j.location)
+           j.text=lower([j.title,j.company,j.department,...(j.skills||[])].join(' '))
+           data.push(j)
+         }
+         loaded.add(file)
+         if(loaded.size%4===0||loaded.size===1)render()
+       }catch{}
+     }
+   }
+   await Promise.all(Array.from({length:5},consume))
+ }catch{}
+ running=false
+ render()
+ if(!index||loaded.size<index.files.length){
+   statusLine.textContent='Some jobs couldn’t load. Showing available results.'
+   more.hidden=false
+   more.textContent='Retry loading jobs'
+ }else more.textContent='Show more jobs'
+}
+function search(){
+ clearTimeout(timer)
+ detail=null
+ limit=18
+ const args=new URLSearchParams()
+ if(q.value)args.set('q',q.value)
+ history.replaceState(null,'','/jobs/'+(args.size?'?'+args:''))
+ load()
+ render()
+}
+$('form').onsubmit=e=>{e.preventDefault();search()}
+q.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,350)}
+
+clear.onclick=()=>{$('form').reset();search()}
+more.onclick=()=>{limit+=18;load();render()}
+if(detail||q.value)load()
+</script></body></html>

@@ -450,6 +450,23 @@ write("_headers",'''/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 ''')
+# Preserve the published UI without rewriting its canonical links.
+production = SITE / "production"
+for target in ("index.html", "styles/site-v2.css", "setup/index.html",
+               "setup/openapplybot.postman_collection.json"):
+    source = SITE / "home.html" if target == "index.html" else production / target
+    dest = OUT / target
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.unlink(missing_ok=True)  # incremental builds may use hard links
+    shutil.copyfile(source, dest)
+
+# Never publish a legacy catalog over the active Pages Functions deployment.
+if os.getenv("CF_PAGES_BRANCH") == "main":
+    for target in ("jobs/index.html", "jobs/companies/index.html", "jobs/internships/index.html",
+                   "robots.txt", "sitemap.xml"):
+        if not (OUT / target).is_file() or (OUT / target).read_bytes() != (production / target).read_bytes():
+            raise SystemExit(f"Production differs at {target}. Restore the matching catalog and Functions before deploying.")
+
 files=[p for p in OUT.rglob("*") if p.is_file()]
 if len(files)>19000 or any(p.stat().st_size>24*1024*1024 for p in files):
     print("Static asset budget exceeded; do not deploy")
