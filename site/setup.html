@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<script>
+const jobPath=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/i)
+if(jobPath)location.replace('/jobs/?id='+jobPath[1])
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect OpenApplyBot · MCP and API setup</title>
+<meta name="description" content="Connect OpenApplyBot to ChatGPT, Claude, OpenClaw, Cursor, Hermes and other tools with field values and setup links.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#303033;--muted:#aaa9b0;--peach:#ff9367}
+body{margin:0;background:#141415;color:#faf9f6;font:16px/1.55 Arial,sans-serif}
+nav,section,footer{width:min(1120px,90%);margin:auto}
+nav,.row,.end,form,.snippet{display:flex;align-items:center;gap:22px}
+nav,.end{justify-content:space-between}
+nav{height:82px;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:var(--peach)}
+.brand{display:inline-flex;align-items:center;font-weight:700;letter-spacing:-.8px;font-size:21px;gap:10px}
+.brand:before{content:'';width:25px;height:23px;display:inline-block;background:linear-gradient(#ff427b,#ffbc41);mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);transform:skew(-16deg)}
+button,.btn{display:inline-block;padding:11px 18px;border-radius:11px;border:0;background:#faf9f6;color:#18181a;font:600 15px Arial;cursor:pointer;white-space:nowrap}
+button:hover,.btn:hover{background:#ffbc9c;color:#141415}
+:focus-visible{outline:3px solid var(--peach);outline-offset:4px}
+section{text-align:center;padding:100px 0;border-bottom:1px solid var(--line)}
+.hero{padding:100px 0 108px;position:relative;isolation:isolate}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#f57d5577 1px,transparent 1.5px) 50% 50%/14px 14px;mask-image:linear-gradient(90deg,#000,transparent 24%,transparent 76%,#000)}
+.tag,.examples a{display:inline-block;font-size:14px;line-height:1.5;border:1px solid #373739;padding:5px 12px;border-radius:9px;background:#1b1b1c;color:#d5d3d3}
+h1,h2{font-weight:600;letter-spacing:-.065em;line-height:1.02;margin:24px 0}
+h1{font-size:clamp(53px,7.1vw,96px)}
+h1 em{font-style:normal;background:linear-gradient(100deg,#ffbe59,#ff8055,#ff507f);color:transparent;background-clip:text}
+h2{font-size:clamp(39px,5vw,68px)}
+p,.end,footer a:not(.btn,.brand){color:var(--muted)}
+section>p{font-size:clamp(17px,2vw,21px);margin:0 auto 36px;max-width:680px}
+form{max-width:740px;margin:auto;border:1px solid #484748;border-radius:19px;padding:9px;background:#222223;box-shadow:0 12px 36px #0004;gap:8px}
+input{background:none;border:none;min-width:0;flex:1;color:white;font-size:17px;padding:10px}
+form button{padding:16px 23px}
+.examples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 28px}
+.examples a:hover,footer a:hover{color:var(--peach)}
+small{color:var(--muted)}
+.statement{margin:58px auto 0;max-width:980px;font-size:clamp(27px,4.2vw,54px);font-weight:600;letter-spacing:-.05em;line-height:1.56;color:#85848a}
+.statement b{font-weight:inherit;color:white}
+.stack{display:inline-flex;vertical-align:middle;padding:4px 5px 4px 11px;border-radius:60px;background:#202022;border:1px solid #353537}
+i{font-style:normal;display:grid;place-items:center;width:1.14em;aspect-ratio:1;border:3px solid #202022;border-radius:50%;background:#f4e8db;color:#cc572a;margin-left:-7px}
+i span{font:700 .48em/1 monospace;letter-spacing:-.08em}
+i:nth-child(2){background:#c3ece0;color:#165752}
+i:nth-child(3){background:#dad2ff;color:#573eaa}
+i:nth-child(4){background:#ffc452;color:#171718}
+#setup{max-width:850px;border:none}
+.snippet,details{text-align:left;padding:18px 22px;border:1px solid #39393c;border-radius:14px;background:#1b1b1d;margin:10px 0}
+.snippet{justify-content:space-between}
+code{color:#ffc19c;overflow-wrap:anywhere;font:14px/1.65 monospace;min-width:0}
+summary{cursor:pointer;font-size:18px;font-weight:600}
+details p,.sample{font-size:16px;margin:15px 0 4px}
+details a,.sample a{text-decoration:underline;text-underline-offset:4px}
+footer{border-top:1px solid var(--line)}
+.links{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:35px;padding:60px 0}
+.links div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.links p{max-width:260px;margin:5px 0 12px}
+.end{font-size:14px;border-top:1px solid var(--line);padding:24px 0}
+svg{display:block;width:100%;margin:45px auto 68px}
+@media(max-width:700px){
+nav{height:68px}.row{gap:12px;font-size:14px}.brand{font-size:17px;gap:7px}.brand:before{width:19px}
+.row a:first-child{display:none}.btn{font-size:13px;padding:10px}
+section,.hero{padding:65px 0}.hero:before{opacity:.28}
+h1{font-size:clamp(40px,10.2vw,61px)}
+form button{font-size:14px;padding:14px 12px}input{font-size:16px;padding:6px}
+.links{grid-template-columns:1fr 1fr;gap:32px 14px;padding:38px 0;font-size:14px}
+.snippet{gap:8px;padding:12px}.snippet button{padding:10px}
+.end{font-size:12px}.statement{line-height:1.65}.stack{padding:2px 2px 2px 7px}i{border-width:2px;margin-left:-4px}
+svg{margin:12px auto 30px}
+}
+#tools .stack a{display:grid;place-items:center;width:1.1em;height:1.1em;border:2px solid #202022;border-radius:50%;background:#fff;margin-left:-5px;color:#19191b}
+#tools .stack svg{width:62%;height:62%;margin:0}
+#tools .stack a:hover,#tools .stack a:focus-visible{transform:translateY(-4px);z-index:2}
+#tools .stack a:nth-child(2){background:#dff8eb}
+#tools .stack a:nth-child(3){background:#eae5ff}
+#tools .stack a:nth-child(4){background:#ffe3bf}
+#setup details{scroll-margin-top:30px}
+#setup ol{color:#cccbd1;padding-left:24px}
+#setup li{padding:4px 0}
+#setup .snippet code{white-space:pre-wrap}
+#setup details a{color:#ffc19c}
+#setup .snippet{gap:10px}
+#setup details .snippet{background:#121213;padding:12px;align-items:flex-start}
+#setup details .snippet button{font-size:13px;padding:8px 10px}
+@media(max-width:540px){#setup details .snippet{flex-direction:column}#setup details{padding:14px}#tools .stack a{width:1.23em;height:1.23em}}
+#setup{padding:60px 0 85px}h1{font-size:clamp(38px,6vw,67px)}
+.picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:26px auto 38px}
+.picker a{border:1px solid #39393c;color:#ddd;border-radius:50px;padding:7px 13px;font-size:14px}
+.picker a:hover,details[open] summary{color:#ffad82}
+#setup details[open]{border-color:#695045}
+#setup .launch{display:inline-block;background:#ffb085;color:#181818;padding:10px 14px;border-radius:9px;text-decoration:none;font-weight:600;font-size:15px;margin:18px 8px 0 0}
+#setup .launch:hover{background:#ffd0ad}
+h3{margin:24px 0 10px;font-size:17px}
+dl{margin:0;border:1px solid #353538;border-radius:12px;background:#141415}
+.field{display:grid;grid-template-columns:29% minmax(0,1fr);gap:12px;padding:12px 14px;align-items:center}
+.field+.field{border-top:1px solid #303033}
+dt{color:#c1c0c7;font-size:14px}
+dd{display:flex;gap:9px;align-items:center;justify-content:space-between;margin:0}
+dd button{padding:7px 10px;font-size:12px;background:#303034;color:#fff}
+#setup details{overflow-wrap:anywhere}
+@media(max-width:610px){.field{display:block}dt{margin-bottom:6px}.picker{justify-content:start}#setup{padding-top:36px}#setup details summary{font-size:17px}}
+</style></head><body>
+<nav><a class="brand" href="/">OpenApplyBot</a><div class="row"><a href="/#tools">Compatibility</a><a href="/setup/">Setup</a><a class="btn" href="/jobs/">Browse jobs ↗</a></div></nav>
+<main><section id="setup"><div class="tag">Setup guide</div><h1>Connect OpenApplyBot.</h1>
+<p>Choose your tool for setup links, field values and a test search. The MCP server is read-only and needs no API key.</p>
+<div class="snippet"><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button>Copy</button></div>
+<div class="picker"><a href="#chatgpt">ChatGPT</a><a href="#claude">Claude</a><a href="#claudecode">Claude Code</a><a href="#openclaw">OpenClaw</a><a href="#hermes">Hermes</a><a href="#cursor">Cursor</a><a href="#gemini">Gemini CLI</a><a href="#copilot">VS Code</a><a href="#n8n">n8n</a><a href="#rest">Postman & curl</a><a href="#python">Python</a><a href="#test">Test connection</a><a href="#troubleshooting">Troubleshooting</a></div><details id="chatgpt" open><summary>ChatGPT · Web</summary><a class="launch" target="_blank" rel="noopener" href="https://chatgpt.com/#settings/Connectors">Open ChatGPT settings ↗</a><p>Sign in on the web. This link opens settings. Copy the fields below into the creation form. If the link opens chat, use your profile menu → Settings → Apps.</p><h3>Field values</h3><dl><div class="field"><dt>Name</dt><dd><code>OpenApplyBot</code><button aria-label="Copy Name">Copy</button></dd></div><div class="field"><dt>Description</dt><dd><code>Search public job listings by role, location and employer. Retrieve job details and application links.</code><button aria-label="Copy Description">Copy</button></dd></div><div class="field"><dt>MCP Server URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy MCP Server URL">Copy</button></dd></div><div class="field"><dt>Authentication</dt><dd><code>No authentication</code></dd></div></dl><h3>Manual setup</h3><ol><li>Check that your account or workspace allows custom MCP apps. If the creation option is missing, ask an admin for access or use the REST guide below.</li><li>Open Settings → Apps → Create. In managed workspaces, admins can also use Workspace settings → Apps. Enable developer mode if your account requires it.</li><li>Enter OpenApplyBot as the name, paste the MCP URL above and choose no authentication. Use “Search public job listings” as the description.</li><li>Scan the tools. Confirm you see <code>search_jobs</code> and <code>get_job</code>, then create the app.</li><li>Start a new conversation, select OpenApplyBot from the tools menu and send the test prompt below.</li></ol><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="claude"><summary>Claude · Web and desktop</summary><a class="launch" target="_blank" rel="noopener" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=OpenApplyBot&amp;connectorUrl=https%3A%2F%2Fopenapplybot-mcp.om-khalane-dev.workers.dev%2Fmcp">Open Claude with details filled ↗</a><p>Sign in on desktop first. Reopen this link after signing in if the form is empty. Review the server name and URL before approving. If the link does not open, use the manual steps below.</p><h3>Field values</h3><dl><div class="field"><dt>Name</dt><dd><code>OpenApplyBot</code><button aria-label="Copy Name">Copy</button></dd></div><div class="field"><dt>Remote MCP server URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy Remote MCP server URL">Copy</button></dd></div><div class="field"><dt>Authentication</dt><dd><code>No sign in</code></dd></div><div class="field"><dt>OAuth client ID and secret</dt><dd><code>Leave blank</code></dd></div></dl><h3>Manual setup</h3><ol><li>Open Connectors. Managed teams may need an owner to register the connector first.</li><li>Choose Add → Custom → Web. Name the connector OpenApplyBot and paste the MCP URL.</li><li>Continue, check the detected settings and select No sign in. Finish adding the connector.</li><li>Enable OpenApplyBot in a new conversation, then run the test prompt.</li></ol><a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="claudecode"><summary>Claude Code</summary><h3>Field values</h3><dl><div class="field"><dt>Server name</dt><dd><code>openapplybot</code><button aria-label="Copy Server name">Copy</button></dd></div><div class="field"><dt>Transport</dt><dd><code>http</code><button aria-label="Copy Transport">Copy</button></dd></div><div class="field"><dt>URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy URL">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Open a terminal in the project where you want to use job search. Run the command below.</li><li>Run <code>claude mcp list</code> to check the connection, then start Claude Code.</li><li>Open <code>/mcp</code> to inspect the two tools. Try the test prompt.</li></ol><div class="snippet"><code>claude mcp add --transport http openapplybot https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button>Copy</button></div><a href="https://code.claude.com/docs/en/mcp">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="openclaw"><summary>OpenClaw</summary><p>Use the dashboard address for your own gateway. The MCP settings path is <code>/settings/mcp</code>. No shared OpenApplyBot dashboard login is required.</p><h3>Field values</h3><dl><div class="field"><dt>Name</dt><dd><code>openapplybot</code><button aria-label="Copy Name">Copy</button></dd></div><div class="field"><dt>Server URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy Server URL">Copy</button></dd></div><div class="field"><dt>Transport</dt><dd><code>Streamable HTTP</code><button aria-label="Copy Transport">Copy</button></dd></div><div class="field"><dt>Authentication</dt><dd><code>None</code></dd></div><div class="field"><dt>Headers and OAuth settings</dt><dd><code>Leave blank</code></dd></div><div class="field"><dt>Allowed tools, if restricted</dt><dd><code>search_jobs, get_job</code><button aria-label="Copy Allowed tools, if restricted">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Open the Control UI and navigate to Settings → MCP. Under Configured servers, choose Add server.</li><li>Enter <code>openapplybot</code> as the unique name. Choose Streamable HTTP and paste the MCP URL above.</li><li>Leave headers and authentication empty. Save the configuration. If tool filters are enabled, allow search_jobs and get_job.</li><li>Check the server status and start a new agent conversation. Ask it to call search_jobs using the test prompt.</li></ol><a href="https://docs.openclaw.ai/tools/mcp">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="hermes"><summary>Hermes Agent · Desktop and CLI</summary><a class="launch" href="hermes://mcp/install?name=openapplybot&amp;config=eyJ1cmwiOiJodHRwczovL29wZW5hcHBseWJvdC1tY3Aub20ta2hhbGFuZS1kZXYud29ya2Vycy5kZXYvbWNwIn0%3D">Open Hermes Desktop ↗</a><p>Use the desktop app if installed. Allow your browser to open it when prompted. Review the server name and URL before approving. If the link does not open, use the manual steps below.</p><h3>Field values</h3><dl><div class="field"><dt>Name</dt><dd><code>openapplybot</code><button aria-label="Copy Name">Copy</button></dd></div><div class="field"><dt>Server URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy Server URL">Copy</button></dd></div><div class="field"><dt>Tool selection</dt><dd><code>search_jobs, get_job</code><button aria-label="Copy Tool selection">Copy</button></dd></div><div class="field"><dt>Token</dt><dd><code>Leave blank</code></dd></div></dl><h3>Manual setup</h3><ol><li>For the CLI, run the command below in the terminal where Hermes is installed.</li><li>When prompted to select tools, enable search_jobs and get_job and save.</li><li>Verify the connection with <code>hermes mcp test openapplybot</code>. Start a new session or run <code>/reload mcp</code> in your existing one.</li><li>Send the test prompt and confirm you receive employer links.</li></ol><div class="snippet"><code>hermes mcp add openapplybot --url https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button>Copy</button></div><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="cursor"><summary>Cursor</summary><a class="launch" href="cursor://anysphere.cursor-deeplink/mcp/install?name=openapplybot&amp;config=eyJ1cmwiOiJodHRwczovL29wZW5hcHBseWJvdC1tY3Aub20ta2hhbGFuZS1kZXYud29ya2Vycy5kZXYvbWNwIn0%3D">Open Cursor ↗</a><p>Use the desktop app if installed. Allow your browser to open it when prompted. Review the server name and URL before approving. If the link does not open, use the manual steps below.</p><h3>Field values</h3><dl><div class="field"><dt>Configuration file</dt><dd><code>.cursor/mcp.json</code><button aria-label="Copy Configuration file">Copy</button></dd></div><div class="field"><dt>mcpServers entry</dt><dd><code>openapplybot</code><button aria-label="Copy mcpServers entry">Copy</button></dd></div><div class="field"><dt>url</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy url">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Open <code>.cursor/mcp.json</code> or create it if absent.</li><li>For a new file, paste the JSON below. For existing settings, merge only the openapplybot entry into mcpServers so other connections are preserved.</li><li>Save the file and restart Cursor. Look for openapplybot in the MCP tools list, then try the test prompt.</li></ol><div class="snippet"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;openapplybot&quot;: {
+      &quot;url&quot;: &quot;https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp&quot;
+    }
+  }
+}</code><button>Copy</button></div><a href="https://cursor.com/docs/context/mcp">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="gemini"><summary>Gemini CLI</summary><p>The configuration below uses Streamable HTTP. Leave headers and tokens unset.</p><h3>Field values</h3><dl><div class="field"><dt>Configuration file</dt><dd><code>~/.gemini/settings.json</code><button aria-label="Copy Configuration file">Copy</button></dd></div><div class="field"><dt>mcpServers entry</dt><dd><code>openapplybot</code><button aria-label="Copy mcpServers entry">Copy</button></dd></div><div class="field"><dt>httpUrl</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy httpUrl">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Open <code>~/.gemini/settings.json</code> or create it if absent.</li><li>For a new file, paste the JSON below. For existing settings, merge only the openapplybot entry into mcpServers so other connections are preserved.</li><li>Save the file and restart Gemini CLI. Look for openapplybot in the MCP tools list, then try the test prompt.</li></ol><div class="snippet"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;openapplybot&quot;: {
+      &quot;httpUrl&quot;: &quot;https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp&quot;
+    }
+  }
+}</code><button>Copy</button></div><a href="https://geminicli.com/docs/tools/mcp-server/">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="copilot"><summary>GitHub Copilot in VS Code</summary><a class="launch" href="vscode:mcp/install?%7B%22name%22%3A%22openapplybot%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fopenapplybot-mcp.om-khalane-dev.workers.dev%2Fmcp%22%7D">Open VS Code ↗</a><p>Use the desktop app if installed. Allow your browser to open it when prompted. Review the server name and URL before approving. If the link does not open, use the manual steps below.</p><h3>Field values</h3><dl><div class="field"><dt>Server type</dt><dd><code>HTTP</code><button aria-label="Copy Server type">Copy</button></dd></div><div class="field"><dt>Server URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button aria-label="Copy Server URL">Copy</button></dd></div><div class="field"><dt>Server ID</dt><dd><code>openapplybot</code><button aria-label="Copy Server ID">Copy</button></dd></div><div class="field"><dt>Scope</dt><dd><code>User for all projects or Workspace for this project</code></dd></div></dl><h3>Manual setup</h3><ol><li>In VS Code open the Command Palette and run MCP: Add Server.</li><li>Choose HTTP. Paste the MCP address, name the server openapplybot and select the scope you want.</li><li>Run MCP: List Servers and start the server. Review its tools before trusting it.</li><li>Open agent chat, enable the job tools in the tool picker and send the test prompt.</li></ol><a href="https://code.visualstudio.com/docs/copilot/customization/mcp-servers">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="n8n"><summary>n8n · HTTP Request</summary><p>In the HTTP Request node, choose Import cURL and paste this command to populate the method, endpoint and query parameters. Check the values before executing.</p><div class="snippet"><code>curl &#x27;https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs?query=engineer&amp;limit=3&#x27;</code><button>Copy</button></div><h3>Field values</h3><dl><div class="field"><dt>Node</dt><dd><code>HTTP Request</code><button aria-label="Copy Node">Copy</button></dd></div><div class="field"><dt>Method</dt><dd><code>GET</code><button aria-label="Copy Method">Copy</button></dd></div><div class="field"><dt>URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs</code><button aria-label="Copy URL">Copy</button></dd></div><div class="field"><dt>Authentication</dt><dd><code>None</code></dd></div><div class="field"><dt>Send Query Parameters</dt><dd><code>On</code></dd></div><div class="field"><dt>Query parameter · query</dt><dd><code>engineer</code><button aria-label="Copy Query parameter · query">Copy</button></dd></div><div class="field"><dt>Query parameter · limit</dt><dd><code>3</code><button aria-label="Copy Query parameter · limit">Copy</button></dd></div><div class="field"><dt>Response format</dt><dd><code>JSON</code><button aria-label="Copy Response format">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Create a workflow with a Manual Trigger and connect an HTTP Request node.</li><li>Select GET, set Authentication to None and paste the URL below.</li><li>Enable query parameters. Set <code>query</code> to <code>engineer</code> and <code>limit</code> to <code>3</code>. Execute the node.</li><li>Inspect the jobs array. To process individual results, connect a Split Out node using jobs as the field. See pagination below for additional pages.</li></ol><div class="snippet"><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs</code><button>Copy</button></div><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/">Official documentation ↗</a> · <a href="#test">Test connection</a></details>
+<details id="rest"><summary>Postman, curl and REST</summary><a class="launch" download href="/setup/openapplybot.postman_collection.json">Download Postman collection ↗</a><a class="launch" target="_blank" rel="noopener" href="https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs?query=engineer&amp;limit=3">Try a live request ↗</a><p>Open Postman → Import → Files. Choose the downloaded collection, open Search jobs and click Send. For manual setup use the fields below.</p><h3>Field values</h3><dl><div class="field"><dt>Method</dt><dd><code>GET</code><button aria-label="Copy Method">Copy</button></dd></div><div class="field"><dt>URL</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs</code><button aria-label="Copy URL">Copy</button></dd></div><div class="field"><dt>Authorization</dt><dd><code>No Auth</code></dd></div><div class="field"><dt>Query parameter · query</dt><dd><code>engineer</code><button aria-label="Copy Query parameter · query">Copy</button></dd></div><div class="field"><dt>Query parameter · limit</dt><dd><code>3</code><button aria-label="Copy Query parameter · limit">Copy</button></dd></div><div class="field"><dt>Body</dt><dd><code>None</code></dd></div></dl><h3>Manual setup</h3><ol><li>In Postman create a GET request to <code>https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs</code>. Set Authorization to No Auth.</li><li>Add query parameters <code>query=engineer</code> and <code>limit=3</code>. Send the request and inspect jobs, snapshot and next_cursor.</li><li>Alternatively run the curl example below or import the <a href="https://openapplybot-mcp.om-khalane-dev.workers.dev/openapi.json">OpenAPI schema</a>.</li></ol><div class="snippet"><code>curl -G &#x27;https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs&#x27; --data-urlencode &#x27;query=engineer&#x27; --data &#x27;limit=3&#x27;</code><button>Copy</button></div></details>
+<details id="python"><summary>Python 3 · No dependencies</summary><h3>Field values</h3><dl><div class="field"><dt>File</dt><dd><code>jobs.py</code><button aria-label="Copy File">Copy</button></dd></div><div class="field"><dt>Endpoint</dt><dd><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs</code><button aria-label="Copy Endpoint">Copy</button></dd></div><div class="field"><dt>query</dt><dd><code>Remote jobs in India</code><button aria-label="Copy query">Copy</button></dd></div><div class="field"><dt>limit</dt><dd><code>3</code><button aria-label="Copy limit">Copy</button></dd></div></dl><h3>Manual setup</h3><ol><li>Save this example as <code>jobs.py</code>. Edit the query to describe the work you want.</li><li>Run <code>python3 jobs.py</code>. It follows result pages until it finds three jobs or reaches the end.</li></ol><div class="snippet"><code>from urllib.parse import urlencode
+from urllib.request import urlopen
+import json
+
+url = &quot;https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs&quot;
+params = {&quot;query&quot;: &quot;Remote jobs in India&quot;, &quot;limit&quot;: 3}
+found = []
+while len(found) &lt; 3:
+    with urlopen(url + &quot;?&quot; + urlencode(params), timeout=30) as r:
+        page = json.load(r)
+    found.extend(page[&quot;jobs&quot;])
+    if not page[&quot;next_cursor&quot;]:
+        break
+    params[&quot;cursor&quot;] = page[&quot;next_cursor&quot;]
+for job in found[:3]:
+    print(job[&quot;title&quot;], job[&quot;company&quot;], job[&quot;apply_url&quot;])</code><button>Copy</button></div></details>
+<details id="troubleshooting"><summary>Pagination and troubleshooting</summary>
+<p>Each call scans up to four catalog files. For more matches, pass next_cursor as cursor with the same search, even if jobs is empty. Stop when next_cursor is null. Limit is 1–20 per call. Restart the search if a catalog refresh expires your cursor.</p>
+<p>For a single result, pass its key to get_job or append it to <code>/v1/get_job?key=</code> on the API host. Keys are specific to the snapshot.</p>
+<p>If tools are missing, confirm the URL ends in /mcp, choose Streamable HTTP and refresh tool discovery. Opening the MCP URL in a browser may return 405 because tool calls use POST. For a browser test, <a href="https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs?query=engineer&amp;limit=1">open this REST request</a>. If results are sparse, simplify the role or remove a location.</p></details><details id="test"><summary>Test your connection</summary><p>Send this prompt in your connected assistant.</p><div class="snippet"><code>Use OpenApplyBot to find three software engineer jobs in Pune. Follow next_cursor until you have three or it is null. Show the snapshot date, companies and application links.</code><button>Copy</button></div><p>Check that the assistant called search_jobs. Verify availability on the employer site before applying. Keep personal information out of queries.</p></details>
+</section></main>
+<footer><div class="links"><div><a href="/" class="brand">OpenApplyBot</a><p>Public job listings for people and AI assistants.</p><a href="/jobs/" class="btn">Browse jobs ↗</a></div>
+<div><b>Find work</b><a href="/jobs/">All jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/?q=Remote+jobs">Remote jobs</a></div>
+<div><b>Developers</b><a href="/setup/">Setup guide</a><a href="https://openapplybot-mcp.om-khalane-dev.workers.dev/openapi.json">OpenAPI ↗</a><a href="https://github.com/OpenApplyBot/jobs/tree/main/agents">MCP source ↗</a></div>
+<div><b>Project</b><a href="https://github.com/OpenApplyBot/jobs">GitHub ↗</a><a href="https://github.com/OpenApplyBot/jobs/issues">Report an issue ↗</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/NOTICE.md">Data notice ↗</a></div></div>
+<small>Tool icons from <a href="https://github.com/lobehub/lobe-icons">Lobe Icons</a> and <a href="https://simpleicons.org/">Simple Icons</a>. Trademarks belong to their respective owners.</small><div class="end">© 2026 OpenApplyBot<a href="#">Back to top ↑</a></div>
+<svg aria-hidden="true" viewBox="0 0 1120 205"><defs>
+<linearGradient id="fire" x2="0" y2="1"><stop stop-color="#a82674"/><stop offset=".45" stop-color="#f43857"/><stop offset="1" stop-color="#ffc539"/></linearGradient>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="white"/></pattern>
+<mask id="pixels"><rect width="100%" height="100%" fill="url(#dots)"/></mask></defs>
+<text x="4" y="152" textLength="1108" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-weight="700" font-size="172" letter-spacing="-9" mask="url(#pixels)" fill="url(#fire)">OpenApplyBot</text></svg></footer>
+<script>
+function revealGuide(){
+ const panel=document.getElementById(location.hash.slice(1))
+ if(panel?.tagName==='DETAILS'){document.querySelectorAll('details[open]').forEach(d=>{if(d!==panel)d.open=false});panel.open=true;panel.scrollIntoView({block:'start'})}
+}
+window.addEventListener('hashchange',revealGuide)
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+ if(a.hash===location.hash)revealGuide()
+}))
+revealGuide()
+for(const button of document.querySelectorAll('.snippet button,dd button')){
+ button.onclick=async()=>{
+   try{await navigator.clipboard.writeText(button.previousElementSibling.textContent);button.textContent='Copied'}
+   catch{getSelection().selectAllChildren(button.previousElementSibling);button.textContent='Select & copy'}
+   setTimeout(()=>button.textContent='Copy',2000)
+ }
+}
+</script></body></html>
