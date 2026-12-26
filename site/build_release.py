@@ -33,6 +33,23 @@ def links(url):
             yield node.text[len(origin):]
 
 
+def apply_footer(directory, worker):
+    footer = (site / "footer.html").read_text().strip()
+    # The worker embeds HTML inside a JS template literal.
+    require("`" not in footer and "${" not in footer, "Unsafe footer template")
+    old = re.compile(r'<div class="oab-bottom" role="contentinfo">.*?</svg></div>', re.S)
+    for page in directory.rglob("*.html"):
+        updated, count = old.subn(lambda _: footer, page.read_text())
+        require(count == 1, f"Unexpected footer count in {page}")
+        page.write_text(updated)
+    worker, count = old.subn(lambda _: footer, worker)
+    require(count == 1, "Missing job footer")
+    shutil.copyfile(site / "footer-v1.js", directory / "footer-v1.js")
+    with (directory / "styles/site-v2.css").open("a") as css:
+        css.write("\n" + (site / "footer.css").read_text())
+    return worker
+
+
 def build():
     index = next((source / "immutable/data").glob("index.*.json"))
     require(index.name in asset("/jobs/").read_text(), "Stale search index")
@@ -67,7 +84,7 @@ def build():
         shutil.rmtree(out)
     shutil.copytree(source, out)
     shutil.copyfile(site / "home.html", out / "index.html")
-    (out / "_worker.js").write_text(worker)
+    (out / "_worker.js").write_text(apply_footer(out, worker))
     (out / "_routes.json").write_text(json.dumps({
         "version": 1, "include": ["/jobs/*"], "exclude": ["/jobs/companies/*", "/jobs/internships/*"]}))
     print(f"Validated {len(seen)} job IDs, {len(data['files'])} shards, {len(companies)} companies")
