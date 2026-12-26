@@ -13,9 +13,20 @@ export function compileSearch(input=''){
  take(/\b(?:excluding|except|no|not) (?:senior|sr)\b/g,'Exclude senior',j=>!/(^|\W)(sr|senior|staff|principal|lead)\b/i.test(j.title+' '+j.level))
  take(/\b(?:internships?|interns?)\b/g,'Internship',j=>j.is_internship||/\bintern(ship)?\b/i.test(j.title))
  take(/\b(?:entry[ -]level|freshers?|junior|new grads?|new graduates?)\b/g,'Entry level',j=>/\b(entry|junior|graduate|new grad|fresher|jr)\b/i.test(j.level+' '+j.title))
- take(/\b(remote|hybrid|on[ -]?site)\b(?:\s+or\s+(remote|hybrid|on[ -]?site)\b)?/g,q.match(/\b(remote|hybrid|on[ -]?site)\b/g)?.join(' or '),((modes)=>j=>modes.includes(norm(j.work_mode).replace(/[ -]/g,'')))((q.match(/\b(remote|hybrid|on[ -]?site)\b/g)||[]).map(x=>x.replace(/[ -]/g,''))))
+ const modes=q.match(/\b(remote|hybrid|on[ -]?site)\b/g)||[]
+ if(modes.length){
+   const clean=x=>norm(x).replace(/[ -]/g,'')
+   const accepted=modes.map(clean)
+   take(/\b(remote|hybrid|on[ -]?site)\b(?:\s+or\s+(remote|hybrid|on[ -]?site)\b)?/g,modes.join(' or '),j=>accepted.includes(clean(j.work_mode)))
+ }
+ take(/\b(?:full[ -]time)\b/g,'Full-time',j=>/full[ -]?time/i.test(j.employment_type))
+ take(/\b(?:part[ -]time)\b/g,'Part-time',j=>/part[ -]?time/i.test(j.employment_type))
+ take(/\b(?:senior|sr)\b/g,'Senior',j=>/\b(sr|senior)\b/i.test(j.title+' '+j.level))
+ q=q.replace(/\b(?:i'm|i am|i’d like|i'd like|based out of|based in|located in)\b/g,v=>v.endsWith('in')||v.endsWith('of')?'in':' ')
+ q=q.replace(/\b(?:with|using|requiring|for)\s+([^]+)$/g,(all,tail)=>/\b(?:in|near|at)\s+/.test(q.slice(0,q.indexOf(all)))?' | '+tail:all)
  q=q.replace(/\b(?:find|show|give|list|please|me|i|want|looking|search|for|open|available|jobs?|roles?|positions?|opportunities|openings?|as|an?|the|with|using|and|only|that|are|can|you|work)\b/g,' ').replace(/\s+/g,' ').trim()
- q=q.replace(/\b(in|near|based in|at|from) (.+?)(?= (?:in|near|at|from) |$)/g,(_,prep,value)=>{
+ q=q.replace(/\s*\|\s*$/,'')
+ q=q.replace(/\b(in|near|based in|at|from) (.+?)(?= (?:in|near|at|from|\|) |$)/g,(_,prep,value)=>{
    const choices=value.trim().split(/ or /)
    const company=prep==='at'
    labels.push(value.trim())
@@ -26,6 +37,7 @@ export function compileSearch(input=''){
    }))
    return ' '
  })
+ q=q.replace(/\|/g,' ').replace(/\s+/g,' ').trim()
  const groups=q.trim().split(/\s+or\s+/).map(part=>part.split(/\s+/).filter(Boolean))
  if(q.trim())labels.unshift(q.trim())
  return {labels,test(j){
