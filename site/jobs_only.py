@@ -42,7 +42,10 @@ def card(j):
     return f'<article data-id="{j["id"]}"><img alt="" src="{icon}" width="38" height="38"><div><h2>{title}</h2><span>{company}</span></div><div class="location">{location}</div><a href="{url}" target="_blank" rel="noopener noreferrer">Apply ↗</a></article>'
 
 html=(root/'board.html').read_text().replace('@INDEX@',index_url).replace('@DATE@',meta['generated_at'][:10]).replace('@TOTAL@',f"{meta['count']:,}").replace('@ROWS@',''.join(map(card,first.values())))
-for path in ['index.html','jobs/index.html','jobs/internships/index.html']:
+html=html.replace('@PARSER@',(root.parent/'agents/search.mjs').read_text().replace('export function','function'))
+(out/'index.html').write_text((root/'home.html').read_text().replace('@TOTAL@',f"{meta['count']:,}").replace('@DATE@',meta['generated_at'][:10]))
+for path in ['jobs/index.html','jobs/internships/index.html']:
     (out/path).parent.mkdir(parents=True,exist_ok=True)
     (out/path).write_text(html)
-(out/'_redirects').write_text('/jobs/* /index.html 200\n')
+(out/'_redirects').write_text('/jobs/* /jobs/index.html 200\n')
+
