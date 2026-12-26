@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find jobs · OpenApplyBot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fb;color:#181b30;font:15px/1.5 system-ui,sans-serif}
+main,header>div{width:min(1080px,92%);margin:auto}
+header{background:white;border-bottom:1px solid #e6e8ee}
+header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:70px;font-size:13px;color:#61677b}
+header img{width:166px;max-height:46px}
+h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px;margin:30px 0 17px}
+form{display:grid;grid-template-columns:1.5fr 1fr auto auto;gap:10px}
+label{display:flex;align-items:center;gap:10px;min-width:0}
+label,select,button{background:white;border:1px solid #d9dce7;border-radius:10px;padding:13px 16px;font:inherit;color:inherit}
+input{border:0;outline:none;width:100%;font:inherit;color:inherit;background:none;min-width:0}
+svg{width:20px;height:20px;flex:none;stroke:#74788f;fill:none;stroke-width:1.8}
+button,select{cursor:pointer}
+label:focus-within,:focus-visible{outline:3px solid #beb5ff}
+button{background:#5842e8;color:white;border-color:transparent;font-weight:600}
+button:hover{background:#4630cc}
+.bar{margin:23px 0 11px;color:#596079;font-size:14px}
+#clear{color:#5741de;background:none;padding:3px}
+section{background:white;border:1px solid #e2e4ed;border-radius:16px;overflow:hidden}
+article{display:grid;grid-template-columns:46px minmax(0,1.55fr) minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 24px;overflow-wrap:anywhere}
+article+article{border-top:1px solid #eceef4}
+article:hover{background:#fafaff}
+article img{object-fit:contain;border-radius:9px}
+h2{font-size:17px;line-height:1.35;letter-spacing:-.3px;margin:0 0 4px}
+span,.location{color:#606780;font-size:14px}
+a{color:#5036d8;font-weight:600;text-decoration:none;background:#f0edff;border-radius:9px;padding:10px 16px;white-space:nowrap}
+a:hover{background:#e2dcff}
+#more{display:block;margin:22px auto}
+[hidden]{display:none!important}
+main{padding-bottom:50px}
+@media(max-width:740px){
+form{grid-template-columns:1fr auto}label{grid-column:1/-1}
+header img{width:135px}header>div{font-size:11px;height:58px}
+article{grid-template-columns:32px minmax(0,1fr) auto;padding:16px 12px;gap:5px 11px}
+article img{width:30px;height:30px;align-self:start}
+.location{grid-column:2/4;font-size:13px}
+a{grid-column:3;grid-row:1;padding:7px 9px;font-size:13px}
+h2{font-size:15px}h1{margin:18px 0 12px}
+}
+</style></head>
+<body><header><div><img src="/assets/brand/horizontal-primary.svg" alt="OpenApplyBot">Catalog · @DATE@</div></header>
+<main><h1>Find jobs</h1>
+<form role="search">
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Job title, company or skill" placeholder="Job title, company or skill"></label>
+<label><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="loc" type="search" aria-label="Location" placeholder="City or country"></label>
+<select aria-label="Job filter"><option>All jobs</option><option>Remote</option><option>Hybrid</option><option>Internships</option></select>
+<button>Search</button></form>
+<div class="bar"><strong role="status">@TOTAL@ jobs</strong><button id="clear" hidden>Clear filters</button></div>
+<section>@ROWS@</section><button id="more">Show more jobs</button></main>
+<script>
+const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=$('#clear')
+const q=$('#q'), loc=$('#loc'), type=$('select'), statusLine=$('strong')
+const initial=list.innerHTML, params=new URLSearchParams(location.search)
+let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
+q.value=params.get('q')||''
+loc.value=params.get('location')||''
+if(location.pathname.includes('/internships'))type.value='Internships'
+const seed=new Set([...list.children].map(el=>el.dataset.id))
+const data=[], loaded=new Set()
+let index,running=false,limit=18,timer
+const lower=s=>String(s||'').toLowerCase().trim()
+function card(j){
+ const el=document.createElement('article')
+ el.innerHTML='<img alt="" width="38" height="38"><div><h2></h2><span></span></div><div class="location"></div><a target="_blank" rel="noopener noreferrer">Apply ↗</a>'
+ el.querySelector('img').src=j.favicon_url||'data:,'
+ el.querySelector('h2').textContent=j.title
+ el.querySelector('span').textContent=[j.company,j.work_mode!=='Unknown'&&j.work_mode,j.employment_type,j.compensation].filter(Boolean).join(' · ')
+ el.querySelector('.location').textContent=j.location
+ el.querySelector('a').href=j.url
+ return el
+}
+function render(){
+ const words=lower(q.value).split(/\s+/), place=lower(loc.value), mode=type.value
+ const filtered=!!(detail||words[0]||place||type.selectedIndex)
+ clear.hidden=!filtered
+ if(!filtered&&limit===18){
+   if(!list.firstElementChild?.dataset.id||list.children.length!==18)list.innerHTML=initial
+   statusLine.textContent='@TOTAL@ jobs'
+   more.hidden=false
+   return
+ }
+ const matches=data.filter(j=>detail?j.id===detail:
+   (!place||j.where.includes(place))&&words.every(w=>j.text.includes(w))&&
+   (mode==='All jobs'||(mode==='Internships'?j.is_internship:j.work_mode===mode)))
+ if(!filtered){
+   if(list.firstElementChild?.dataset.id===undefined)list.innerHTML=initial
+   while(list.children.length>18)list.lastElementChild.remove()
+   list.append(...matches.filter(j=>!seed.has(j.id)).slice(0,limit-18).map(card))
+   more.hidden=limit>=index?.count
+   statusLine.textContent='@TOTAL@ jobs'
+   return
+ }
+ const pending=!index||loaded.size<index.files.length
+ const n=matches.length
+ statusLine.textContent=(n?n.toLocaleString()+' job'+(n===1?'':'s'):'')+
+   (pending?(n?' · Searching…':'Searching jobs…'):n?'':'No matches. Try a different title or location.')
+ if(n||!pending||filtered)list.replaceChildren(...matches.slice(0,limit).map(card))
+ more.hidden=n<=limit && (!pending||running)
+}
+async function get(url){
+ const r=await fetch(url)
+ if(!r.ok)throw Error()
+ return r.json()
+}
+async function load(){
+ if(running)return
+ running=true
+ render()
+ try{
+   index??=await get('@INDEX@')
+   const queue=index.files.filter(f=>!loaded.has(f)).reverse()
+   async function consume(){
+     while(queue.length){
+       const file=queue.shift()
+       try{
+         const rows=await get(file)
+         for(const j of rows){
+           if(!/^https?:\/\//i.test(j.url))continue
+           j.where=lower(j.location_search||j.location)
+           j.text=lower([j.title,j.company,j.department,...(j.skills||[])].join(' '))
+           data.push(j)
+         }
+         loaded.add(file)
+         if(loaded.size%4===0||loaded.size===1)render()
+       }catch{}
+     }
+   }
+   await Promise.all(Array.from({length:5},consume))
+ }catch{}
+ running=false
+ render()
+ if(!index||loaded.size<index.files.length){
+   statusLine.textContent='Some jobs couldn’t load. Showing available results.'
+   more.hidden=false
+   more.textContent='Retry loading jobs'
+ }else more.textContent='Show more jobs'
+}
+function search(){
+ clearTimeout(timer)
+ detail=null
+ limit=18
+ history.replaceState(null,'','/jobs/')
+ load()
+ render()
+}
+$('form').onsubmit=e=>{e.preventDefault();search()}
+for(const input of [q,loc])input.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,350)}
+type.onchange=search
+clear.onclick=()=>{$('form').reset();search()}
+more.onclick=()=>{limit+=18;load();render()}
+if(detail||q.value||loc.value||type.selectedIndex)load()
+</script></body></html>
