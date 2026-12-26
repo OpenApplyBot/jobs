@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<script>
+const jobPath=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/i)
+if(jobPath)location.replace('/jobs/?id='+jobPath[1])
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenApplyBot — Job search for people and AI agents</title>
 <meta name="description" content="Search public job listings in plain English or connect an AI assistant through MCP and REST. Apply directly with employers.">
 <style>
