@@ -10,7 +10,7 @@
 **Discover jobs and internships directly from employer career sites.**<br>
 Search, save and track your applications in one place. Free to browse. Open source.
 
-[**Explore jobs →**](https://openapplybot.pages.dev/jobs/) · [Find internships](https://openapplybot.pages.dev/jobs/internships/) · [Try the demo](https://openapplybot.pages.dev/jobs/demo/)
+[**Explore jobs →**](https://openapplybot.pages.dev/jobs/) · [Find internships](https://openapplybot.pages.dev/jobs/internships/)
 
 [![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-6246F5)](LICENSE)
@@ -42,8 +42,6 @@ Job hunting often means opening dozens of career sites, repeating the same searc
 | [Career tools](https://openapplybot.pages.dev/jobs/tools/) | Compare resume keywords and estimate compensation using local tools. |
 | [Hiring insights](https://openapplybot.pages.dev/jobs/insights/) | Understand the monitored catalog through snapshot statistics. |
 | [Alerts & feeds](https://openapplybot.pages.dev/jobs/alerts/) | Revisit saved searches, watched companies and RSS feeds. |
-
-The [interactive demo](https://openapplybot.pages.dev/jobs/demo/) uses clearly labeled fictional listings, separate from live job data.
 
 ## How it works
 
