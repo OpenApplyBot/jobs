@@ -1,6 +1,8 @@
 """Public product homepage and consent-based email waitlist."""
 from html import escape
 from html import escape as e
+from collections import Counter
+from datetime import datetime, timezone, timedelta
 
 def _world_dots():
     # Coarse pixel-art world silhouette, clipped to a dotted globe.
@@ -40,8 +42,41 @@ def _world_dots():
                 dots.append(f'<circle cx="{x*5+120}" cy="{y*5+120}" r="1.65"/>')
     return "".join(dots)
 
+def _market_counts():
+    try:
+        from snapshot_store import read_snapshot
+        from job_classification import classify
+        from growth_metadata import normalize
+        snapshot = read_snapshot(__import__("pathlib").Path(__file__).resolve().parents[1] / "data")
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=72)
+        counts = Counter()
+        for job in snapshot.get("jobs", []):
+            if job.get("demo"):
+                continue
+            try:
+                seen = datetime.fromisoformat(job.get("last_seen", ""))
+                if seen.tzinfo is None:
+                    seen = seen.replace(tzinfo=timezone.utc)
+                if seen < cutoff:
+                    continue
+                country = normalize(classify(job)).get("country")
+                if country and country not in ("Unknown", "Remote"):
+                    counts[country] += 1
+            except (TypeError, ValueError, KeyError):
+                continue
+        return counts
+    except Exception:
+        return Counter()
+
 def home(count, companies, refresh, recent=""):
     globe = _world_dots()
+    market_counts = _market_counts()
+    market_cards = "".join(
+        f'<a class="market-card" href="/jobs/?location={escape(country, quote=True)}"><div><b>{escape(country)}</b><br><span>Recently observed listings</span></div><strong>{number:,}</strong></a>'
+        for country, number in market_counts.most_common(6)
+    )
+    if not market_cards:
+        market_cards = """<a class="market-card" href="/jobs/?location=India"><div><b>India</b><br><span>Explore opportunities</span></div><b>↗</b></a><a class="market-card" href="/jobs/remote/"><div><b>Remote worldwide</b><br><span>Explore opportunities</span></div><b>↗</b></a>"""
     return f\'''<style>
 .landing-page{{--oa-bg:#fbfbfd;--oa-panel:#fff;--oa-ink:#171821;--oa-muted:#777987;--oa-line:#e9e9ef;--oa-purple:#6254f5;--oa-purple2:#9a8cff;--oa-soft:#f3f1ff;background:var(--oa-bg);color:var(--oa-ink)}}
 html[data-theme="dark"] .landing-page{{--oa-bg:#090a10;--oa-panel:#11131d;--oa-ink:#f5f5fb;--oa-muted:#a2a4b4;--oa-line:#272938;--oa-purple:#9488ff;--oa-purple2:#b7aaff;--oa-soft:#1a1930}}
@@ -142,14 +177,7 @@ html[data-theme="dark"] .landing-page{{--oa-bg:#090a10;--oa-panel:#11131d;--oa-i
 <p class="landing-freshness">Snapshot updated: {escape(refresh)} · Always verify availability on the employer website.</p>
 <section class="coverage-section">
  <div class="coverage-head"><div><p class="eyebrow">GLOBAL COVERAGE</p><h2>Opportunities, from every direction.</h2></div><p>Explore employer-direct roles by location. Job availability changes, so every opportunity links back to its original employer source.</p></div>
- <div class="market-grid">
-  <a class="market-card" href="/jobs/?location=India"><div><b>India</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
-  <a class="market-card" href="/jobs/?location=United%20States"><div><b>United States</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
-  <a class="market-card" href="/jobs/?location=United%20Kingdom"><div><b>United Kingdom</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
-  <a class="market-card" href="/jobs/?location=Germany"><div><b>Germany</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
-  <a class="market-card" href="/jobs/?location=Netherlands"><div><b>Netherlands</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
-  <a class="market-card" href="/jobs/remote/"><div><b>Remote worldwide</b><br><span>Explore opportunities</span></div><b aria-hidden="true">↗</b></a>
- </div>
+ <div class="market-grid">{market_cards}</div>
 </section>
 <section class="landing-section recent-opportunities"><p class="eyebrow">FRESH FROM EMPLOYERS</p><h2>Recently discovered opportunities.</h2><p>Browse recently observed roles and confirm the latest details with the employer.</p><div class="recent-grid">{recent or "<p>No recent listings yet. Explore monitored employers.</p>"}</div><a class="secondary" href="/jobs/">Browse all jobs →</a></section>
 <section class="landing-section"><p class="eyebrow">A CLEARER WAY TO MOVE FORWARD</p><h2>From discovery to your next step.</h2><div class="landing-features">
