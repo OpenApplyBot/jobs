@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenApplyBot — Job search for people and AI agents</title>
+<meta name="description" content="Search public job listings in plain English or connect an AI assistant through MCP and REST. Apply directly with employers.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#303033;--muted:#aaa9b0;--peach:#ff9367}
+body{margin:0;background:#141415;color:#faf9f6;font:16px/1.55 Arial,sans-serif}
+nav,section,footer{width:min(1120px,90%);margin:auto}
+nav,.row,.end,form,.snippet{display:flex;align-items:center;gap:22px}
+nav,.end{justify-content:space-between}
+nav{height:82px;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:var(--peach)}
+.brand{display:inline-flex;align-items:center;font-weight:700;letter-spacing:-.8px;font-size:21px;gap:10px}
+.brand:before{content:'';width:25px;height:23px;display:inline-block;background:linear-gradient(#ff427b,#ffbc41);mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);transform:skew(-16deg)}
+button,.btn{display:inline-block;padding:11px 18px;border-radius:11px;border:0;background:#faf9f6;color:#18181a;font:600 15px Arial;cursor:pointer;white-space:nowrap}
+button:hover,.btn:hover{background:#ffbc9c;color:#141415}
+:focus-visible{outline:3px solid var(--peach);outline-offset:4px}
+section{text-align:center;padding:100px 0;border-bottom:1px solid var(--line)}
+.hero{padding:100px 0 108px;position:relative;isolation:isolate}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#f57d5577 1px,transparent 1.5px) 50% 50%/14px 14px;mask-image:linear-gradient(90deg,#000,transparent 24%,transparent 76%,#000)}
+.tag,.examples a{display:inline-block;font-size:14px;line-height:1.5;border:1px solid #373739;padding:5px 12px;border-radius:9px;background:#1b1b1c;color:#d5d3d3}
+h1,h2{font-weight:600;letter-spacing:-.065em;line-height:1.02;margin:24px 0}
+h1{font-size:clamp(53px,7.1vw,96px)}
+h1 em{font-style:normal;background:linear-gradient(100deg,#ffbe59,#ff8055,#ff507f);color:transparent;background-clip:text}
+h2{font-size:clamp(39px,5vw,68px)}
+p,.end,footer a:not(.btn,.brand){color:var(--muted)}
+section>p{font-size:clamp(17px,2vw,21px);margin:0 auto 36px;max-width:680px}
+form{max-width:740px;margin:auto;border:1px solid #484748;border-radius:19px;padding:9px;background:#222223;box-shadow:0 12px 36px #0004;gap:8px}
+input{background:none;border:none;min-width:0;flex:1;color:white;font-size:17px;padding:10px}
+form button{padding:16px 23px}
+.examples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 28px}
+.examples a:hover,footer a:hover{color:var(--peach)}
+small{color:var(--muted)}
+.statement{margin:58px auto 0;max-width:980px;font-size:clamp(27px,4.2vw,54px);font-weight:600;letter-spacing:-.05em;line-height:1.56;color:#85848a}
+.statement b{font-weight:inherit;color:white}
+.stack{display:inline-flex;vertical-align:middle;padding:4px 5px 4px 11px;border-radius:60px;background:#202022;border:1px solid #353537}
+i{font-style:normal;display:grid;place-items:center;width:1.14em;aspect-ratio:1;border:3px solid #202022;border-radius:50%;background:#f4e8db;color:#cc572a;margin-left:-7px}
+i span{font:700 .48em/1 monospace;letter-spacing:-.08em}
+i:nth-child(2){background:#c3ece0;color:#165752}
+i:nth-child(3){background:#dad2ff;color:#573eaa}
+i:nth-child(4){background:#ffc452;color:#171718}
+#setup{max-width:850px;border:none}
+.snippet,details{text-align:left;padding:18px 22px;border:1px solid #39393c;border-radius:14px;background:#1b1b1d;margin:10px 0}
+.snippet{justify-content:space-between}
+code{color:#ffc19c;overflow-wrap:anywhere;font:14px/1.65 monospace;min-width:0}
+summary{cursor:pointer;font-size:18px;font-weight:600}
+details p,.sample{font-size:16px;margin:15px 0 4px}
+details a,.sample a{text-decoration:underline;text-underline-offset:4px}
+footer{border-top:1px solid var(--line)}
+.links{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:35px;padding:60px 0}
+.links div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.links p{max-width:260px;margin:5px 0 12px}
+.end{font-size:14px;border-top:1px solid var(--line);padding:24px 0}
+svg{display:block;width:100%;margin:45px auto 68px}
+@media(max-width:700px){
+nav{height:68px}.row{gap:12px;font-size:14px}.brand{font-size:17px;gap:7px}.brand:before{width:19px}
+.row a:first-child{display:none}.btn{font-size:13px;padding:10px}
+section,.hero{padding:65px 0}.hero:before{opacity:.28}
+h1{font-size:clamp(40px,10.2vw,61px)}
+form button{font-size:14px;padding:14px 12px}input{font-size:16px;padding:6px}
+.links{grid-template-columns:1fr 1fr;gap:32px 14px;padding:38px 0;font-size:14px}
+.snippet{gap:8px;padding:12px}.snippet button{padding:10px}
+.end{font-size:12px}.statement{line-height:1.65}.stack{padding:2px 2px 2px 7px}i{border-width:2px;margin-left:-4px}
+svg{margin:12px auto 30px}
+}
+</style></head><body>
+<nav><a class="brand" href="/">OpenApplyBot</a><div class="row"><a href="#tools">Compatibility</a><a href="#setup">Setup</a><a class="btn" href="/jobs/">Browse jobs ↗</a></div></nav>
+<main><section class="hero">
+<div class="tag">@TOTAL@ jobs · Free to search</div>
+<h1>Find your next job<br><em>in plain English.</em></h1>
+<p>Describe the role you want, or let your AI assistant search for you. Apply directly on the employer’s site.</p>
+<form action="/jobs/" role="search"><input aria-label="Describe your ideal job" type="search" name="q" maxlength="160" placeholder="Show me software engineer jobs in Pune"><button>Search ↗</button></form>
+<div class="examples"><a href="/jobs/?q=Remote+jobs+in+India">Remote jobs in India</a><a href="/jobs/?q=Internships+in+Bangalore">Internships in Bangalore</a><a href="/jobs/?q=Jobs+at+OpenAI">Jobs at OpenAI</a></div>
+<small>Catalog snapshot · @DATE@</small>
+</section>
+<section id="tools"><div class="tag">Compatibility</div><h2>Bring jobs into your tools.</h2>
+<p>Use the same public catalog from a chat, a terminal, or your own app.</p>
+<div class="statement">Ask <span class="stack" aria-hidden="true"><i><span>✳</span></i><i><span>◎</span></i><i><span>✦</span></i></span> <b>Claude or ChatGPT,</b><br>
+connect <span class="stack" aria-hidden="true"><i><span>&gt;_</span></i><i><span>⌘</span></i><i><span>⚙</span></i><i><span>+</span></i></span> <b>your AI agent,</b><br>
+or build <span class="stack" aria-hidden="true"><i><span>{ }</span></i><i><span>&lt;/&gt;</span></i><i><span>↗</span></i></span> <b>your own workflow</b><br>
+with <b>MCP or the REST API.</b></div>
+</section>
+<section id="setup"><div class="tag">Setup guide</div><h2>Connect OpenApplyBot.</h2>
+<p>Copy the remote MCP address and choose your tool below. The server is read-only and needs no API key.</p>
+<div class="snippet"><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><button>Copy</button></div>
+<details open><summary>ChatGPT</summary><p>On the web, open Settings → Apps → Create if your plan and workspace allow custom MCP apps. Name it OpenApplyBot, paste the address, select no authentication and scan the tools. Create the app, then select it in a new chat. If creation is disabled, check your <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">workspace permissions</a>.</p></details>
+<details><summary>Claude</summary><p>Open Connectors → Add → Custom → Web. Enter OpenApplyBot and the MCP address. Continue, choose No sign in, and finish adding the connector. Enable it in a conversation. <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Claude connector help</a></p></details>
+<details><summary>OpenClaw, Hermes and other agents</summary><p>If your version supports remote MCP, add a server named openapplybot in your agent’s MCP configuration. Choose Streamable HTTP, paste the address above and leave credentials empty. Reload tools and check for <code>search_jobs</code> and <code>get_job</code>. For HTTP-only clients use the API below.</p></details>
+<details><summary>Terminal and REST API</summary><p>Run this command in a terminal with curl. You can also import the <a href="https://openapplybot-mcp.om-khalane-dev.workers.dev/openapi.json">OpenAPI schema</a>.</p>
+<div class="snippet"><code>curl -G 'https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs' --data-urlencode 'query=engineer' --data 'limit=3'</code><button>Copy</button></div>
+<p>Pass each <code>next_cursor</code> back as <code>cursor</code> with the same filters, even after empty pages, until it is null. Use <code>/v1/get_job?key=</code> with a returned job key for details.</p></details>
+<details><summary>Test your connection</summary><p>Send this prompt in your connected assistant.</p><div class="snippet"><code>Use OpenApplyBot to find three software engineer jobs in Pune. Follow next_cursor until you have three or it is null. Show the snapshot date, companies and application links.</code><button>Copy</button></div><p>Check that the assistant called search_jobs. Verify availability on the employer site before applying. Keep personal information out of queries.</p></details>
+</section></main>
+<footer><div class="links"><div><a href="/" class="brand">OpenApplyBot</a><p>Public job listings for people and AI assistants.</p><a href="/jobs/" class="btn">Browse jobs ↗</a></div>
+<div><b>Find work</b><a href="/jobs/">All jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/?mode=Remote">Remote jobs</a></div>
+<div><b>Developers</b><a href="#setup">Setup guide</a><a href="https://openapplybot-mcp.om-khalane-dev.workers.dev/openapi.json">OpenAPI ↗</a><a href="https://github.com/OpenApplyBot/jobs/tree/main/agents">MCP source ↗</a></div>
+<div><b>Project</b><a href="https://github.com/OpenApplyBot/jobs">GitHub ↗</a><a href="https://github.com/OpenApplyBot/jobs/issues">Report an issue ↗</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/NOTICE.md">Data notice ↗</a></div></div>
+<div class="end">© 2026 OpenApplyBot<a href="#">Back to top ↑</a></div>
+<svg aria-hidden="true" viewBox="0 0 1120 205"><defs>
+<linearGradient id="fire" x2="0" y2="1"><stop stop-color="#a82674"/><stop offset=".45" stop-color="#f43857"/><stop offset="1" stop-color="#ffc539"/></linearGradient>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="white"/></pattern>
+<mask id="pixels"><rect width="100%" height="100%" fill="url(#dots)"/></mask></defs>
+<text x="4" y="152" textLength="1108" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-weight="700" font-size="172" letter-spacing="-9" mask="url(#pixels)" fill="url(#fire)">OpenApplyBot</text></svg></footer>
+<script>
+for(const button of document.querySelectorAll('.snippet button')){
+ button.onclick=async()=>{
+   try{await navigator.clipboard.writeText(button.previousElementSibling.textContent);button.textContent='Copied'}
+   catch{getSelection().selectAllChildren(button.previousElementSibling);button.textContent='Select & copy'}
+   setTimeout(()=>button.textContent='Copy',2000)
+ }
+}
+</script></body></html>
