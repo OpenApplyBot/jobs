@@ -23,11 +23,9 @@ def copy(path):
 for path in [index_url,*meta['files'],*meta.get('search',{}).get('records',[]),*meta.get('search',{}).get('buckets',[])]:
     if (dist/path.lstrip('/')).exists():
         copy(path)
-if (dist/'immutable/assets/company-icons').exists():
-    shutil.copytree(dist/'immutable/assets/company-icons',out/'immutable/assets/company-icons')
-# Publish the actual rendered homepage (landing.py), not the legacy static template.
-shutil.copyfile(dist/'index.html',out/'index.html')
-shutil.copytree(dist/'assets',out/'assets',dirs_exist_ok=True)
+for directory in ['immutable/assets/company-icons','assets/brand']:
+    if (dist/directory).exists():
+        shutil.copytree(dist/directory,out/directory)
 
 # Mix companies so a single large employer cannot fill the opening screen.
 first = {}
@@ -45,6 +43,7 @@ def card(j):
 
 html=(root/'board.html').read_text().replace('@INDEX@',index_url).replace('@DATE@',meta['generated_at'][:10]).replace('@TOTAL@',f"{meta['count']:,}").replace('@ROWS@',''.join(map(card,first.values())))
 html=html.replace('@PARSER@',(root.parent/'agents/search.mjs').read_text().replace('export function','function'))
+(out/'index.html').write_text((root/'home.html').read_text().replace('@TOTAL@',f"{meta['count']:,}").replace('@DATE@',meta['generated_at'][:10]))
 (out/'setup').mkdir()
 shutil.copyfile(root/'setup.html',out/'setup/index.html')
 shutil.copyfile(root/'openapplybot.postman_collection.json',out/'setup/openapplybot.postman_collection.json')
