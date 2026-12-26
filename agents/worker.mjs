@@ -1,7 +1,8 @@
+import {compileSearch} from './search.mjs'
 // Stateless Cloudflare Worker. Deploy as openapplybot-mcp with workers.dev enabled.
 const site = 'https://openapplybot.pages.dev'
 const properties = {
-  query: {type:'string', description:'All words in title, company, department or skills'},
+  query: {type:'string', description:'Natural language, e.g. software engineer jobs in Pune'},
   location: {type:'string'}, company: {type:'string'}, work_mode: {type:'string'},
   internship: {type:'boolean'}, limit: {type:'integer',minimum:1,maximum:20},
   cursor: {type:'string',description:'Continue the same filters with next_cursor'}
@@ -48,7 +49,7 @@ async function run(name,a){
   check(rev===version)
   let s=single?Number(a.key.split('-')[0]):Number(start), i=Number(pos)
   check(s<idx.files.length)
-  const words=lower(a.query).split(/\s+/), jobs=[]
+  const intent=compileSearch(a.query), jobs=[]
   const result={snapshot:idx.generated_at,catalog_size:idx.count,jobs,next_cursor:null}
   let budget=4
   while(s<idx.files.length && budget && jobs.length<limit){
@@ -65,8 +66,7 @@ async function run(name,a){
       if(a.internship!==undefined && j.is_internship!==a.internship) continue
       if(!lower(j.location_search||j.location).includes(lower(a.location)) ||
          !lower(j.company).includes(lower(a.company)) || !lower(j.work_mode).includes(lower(a.work_mode))) continue
-      const hay=lower([j.title,j.company,j.department,...(j.skills||[])].join(' '))
-      if(words.every(w=>hay.includes(w))) jobs.push(present(j,s))
+      if(intent.test(j)) jobs.push(present(j,s))
     }
     if(single) return result
     if(i===rows.length){s++;i=0}
@@ -111,3 +111,4 @@ export default {async fetch(req){
   if(['true','false'].includes(a.internship)) a.internship=a.internship==='true'
   try{return json(await run(t.name,a))}catch(e){return json({error:problem(e)},e.message==='Invalid input'?400:503)}
 }}
+
