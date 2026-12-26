@@ -19,34 +19,76 @@
     const alpha=samples[4*i+3];
     if(alpha<55) continue;
     const x=i%180, y=Math.floor(i/180);
-    dots.push([x*12,y*12,alpha>170?10:7,x/180*1350+Math.random()*320]);
+    dots.push([x*12,y*12,alpha>170?10:7,x/180*860+Math.random()*180]);
   }
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame, start, visible=false;
-  function paint(time){
-    ctx.clearRect(0,0,2160,312);
-    ctx.fillStyle='#2162df';
-    for(const [x,y,size,delay] of dots){
-      const level = Math.min(1,Math.max(0,(time-delay)/185),Math.max(0,(3770-time)/900));
-      ctx.globalAlpha=.065+.935*level;
-      const side=size*(.72+.28*level);
-      ctx.fillRect(x+(12-side)/2,y+(12-side)/2,side,side);
-    }
-    canvas.dataset.ready='true';
-  }
-  function tick(now){
-    start ??= now;
-    paint((now-start)%4650);
-    frame=requestAnimationFrame(tick);
-  }
-  function sync(){
+  const panel = canvas.closest('.ft-art');
+  const ink = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  ink.addColorStop(0, '#b90538');
+  ink.addColorStop(.52, '#dc2c4f');
+  ink.addColorStop(1, '#d97722');
+  const gray = document.createElement('canvas');
+  gray.width = canvas.width;
+  gray.height = canvas.height;
+  const base = gray.getContext('2d');
+  base.fillStyle = '#d5d2d3';
+  for (const [x,y,size] of dots) base.fillRect(x,y,size,size);
+
+  let visible = false, started = false, frame = 0;
+  function rest() {
     cancelAnimationFrame(frame);
-    start=undefined;
-    if(motion.matches) paint(2300);
-    else if(visible && !document.hidden) frame=requestAnimationFrame(tick);
+    frame = 0;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(gray,0,0);
+    canvas.style.removeProperty('--glow');
   }
-  paint(2300);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
-  motion.addEventListener('change',sync);
-  document.addEventListener('visibilitychange',sync);
+  function glow(delay = 0) {
+    if (!visible || frame || document.hidden || motion.matches) return;
+    const start = performance.now() + delay;
+    function tick(now) {
+      const t = now - start;
+      if (t >= 2850) return rest();
+      if (t >= 0) {
+        const fade = Math.min(1,(2850-t)/800);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(gray,0,0);
+        ctx.fillStyle = ink;
+        for (const [x,y,size,lag] of dots) {
+          if (t < lag) continue;
+          ctx.globalAlpha = Math.min(1,(t-lag)/220)*fade;
+          ctx.fillRect(x,y,size,size);
+        }
+        canvas.style.setProperty('--glow',String(.21*Math.min(1,t/950)*fade));
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  rest();
+  canvas.dataset.ready = 'true';
+  panel.dataset.reveal = 'hidden';
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= .18;
+    panel.dataset.reveal = visible ? 'shown' : 'hidden';
+    if (!visible) rest();
+    else if (!started) {
+      started = true;
+      glow(520);
+    }
+  }, {threshold:[0,.18]}).observe(panel);
+
+  // Listen on the artwork only, including at the bottom of the document.
+  panel.addEventListener('wheel', e => {
+    if (e.deltaY && !e.ctrlKey) glow();
+  }, {passive:true});
+  let touchY;
+  panel.addEventListener('touchstart', e => {
+    touchY = e.touches[0].clientY;
+  }, {passive:true});
+  panel.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && Math.abs(e.touches[0].clientY-touchY)>8) glow();
+  }, {passive:true});
+  motion.addEventListener('change',rest);
+  document.addEventListener('visibilitychange',rest);
 })();
