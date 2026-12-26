@@ -10,12 +10,12 @@ header>div,.bar{display:flex;align-items:center;justify-content:space-between;ga
 header>div{height:70px;font-size:13px;color:#61677b}
 header img{width:166px;max-height:46px}
 h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px;margin:30px 0 17px}
-form{display:grid;grid-template-columns:1.5fr 1fr auto auto;gap:10px}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 label{display:flex;align-items:center;gap:10px;min-width:0}
-label,select,button{background:white;border:1px solid #d9dce7;border-radius:10px;padding:13px 16px;font:inherit;color:inherit}
+label,button{background:white;border:1px solid #d9dce7;border-radius:10px;padding:13px 16px;font:inherit;color:inherit}
 input{border:0;outline:none;width:100%;font:inherit;color:inherit;background:none;min-width:0}
 svg{width:20px;height:20px;flex:none;stroke:#74788f;fill:none;stroke-width:1.8}
-button,select{cursor:pointer}
+button{cursor:pointer}
 label:focus-within,:focus-visible{outline:3px solid #beb5ff}
 button{background:#5842e8;color:white;border-color:transparent;font-weight:600}
 button:hover{background:#4630cc}
@@ -34,7 +34,7 @@ a:hover{background:#e2dcff}
 [hidden]{display:none!important}
 main{padding-bottom:50px}
 @media(max-width:740px){
-form{grid-template-columns:1fr auto}label{grid-column:1/-1}
+form{gap:6px}label{padding:12px 9px}input{font-size:16px}button{padding:12px}
 header img{width:135px}header>div{font-size:11px;height:58px}
 article{grid-template-columns:32px minmax(0,1fr) auto;padding:16px 12px;gap:5px 11px}
 article img{width:30px;height:30px;align-self:start}
@@ -42,27 +42,25 @@ article img{width:30px;height:30px;align-self:start}
 a{grid-column:3;grid-row:1;padding:7px 9px;font-size:13px}
 h2{font-size:15px}h1{margin:18px 0 12px}
 }
-</style></head>
+.help,#intent{font-size:14px;color:#565e78;margin:10px 0}#intent{font-weight:600;color:#5137bd}form label{padding-block:16px} </style></head>
 <body><header><div><a style="background:none;padding:0" href="/"><img src="/assets/brand/horizontal-primary.svg" alt="OpenApplyBot"></a>Catalog · @DATE@</div></header>
 <main><h1>Find jobs</h1>
 <form role="search">
-<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Job title, company or skill" placeholder="Try “software engineer jobs in Pune”" maxlength="160"></label>
-<label><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="loc" type="search" aria-label="Location" placeholder="City or country"></label>
-<select aria-label="Job filter"><option>All jobs</option><option>Remote</option><option>Hybrid</option><option>Internships</option></select>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Describe the job you want" placeholder="Try “Remote jobs in India”" maxlength="160"></label>
 <button>Search</button></form>
-<p id="intent" hidden></p><div class="bar"><strong role="status">@TOTAL@ jobs</strong><button id="clear" hidden>Clear filters</button></div>
+<p class="help">Describe a role, location, company or work arrangement in one sentence.</p><p id="intent" hidden></p><div class="bar"><strong role="status">@TOTAL@ jobs</strong><button id="clear" hidden>Clear search</button></div>
 <section>@ROWS@</section><button id="more">Show more jobs</button></main>
 <script>
 @PARSER@
 const $=s=>document.querySelector(s), list=$('section'), more=$('#more'), clear=$('#clear')
-const q=$('#q'), loc=$('#loc'), type=$('select'), statusLine=$('strong')
+const q=$('#q'), statusLine=$('strong')
 const initial=list.innerHTML, params=new URLSearchParams(location.search)
 let detail=location.pathname.match(/^\/jobs\/([a-f0-9]{24})\/?$/)?.[1]
 if(/^[a-f0-9]{24}$/i.test(params.get('id')))detail=params.get('id')
 q.value=params.get('q')||''
-loc.value=params.get('location')||''
-if(['Remote','Hybrid','Internships'].includes(params.get('mode')))type.value=params.get('mode')
-if(location.pathname.includes('/internships'))type.value='Internships'
+const legacyMode=location.pathname.includes('/internships')?'Internships':params.get('mode')
+if(['Remote','Hybrid','Internships'].includes(legacyMode))q.value=(legacyMode+' '+q.value).trim()
+if(params.get('location'))q.value=(q.value+' in '+params.get('location')).trim()
 const seed=new Set([...list.children].map(el=>el.dataset.id))
 const data=[], loaded=new Set()
 let index,running=false,limit=18,timer
@@ -78,10 +76,11 @@ function card(j){
  return el
 }
 function render(){
- const intent=compileSearch(q.value), place=lower(loc.value), mode=type.value
- const filtered=!!(detail||q.value.trim()||place||type.selectedIndex)
+ const intent=compileSearch(q.value)
+ const filtered=!!(detail||q.value.trim())
+ $('.help').hidden=filtered
  $('#intent').hidden=!intent.labels.length
- $('#intent').textContent='Searching for '+intent.labels.join(' · ')
+ $('#intent').textContent='Matching '+intent.labels.join(' · ')
  clear.hidden=!filtered
  if(!filtered&&limit===18){
    if(!list.firstElementChild?.dataset.id||list.children.length!==18)list.innerHTML=initial
@@ -90,8 +89,7 @@ function render(){
    return
  }
  const matches=data.filter(j=>detail?j.id===detail:
-   (!place||j.where.includes(place))&&intent.test(j)&&
-   (mode==='All jobs'||(mode==='Internships'?j.is_internship:j.work_mode===mode)))
+   intent.test(j))
  if(!filtered){
    if(list.firstElementChild?.dataset.id===undefined)list.innerHTML=initial
    while(list.children.length>18)list.lastElementChild.remove()
@@ -151,17 +149,15 @@ function search(){
  limit=18
  const args=new URLSearchParams()
  if(q.value)args.set('q',q.value)
- if(loc.value)args.set('location',loc.value)
- if(type.selectedIndex)args.set('mode',type.value)
  history.replaceState(null,'','/jobs/'+(args.size?'?'+args:''))
  load()
  render()
 }
 $('form').onsubmit=e=>{e.preventDefault();search()}
-for(const input of [q,loc])input.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,350)}
-type.onchange=search
+q.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,350)}
+
 clear.onclick=()=>{$('form').reset();search()}
 more.onclick=()=>{limit+=18;load();render()}
-if(detail||q.value||loc.value||type.selectedIndex)load()
+if(detail||q.value)load()
 </script></body></html>
 
