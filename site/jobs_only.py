@@ -44,6 +44,9 @@ def card(j):
 html=(root/'board.html').read_text().replace('@INDEX@',index_url).replace('@DATE@',meta['generated_at'][:10]).replace('@TOTAL@',f"{meta['count']:,}").replace('@ROWS@',''.join(map(card,first.values())))
 html=html.replace('@PARSER@',(root.parent/'agents/search.mjs').read_text().replace('export function','function'))
 (out/'index.html').write_text((root/'home.html').read_text().replace('@TOTAL@',f"{meta['count']:,}").replace('@DATE@',meta['generated_at'][:10]))
+(out/'setup').mkdir()
+shutil.copyfile(root/'setup.html',out/'setup/index.html')
+shutil.copyfile(root/'openapplybot.postman_collection.json',out/'setup/openapplybot.postman_collection.json')
 for path in ['jobs/index.html','jobs/internships/index.html']:
     (out/path).parent.mkdir(parents=True,exist_ok=True)
     (out/path).write_text(html)
