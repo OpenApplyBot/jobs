@@ -28,7 +28,10 @@ flock -s 7
 if ((check)); then exit 0; fi
 version="${OPENAPPLY_WRANGLER_VERSION:-4.171.0}"
 [[ "$version" =~ ^4\.[0-9]+\.[0-9]+$ ]] || { echo "Specify an explicit Wrangler 4 version"; exit 2; }
-args=(pages deploy site/dist --project-name openapplybot --branch main)
+board_dir="$(mktemp -d)"
+trap 'rm -rf -- "$board_dir"' EXIT
+"$python_bin" site/jobs_only.py "$board_dir"
+args=(pages deploy "$board_dir" --project-name openapplybot --branch main)
 if ((skip)); then args+=(--skip-caching); fi
 if ((debug)); then export WRANGLER_LOG=debug; fi
 log="$(mktemp "$state/deploy-logs/deploy-XXXXXXXX.log")"
