@@ -1,86 +1,139 @@
 <div align="center">
 
 <a href="https://openapplybot.pages.dev/">
-  <img src="site/assets/brand/horizontal-primary.svg#gh-light-mode-only" alt="OpenApplyBot" width="300">
-  <img src="site/assets/brand/horizontal-reverse.svg#gh-dark-mode-only" alt="OpenApplyBot" width="300">
+  <img src="site/assets/brand/horizontal-primary.svg#gh-light-mode-only" alt="OpenApplyBot" width="320">
+  <img src="site/assets/brand/horizontal-reverse.svg#gh-dark-mode-only" alt="OpenApplyBot" width="320">
 </a>
 
-# Find your next opportunity.
+# Find your next job in plain English.
 
-**A simple, open-source way to discover jobs and internships from employer career sites.**
+**Search a large public job catalog yourself — or connect your AI assistant and let it search for you.**
 
-Search opportunities, review the original listing, and apply directly with the employer.
+Discover opportunities and apply directly on the employer's website. Free to search. Read-only APIs. Open source.
 
-[**Browse jobs**](https://openapplybot.pages.dev/jobs/) · [**Explore internships**](https://openapplybot.pages.dev/jobs/internships/) · [**View the website**](https://openapplybot.pages.dev/)
+[**Search jobs**](https://openapplybot.pages.dev/jobs/) · [**Find internships**](https://openapplybot.pages.dev/jobs/internships/) · [**Connect an AI assistant**](https://openapplybot.pages.dev/setup/) · [**Browse the catalog**](https://openapplybot.pages.dev/)
 
 [![CI](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenApplyBot/jobs/actions/workflows/ci.yml)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-6246F5)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/OpenApplyBot/jobs?style=flat)](https://github.com/OpenApplyBot/jobs/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/OpenApplyBot/jobs)](https://github.com/OpenApplyBot/jobs/issues)
 
-<a href="https://openapplybot.pages.dev/"><img src="site/assets/brand/github-social-preview.png" alt="OpenApplyBot — Discover, Apply, Track" width="900"></a>
+<a href="https://openapplybot.pages.dev/"><img src="site/assets/brand/github-social-preview.png" alt="OpenApplyBot — Find jobs in plain English and apply directly" width="900"></a>
 
 </div>
 
 ## What is OpenApplyBot?
 
-OpenApplyBot collects publicly available job and internship listings from monitored employer career pages and applicant-tracking systems (ATS). It brings those opportunities into one searchable catalog while preserving the link to the original employer listing.
+OpenApplyBot is a public job-search catalog built for people and AI assistants. Search by role, skills, employer or location, explore job and internship listings, and follow the original employer application link.
 
-The goal is straightforward: **discover a role, check the source, and apply directly.**
+You can use the website directly or connect a compatible AI client through the public, read-only Model Context Protocol (MCP) server or REST API. OpenApplyBot provides the job catalog; your assistant interprets your preferences and helps find relevant results.
 
-- **Employer-direct links:** applications stay on the employer's official career site.
-- **Searchable discovery:** find opportunities by role, skills, company and available filters.
-- **Freshness-aware listings:** records include source and observation information so users can verify the original posting.
-- **Free to browse:** no account is required to explore public listings.
-- **Open source:** the collection and website code can be inspected and improved by the community.
+## Catalog snapshot
 
-OpenApplyBot is an independent discovery project. It is not an employer, recruiter, or automated application service.
+<sub>Figures displayed on the live website; catalog values change as new snapshots are published.</sub>
 
-## Explore OpenApplyBot
+| Catalog metric | Published value |
+| --- | ---: |
+| Indexed job listings | **204,914** |
+| Employer names in catalog | **5,422** |
+| Countries represented in mapped listings | **110** |
+| Listings with identifiable country data | **51,341** |
+| Catalog snapshot shown on website | **26 December 2026** |
 
-| Area | Purpose |
+The mapped-country breakdown covers listings with identifiable country data, not the entire catalog. Counts and coverage can change after a refresh. A listing is an observed record, not a guarantee that the employer is still accepting applications; always verify the original posting.
+
+## Search and explore
+
+| Destination | What you'll find |
 | --- | --- |
-| [Jobs](https://openapplybot.pages.dev/jobs/) | Search employer-posted roles and open the original application link. |
-| [Internships](https://openapplybot.pages.dev/jobs/internships/) | Find internship and student opportunities. |
-| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Browse monitored employers and their observed listings. |
-| [Application tracker](https://openapplybot.pages.dev/jobs/tracker/) | Save opportunities and manage your application progress locally in your browser. |
-| [Career tools](https://openapplybot.pages.dev/jobs/tools/) | Use local tools for resume keyword comparison and compensation estimates. |
-| [Insights](https://openapplybot.pages.dev/jobs/insights/) | Explore statistics about the collected catalog. |
-| [Alerts and feeds](https://openapplybot.pages.dev/jobs/alerts/) | Revisit saved searches, watched companies and RSS feeds. |
+| [All jobs](https://openapplybot.pages.dev/jobs/) | Search the public catalog by role, skills, company and location. |
+| [Internships](https://openapplybot.pages.dev/jobs/internships/) | Discover internship opportunities. |
+| [Remote jobs](https://openapplybot.pages.dev/jobs/remote/) | Explore remote opportunities. |
+| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Browse employers represented in the catalog. |
+| [Coverage](https://openapplybot.pages.dev/coverage/) | Explore catalog and source coverage. |
+| [Locations](https://openapplybot.pages.dev/locations/) | Browse jobs by geography. |
+| [AI assistants](https://openapplybot.pages.dev/ai/) | Learn about AI-powered job discovery. |
+| [Setup guide](https://openapplybot.pages.dev/setup/) | Connect ChatGPT, Claude, Cursor, n8n and other compatible clients. |
+| [REST API](https://openapplybot.pages.dev/api/) | Integrate public job search into your own tools. |
+
+## Connect your AI assistant
+
+<badge>Public · Read-only · No API key required</badge>
+
+The MCP server exposes job-search tools to compatible assistants. It uses Streamable HTTP.
+
+**MCP endpoint**
+
+```text
+https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp
+```
+
+Available MCP tools:
+
+- `search_jobs` — search listings using role, keyword and supported filters.
+- `get_job` — retrieve a listing and its employer application link.
+
+### Supported connection examples
+
+- [ChatGPT setup](https://openapplybot.pages.dev/setup/#chatgpt)
+- [Claude setup](https://openapplybot.pages.dev/setup/#claude)
+- [Claude Code setup](https://openapplybot.pages.dev/setup/#claude-code)
+- [Cursor setup](https://openapplybot.pages.dev/setup/#cursor)
+- [Gemini CLI setup](https://openapplybot.pages.dev/setup/#gemini-cli)
+- [VS Code setup](https://openapplybot.pages.dev/setup/#vs-code)
+- [n8n setup](https://openapplybot.pages.dev/setup/#n8n)
+- [Python, curl and Postman examples](https://openapplybot.pages.dev/setup/)
+
+For Claude Code, for example:
+
+```bash
+claude mcp add --transport http openapplybot https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp
+```
+
+In ChatGPT, create a custom app/connector if your account or workspace supports it, use the MCP URL above and select no authentication. Follow the [current setup guide](https://openapplybot.pages.dev/setup/) for client-specific instructions; availability and setup options vary by client and account.
+
+### REST API
+
+Search the public catalog without an API key:
+
+```bash
+curl "https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs?query=engineer&limit=3"
+```
+
+The response includes matching jobs and a `next_cursor` when more results are available. Pass that cursor with the same search to continue pagination.
+
+The public API also provides job lookup and health information. See the [REST API guide](https://openapplybot.pages.dev/api/) and [setup examples](https://openapplybot.pages.dev/setup/).
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    A[Employer career sites and public ATS endpoints] --> B[Python collection adapters]
-    B --> C[(Local SQLite catalog)]
-    C --> D[Validated public job metadata]
-    D --> E[Static site generator]
-    E --> F[Cloudflare Pages]
-    F --> G[Browser search and job links]
-    E --> H[Sitemaps and RSS feeds]
+    A[Employer career sites and public ATS sources] --> B[Collection and validation]
+    B --> C[(Normalized job catalog)]
+    C --> D[Website search]
+    C --> E[Read-only REST API]
+    C --> F[Read-only MCP server]
+    D --> G[Original employer application page]
+    E --> H[Developer tools and workflows]
+    F --> I[ChatGPT, Claude, Cursor and other AI clients]
 ```
 
-The system separates data collection from public delivery:
+- **One catalog:** the website, REST API and MCP server expose the same public job-search data.
+- **Employer applications:** users follow the original employer application URL.
+- **AI-friendly:** compatible assistants can search the catalog through MCP tools.
+- **Read-only discovery:** public search does not require a user account or API key.
+- **Free-tier-first infrastructure:** the project is designed to operate within Cloudflare's free-tier constraints.
 
-1. **Collect:** Python adapters retrieve permitted public listing metadata from configured sources.
-2. **Validate:** records are normalized and checked before they enter the publishable catalog.
-3. **Build:** the static generator creates pages, search data and feeds.
-4. **Publish:** the generated site is hosted on Cloudflare Pages.
-5. **Discover:** visitors search in their browser and follow the employer's application link.
-
-The public site does not need a production application database or a paid AI API to serve its core discovery experience. AI-agent integrations and richer natural-language job retrieval are an intended extension; they should not be mistaken for a requirement to browse or apply.
-
-## Run locally
+## Run the project locally
 
 ### Requirements
 
 - Git
 - Python 3.12+
 - Python virtual environments
-- `flock` on Linux (provided by the `util-linux` package)
+- `flock` on Linux (provided by `util-linux`)
 
-Node.js and npm are only needed for browser tests or Wrangler deployment.
+Node.js/npm is needed for browser tests and Wrangler-based deployment.
 
 ### Start a local preview
 
@@ -92,26 +145,24 @@ cd jobs
 
 Open [http://127.0.0.1:8080](http://127.0.0.1:8080/).
 
-The preview builds from the snapshot available in your checkout. If that snapshot is old or contains no recent verified listings, the number of visible opportunities may be limited.
+The local preview uses the snapshot available in your checkout. It may differ from the live catalog if the local data has not been refreshed.
 
-### Collect and validate listings
+### Audit, collect and validate
 
 ```bash
-# Audit selected sources without changing the local database.
+# Read-only audit of selected sources; does not update the local database.
 ./run-scrapers.sh --audit --sources openai,anthropic --workers 2 --retries 0
 
-# Collect listings and rebuild locally.
+# Collect selected sources and build locally.
 ./run-scrapers.sh --sources openai,anthropic
 
 # Validate the generated site without deploying.
 ./deploy-cloudflare.sh --check
 ```
 
-Use `./run-scrapers.sh` for the configured full collection run. Start with a small source selection, review the output and respect each source's terms and rate limits.
+Use `./run-scrapers.sh` for the configured full collection run. Begin with a small source selection, review the results and respect each source's terms, access restrictions and rate limits.
 
-### Tests
-
-Install the Python dependencies and run the static-site checks:
+### Run checks
 
 ```bash
 python3 -m venv .venv
@@ -123,39 +174,59 @@ python3 scripts/seo_audit.py
 python3 scripts/deploy_preflight.py
 ```
 
-Browser tests are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for browser tests and contribution requirements.
+
+## Brand assets
+
+The repository includes the current OpenApplyBot brand artwork and export formats:
+
+| Asset | File |
+| --- | --- |
+| Primary horizontal logo | [horizontal-primary.svg](site/assets/brand/horizontal-primary.svg) |
+| Reverse horizontal logo | [horizontal-reverse.svg](site/assets/brand/horizontal-reverse.svg) |
+| Primary symbol | [symbol-primary.svg](site/assets/brand/symbol-primary.svg) |
+| Reverse symbol | [symbol-reverse.svg](site/assets/brand/symbol-reverse.svg) |
+| App icon | [app-icon-violet.png](site/assets/brand/app-icon-violet.png) |
+| Favicon | [favicon.svg](site/assets/brand/favicon.svg) |
+| GitHub social preview | [github-social-preview.png](site/assets/brand/github-social-preview.png) |
+| Default social artwork | [og-default-dark.png](site/assets/brand/og-default-dark.png) · [og-default-light.png](site/assets/brand/og-default-light.png) |
+| Companies social artwork | [companies-og.png](site/assets/brand/companies-og.png) |
+| Internship social artwork | [internships-og.png](site/assets/brand/internships-og.png) |
+
+See the [online press and brand kit](https://openapplybot.pages.dev/press/) or [source brand kit](site/brand-kit/) for additional formats and usage information.
 
 ## Repository structure
 
-| Path | Description |
+| Path | Purpose |
 | --- | --- |
-| `site/` | Static website, browser UI, search, build process, tests and brand assets. |
-| `backend/` | Employer and ATS collection adapters, plus the optional legacy API. |
+| `site/` | Static website, search experience, build pipeline, tests and brand assets. |
+| `backend/` | Employer and ATS collection adapters and optional legacy API. |
 | `data/` | Committed public seed data and sanitized reports; active local snapshots are not committed. |
-| `scripts/` | Collection, validation, archive, operator and deployment commands. |
-| `docs/` | Architecture, source coverage, launch and deployment documentation. |
-| `extension/` | Browser extension for launching job searches. |
+| `scripts/` | Collection, validation, archive, sync and deployment utilities. |
+| `ai-platform/` | Cloudflare Worker, REST/MCP service and catalog integration. |
+| `docs/` | Architecture, AI-agent roadmap, source coverage and operator documentation. |
+| `extension/` | Browser search launcher. |
 | `frontend/` | Legacy React development interface. |
 
 ## Data quality, privacy and limitations
 
-- Listings are observations, **not a guarantee that a vacancy is still open**. Always verify availability, requirements, compensation and eligibility on the employer's website.
-- A missing listing or an empty scraper result does not prove that an employer has no vacancies. Upstream rate limits, timeouts and source changes can affect collection.
+- Listings are observations, **not a guarantee that a vacancy is still open**. Confirm availability, eligibility, compensation and application requirements on the employer's website.
+- Search results and source coverage depend on the latest successfully published catalog snapshot.
+- Empty scraper results, upstream timeouts or rate limits do not prove that an employer has no open roles.
 - Only collect and publish information that the source permits. Do not bypass authentication, access controls or anti-abuse protections.
-- The application tracker stores its data in browser storage. Back up important records and avoid putting sensitive personal information in notes.
-- Coverage is limited to configured and monitored sources; it does not represent the entire job market.
-- Demo records, where shown, are illustrative and must not be treated as real vacancies.
+- The MCP and REST interfaces are read-only discovery services. OpenApplyBot does not submit applications on your behalf.
+- Avoid sharing sensitive personal information in search prompts or third-party AI conversations.
 
-Read the [privacy notice](https://openapplybot.pages.dev/privacy/), [NOTICE.md](NOTICE.md), [scraper repair log](SCRAPER_REPAIR_LOG.md) and [deployment guide](docs/STATIC_LAUNCH.md) for more detail.
+Read the [privacy notice](https://openapplybot.pages.dev/privacy/), [NOTICE.md](NOTICE.md), [scraper repair log](SCRAPER_REPAIR_LOG.md), [AI-agent roadmap](docs/AI_AGENT_ROADMAP.md) and [deployment guide](docs/STATIC_LAUNCH.md).
 
 ## Contributing
 
-Contributions that improve source reliability, job-link quality, search, accessibility, documentation and tests are welcome.
+Contributions that improve source reliability, job-link quality, search relevance, MCP/REST integrations, accessibility, documentation and tests are welcome.
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
 2. Search existing issues before starting substantial work.
-3. Make changes in a focused branch and include test evidence.
-4. Never commit credentials, local databases, raw private responses or personal data.
+3. Work in a focused branch and include test evidence.
+4. Never commit credentials, local databases, private raw responses or personal data.
 
 - [Report a bug](https://github.com/OpenApplyBot/jobs/issues/new?template=bug_report.md)
 - [Suggest a feature](https://github.com/OpenApplyBot/jobs/issues/new?template=feature_request.md)
@@ -164,20 +235,20 @@ Contributions that improve source reliability, job-link quality, search, accessi
 
 ## Deployment
 
-The production site is a static Cloudflare Pages deployment. Collection and publishing are operator-controlled; do not deploy until the generated catalog, official application links and preview have been checked.
+The production website is hosted on Cloudflare Pages. The public REST and MCP services run separately from the static website. Data collection, catalog ingestion and production publishing are controlled workflows; do not deploy until the snapshot, representative employer links and preview have been checked.
 
-See [docs/STATIC_LAUNCH.md](docs/STATIC_LAUNCH.md) for the supported preview, audit, validation and deployment workflow.
+See [docs/STATIC_LAUNCH.md](docs/STATIC_LAUNCH.md) and the [AI-agent roadmap](docs/AI_AGENT_ROADMAP.md) for implementation and operator details.
 
 ## License
 
-The original project software is licensed under [GNU AGPL-3.0-only](LICENSE). Third-party dependencies, employer content and brand assets may have separate terms. See [NOTICE.md](NOTICE.md). OpenApplyBot is not affiliated with the employers whose public listings it indexes.
+The original project software is licensed under [GNU AGPL-3.0-only](LICENSE). Third-party dependencies, employer content and brand assets may have separate rights and terms; see [NOTICE.md](NOTICE.md). OpenApplyBot is an independent project and is not affiliated with the employers whose public listings it indexes.
 
 ---
 
 <div align="center">
 
-[Website](https://openapplybot.pages.dev/) · [GitHub](https://github.com/OpenApplyBot/jobs) · [RSS feed](https://openapplybot.pages.dev/feed.xml) · [Press and brand kit](https://openapplybot.pages.dev/press/)
+[Website](https://openapplybot.pages.dev/) · [Jobs](https://openapplybot.pages.dev/jobs/) · [AI setup](https://openapplybot.pages.dev/setup/) · [REST API](https://openapplybot.pages.dev/api/) · [Press kit](https://openapplybot.pages.dev/press/) · [RSS](https://openapplybot.pages.dev/feed.xml)
 
-**Discover. Verify. Apply directly.**
+**Find jobs in plain English. Let your AI assistant search. Apply directly.**
 
 </div>
