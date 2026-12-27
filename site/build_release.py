@@ -1,4 +1,5 @@
 """Rebuild the pinned public Pages release without a network connection."""
+from direct_boards import append_boards
 import html
 import json
 from pathlib import Path
@@ -75,11 +76,13 @@ def build():
     lookup = {f"{n:02x}" + key: value for n in range(256)
               for key, value in json.loads(asset(f"/lookup/{n:02x}.json").read_bytes()).items()}
     seen = set()
+    existing_urls = set()
     for i, url in enumerate(data["files"]):
         for job in json.loads(asset(url).read_bytes()):
             key = job["id"]
             require(key not in seen and lookup.get(key) == i, key)
             seen.add(key)
+            existing_urls.add(job["url"])
             if job.get("favicon_url", "").startswith("/"):
                 asset(job["favicon_url"])
     require(len(seen) == len(lookup) == data["count"] == 87555, "Incomplete catalog")
@@ -95,17 +98,18 @@ def build():
     companies = {html.unescape(name): slug for slug, name in re.findall(
         r'href="/jobs/companies/([^/]+)/">([^<]+) <small>', asset("/jobs/companies/").read_text())}
     require(companies.get("Salesforce") == "salesforce", "Missing directory")
-    worker = (site / "detail-worker.mjs").read_text()
-    worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
-    worker = worker.replace("/*COMPANIES*/{}", json.dumps(companies))
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(source, out)
     shutil.copyfile(site / "home.html", out / "index.html")
+    append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
+    worker = (site / "detail-worker.mjs").read_text()
+    worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
+    worker = worker.replace("/*COMPANIES*/{}", json.dumps(companies))
     (out / "_worker.js").write_text(apply_footer(out, worker))
     (out / "_routes.json").write_text(json.dumps({
         "version": 1, "include": ["/jobs/*"], "exclude": ["/jobs/companies/*", "/jobs/internships/*"]}))
-    print(f"Validated {len(seen)} job IDs, {len(data['files'])} shards, {len(companies)} companies")
+    print(f"Validated {len(lookup)} job IDs, {len(data['files'])} shards, {len(companies)} companies")
 
 
 if __name__ == "__main__":
