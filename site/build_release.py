@@ -143,21 +143,6 @@ def build():
         linkedin = safe_link(override.get("linkedin_company"), "linkedin.com")
         company_records[slug] = {"name": item.get("company_name", slug), "domain": valid_domain,
                                  "website": website, "linkedin_company": linkedin}
-    # Consistent logo tiles for all directory entries, including a deterministic fallback.
-    directory_file = out / "jobs/companies/index.html"
-    directory_markup = directory_file.read_text()
-    def directory_logo(match):
-        slug, label, count = match.group(1), match.group(2), match.group(3)
-        record = company_records.get(slug, {})
-        domain = record.get("domain", "")
-        if domain:
-            src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
-            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-directory-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
-        else:
-            logo = '<span class="company-logo company-directory-logo company-logo-fallback" aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
-        return '<a class="row company-directory-item" href="/jobs/companies/' + slug + '/">' + logo + label + ' <small>' + count + '</small></a>'
-    directory_markup = re.sub(r'<a class="row" href="/jobs/companies/([^/]+)/">(.*?) <small>(.*?)</small></a>', directory_logo, directory_markup)
-    directory_file.write_text(directory_markup)
     # Standardized company profile header and verified links.
     for slug, record in company_records.items():
         page_file = out / "jobs" / "companies" / slug / "index.html"
@@ -192,6 +177,21 @@ def build():
         ET.SubElement(url_node, ns + "loc").text = about_url
         pages_tree.write(pages_sitemap, encoding="utf-8", xml_declaration=True)
     append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
+    # Consistent logo tiles for all directory entries, including a deterministic fallback.
+    directory_file = out / "jobs/companies/index.html"
+    directory_markup = directory_file.read_text()
+    def directory_logo(match):
+        slug, label, count = match.group(1), match.group(2), match.group(3)
+        record = company_records.get(slug, {})
+        domain = record.get("domain", "")
+        if domain:
+            src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
+            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-directory-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
+        else:
+            logo = '<span class="company-logo company-directory-logo company-logo-fallback" aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
+        return '<a class="row company-directory-item" href="/jobs/companies/' + slug + '/">' + logo + label + ' <small>' + count + '</small></a>'
+    directory_markup = re.sub(r'<a class="row" href="/jobs/companies/([^/]+)/">(.*?) <small>(.*?)</small></a>', directory_logo, directory_markup)
+    directory_file.write_text(directory_markup)
     with (out / "styles/site-v2.css").open("a") as css:
         css.write("""
 /* Standard company and job identity system */
