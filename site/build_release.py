@@ -133,7 +133,7 @@ def build():
         if not slug:
             continue
         domain = item.get("official_domain", "")
-        valid_domain = domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else ""
+        valid_domain = domain.strip().lower() if domain and "." in domain and not any(ch in domain for ch in "/:@ ") else ""
         override = overrides.get(slug, {})
         def safe_link(value, host=None):
             from urllib.parse import urlsplit
@@ -152,7 +152,7 @@ def build():
         domain = record.get("domain", "")
         if domain:
             src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
-            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async">'
+            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-directory-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
         else:
             logo = '<span class="company-logo company-directory-logo company-logo-fallback" aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
         return '<a class="row company-directory-item" href="/jobs/companies/' + slug + '/">' + logo + label + ' <small>' + count + '</small></a>'
@@ -166,7 +166,7 @@ def build():
         markup = page_file.read_text()
         if record["domain"]:
             src = "https://www.google.com/s2/favicons?domain=" + record["domain"] + "&sz=128"
-            logo = '<img class="company-logo company-profile-logo" src="' + html.escape(src, quote=True) + '" alt="" width="64" height="64" loading="lazy" decoding="async">'
+            logo = '<img class="company-logo company-profile-logo" src="' + html.escape(src, quote=True) + '" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-profile-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
         else:
             logo = '<span class="company-logo company-profile-logo company-logo-fallback" aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
         markup = re.sub(r'<h1>(.*?) jobs</h1>', lambda m: '<header class="company-profile-head">' + logo + '<div><h1>' + m.group(1) + ' jobs</h1><p>Company profile and current opportunities</p></div></header>', markup, count=1)
