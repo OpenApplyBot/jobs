@@ -266,7 +266,7 @@ class ProjectDiscoveryDocsTest(unittest.TestCase):
         short=(ROOT/"site/production/llms.txt").read_text()
         full=(ROOT/"site/production/llms-full.txt").read_text()
         self.assertIn("https://openapplybot.pages.dev/llms-full.txt",short)
-        self.assertIn("complete machine-readable project guide",short)
+        self.assertIn("Read the complete guide",short)
         self.assertGreater(len(full),len(short)*5)
         for heading in ("## 1. Project overview","## 4. AI assistant and MCP integration","## 5. REST API","## 6. Understanding job records","## 9. Privacy, security and responsible automation","## 11. Creator, maintainer and contact"):
             self.assertIn(heading,full)
