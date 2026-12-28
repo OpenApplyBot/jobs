@@ -102,7 +102,7 @@ def write(path, value):
             value=value.replace(original+'"',versioned+'"').replace(original+"'",versioned+"'")
     return build_output.write_text(path, value)
 def site_footer(compact=False):
-    legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div>'
+    legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div><nav class="representation-switch" aria-label="Choose content format"><a href="/" aria-current="page">◉ HUMAN</a><a href="/llms-full.txt">○ MACHINE</a></nav>'
     if compact:
         return '<footer class="site-footer compact-footer">'+legal+'</footer>'
     groups=(
@@ -139,7 +139,7 @@ def page(title, description, path, body, index=True, script=False, schema=None):
     if monetized: ads += '<script defer src="/assets/ads.js"></script>'
     js = '<script defer src="/assets/theme.js"></script><script defer src="/assets/workspace.js"></script><script defer src="/assets/listing-actions.js"></script><script defer src="/assets/preferences.js"></script>' + ('<script type="module" src="/assets/app.js"></script>' if script else "")
     if path=="/":
-        site_schema={"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":ORIGIN+"/#organization","name":"OpenApplyBot","url":ORIGIN+"/","logo":ORIGIN+"/assets/logo.svg","email":"openapplybot@gmail.com","sameAs":["https://github.com/OpenApplyBot"]},{"@type":"WebSite","@id":ORIGIN+"/#website","name":"OpenApplyBot","url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#organization"}}]}
+        site_schema={"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":ORIGIN+"/#organization","name":"OpenApplyBot","url":ORIGIN+"/","logo":ORIGIN+"/assets/logo.svg","email":"openapplybot@gmail.com","founder":{"@id":ORIGIN+"/#om-khalane"},"sameAs":["https://github.com/OpenApplyBot","https://github.com/omkhalane/"]},{"@type":"Person","@id":ORIGIN+"/#om-khalane","name":"Om Khalane","alternateName":"OM KHALANE","url":"https://github.com/omkhalane/","email":"om.khalane.dev@gmail.com","sameAs":["https://github.com/omkhalane/"]},{"@type":"WebSite","@id":ORIGIN+"/#website","name":"OpenApplyBot","url":ORIGIN+"/","publisher":{"@id":ORIGIN+"/#organization"}}]}
         jsonld+='<script type="application/ld+json">'+json.dumps(site_schema,ensure_ascii=False).replace("<","\\u003c")+'</script>'
 
     sponsor="" if private or discovery_page else '<section class="sponsor-banner" aria-label="Sponsorship"><div><span class="sponsor-label">SPONSORSHIP</span><strong>Reach your next generation of talent.</strong></div><a href="mailto:openapplybot@gmail.com">Sponsor OpenApplyBot · openapplybot@gmail.com ↗</a></section>'
