@@ -156,12 +156,9 @@ def build():
             logo = '<span class="company-logo company-profile-logo company-logo-fallback" aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
         markup = re.sub(r'<h1>(.*?) jobs</h1>', lambda m: '<header class="company-profile-head">' + logo + '<div><h1>' + m.group(1) + ' jobs</h1><p>Company profile and current opportunities</p></div></header>', markup, count=1)
         links_html = ""
-        if record["website"]:
-            links_html += '<a class="row company-official-link" href="' + html.escape(record["website"], quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>'
-        if record["linkedin_company"]:
-            links_html += '<a class="row company-linkedin-link" href="' + html.escape(record["linkedin_company"], quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>'
-        if links_html:
-            markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
+        links_html += ('<a class="row company-official-link" href="' + html.escape(record["website"], quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>' if record["website"] else '<span class="company-link-unverified">Official website not verified</span>')
+        links_html += ('<a class="row company-linkedin-link" href="' + html.escape(record["linkedin_company"], quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>' if record["linkedin_company"] else '<span class="company-link-unverified">LinkedIn page not verified</span>')
+        markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
         page_file.write_text(markup)
 
     # Add the project identity page to the curated HTML sitemap without
