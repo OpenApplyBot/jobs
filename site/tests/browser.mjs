@@ -130,10 +130,13 @@ try{
     for(const [width,height,device] of [[1440,900,"desktop"],[390,844,"mobile"]]){
       await page.setViewportSize({width,height});
       for(const theme of ["light","dark"]){
+        if(name==="home"&&theme==="dark")continue; // Static marketing homepage has a fixed light design.
         await page.goto("http://127.0.0.1:8123"+route);
-        await page.evaluate(t=>localStorage.setItem("openapply.theme",t),theme);
-        await page.reload();
-        await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+        if(name!=="home"){
+          await page.evaluate(t=>localStorage.setItem("openapply.theme",t),theme);
+          await page.reload();
+          await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+        }
         if(name==="discovery")await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="5 demo jobs");
         await page.screenshot({path:"site/test-artifacts/"+name+"-"+device+"-"+theme+".png",animations:"disabled"});
         const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
