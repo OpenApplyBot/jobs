@@ -102,7 +102,7 @@ def write(path, value):
             value=value.replace(original+'"',versioned+'"').replace(original+"'",versioned+"'")
     return build_output.write_text(path, value)
 def site_footer(compact=False):
-    legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div><nav class="representation-switch" aria-label="Choose content format"><a href="/" aria-current="page">◉ HUMAN</a><a href="/llms-full.txt">○ MACHINE</a></nav>'
+    legal='<div class="footer-legal"><span>© OpenApplyBot · Independent and open source</span><a href="/privacy/">Privacy</a><a href="https://github.com/OpenApplyBot/jobs/blob/main/LICENSE">AGPL-3.0</a><button type="button" class="text-button" id="analytics-settings" hidden>Analytics preferences</button><a href="/about/">Feedback &amp; contact</a><a href="/press/">Press &amp; brand kit</a></div><nav class="representation-switch" aria-label="Choose content format" style="display:flex;justify-content:center;gap:1rem;margin:1.25rem auto;padding:.45rem .7rem;width:max-content;border:1px solid #777;border-radius:.5rem;font:600 .75rem/1.2 ui-monospace,monospace;letter-spacing:.04em"><a href="/" aria-current="page">◉ HUMAN</a><a href="/llms-full.txt">○ MACHINE</a></nav>'
     if compact:
         return '<footer class="site-footer compact-footer">'+legal+'</footer>'
     groups=(
