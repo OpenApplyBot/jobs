@@ -250,3 +250,25 @@ class ReleaseDiscoveryTest(unittest.TestCase):
         self.assertTrue(release.asset("/about/").is_file())
         self.assertTrue((ROOT/"site/production/llms.txt").is_file())
         self.assertTrue((ROOT/"site/production/llms-full.txt").is_file())
+
+class ProjectDiscoveryDocsTest(unittest.TestCase):
+    def test_about_page_matches_shared_inside_design(self):
+        page=(ROOT/"site/production/about/index.html").read_text()
+        self.assertIn('class="inside guide"',page)
+        self.assertIn('class="oab-top"',page)
+        self.assertIn('id="setup"',page)
+        self.assertIn("@omkhalane (OM KHALANE)",page)
+        self.assertIn('href="/llms-full.txt"',page)
+        self.assertIn('href="https://github.com/omkhalane/"',page)
+        self.assertNotIn("utm_source=",page)
+
+    def test_short_llms_file_links_to_substantially_larger_full_guide(self):
+        short=(ROOT/"site/production/llms.txt").read_text()
+        full=(ROOT/"site/production/llms-full.txt").read_text()
+        self.assertIn("https://openapplybot.pages.dev/llms-full.txt",short)
+        self.assertIn("Read the complete guide",short)
+        self.assertGreater(len(full),len(short)*5)
+        for heading in ("## 1. Project overview","## 4. AI assistant and MCP integration","## 5. REST API","## 6. Understanding job records","## 9. Privacy, security and responsible automation","## 11. Creator, maintainer and contact"):
+            self.assertIn(heading,full)
+        self.assertIn("@omkhalane (OM KHALANE)",full)
+        self.assertIn("openapi.json",full)

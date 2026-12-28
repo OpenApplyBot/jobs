@@ -3,44 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About OpenApplyBot — Creator, project and contact</title>
-<meta name="description" content="Learn about OpenApplyBot, an independent job discovery project created by Om Khalane. Find project information, AI assistant setup and contact details.">
+<title>About OpenApplyBot — Independent job discovery for people and AI</title>
+<meta name="description" content="Meet OpenApplyBot, an independent job discovery platform created by @omkhalane (OM KHALANE). Explore jobs, internships, employers and AI assistant integrations.">
 <link rel="canonical" href="https://openapplybot.pages.dev/about/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OpenApplyBot">
-<meta property="og:title" content="About OpenApplyBot">
-<meta property="og:description" content="An independent job discovery project created by Om Khalane.">
+<meta property="og:title" content="About OpenApplyBot — Created by @omkhalane">
+<meta property="og:description" content="Independent job discovery for people and AI assistants. Created by @omkhalane (OM KHALANE).">
+<meta property="og:url" content="https://openapplybot.pages.dev/about/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/styles/site-v2.css">
 </head>
-<body>
-<header class="oab-top" id="site-top" role="banner"><div><a class="oab-logo" href="/"><img alt="" src="/identity/icon-192.png" width="26" height="26">OpenApplyBot</a><nav aria-label="Primary"><a href="/jobs/">Jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/companies/">Companies</a><a href="/setup/">AI setup</a></nav></div></header>
-<main id="main" style="max-width:900px;margin:clamp(2rem,6vw,5rem) auto;padding:0 1.25rem;line-height:1.7">
-<p>PROJECT / ABOUT</p>
-<h1>About OpenApplyBot</h1>
-<p>OpenApplyBot is an independent job-discovery project created by <a href="https://github.com/omkhalane/">Om Khalane (OM KHALANE)</a>. It helps people and AI assistants discover recently observed public job and internship listings, explore employers and apply through the original employer career page.</p>
-<h2>What OpenApplyBot does</h2>
-<ul>
-<li>Organizes public job and internship opportunities into searchable pages.</li>
-<li>Supports discovery by role, skill, employer and location where source data is available.</li>
-<li>Links applicants to the original employer listing for availability and eligibility checks.</li>
-<li>Documents AI assistant and MCP connections for supported clients.</li>
-</ul>
-<h2>Accuracy and independence</h2>
-<p>A listing is an observation, not a guarantee that a vacancy remains open. Posting dates, salary, eligibility, experience, visa support and deadlines are shown only when supported by source data. Verify every opportunity on the employer's official website. OpenApplyBot is independent and is not affiliated with LinkedIn, Indeed, Naukri or the employers whose public listings may appear.</p>
-<h2>Creator and source code</h2>
-<p>Created and maintained by <a href="https://github.com/omkhalane/">Om Khalane (OM KHALANE)</a>.</p>
-<p>Source repository: <a href="https://github.com/OpenApplyBot/jobs">github.com/OpenApplyBot/jobs</a>.</p>
-<h2>Contact</h2>
-<p>Project: <a href="mailto:openapplybot@gmail.com">openapplybot@gmail.com</a></p>
-<p>Creator: <a href="mailto:om.khalane.dev@gmail.com">om.khalane.dev@gmail.com</a></p>
-<h2>Explore</h2>
-<ul>
-<li><a href="/jobs/">Browse jobs</a></li>
-<li><a href="/jobs/internships/">Browse internships</a></li>
-<li><a href="/jobs/companies/">Explore employers</a></li>
-<li><a href="/setup/">Connect an AI assistant</a></li>
-<li><a href="/llms.txt">Machine-readable overview</a></li>
-</ul>
+<body class="inside guide">
+<header class="oab-top" id="site-top" role="banner">
+  <div>
+    <a class="oab-logo" href="/"><img src="/identity/icon-192.png" alt="" width="26" height="26">OpenApplyBot</a>
+    <div aria-label="Primary" role="navigation">
+      <a href="/jobs/">Jobs</a>
+      <a href="/jobs/internships/">Internships</a>
+      <a href="/jobs/companies/">Companies</a>
+      <a href="/setup/">AI setup</a>
+    </div>
+    <a class="oab-btn" href="/jobs/">Browse jobs ↗</a>
+  </div>
+</header>
+<main>
+<section id="setup" aria-labelledby="about-title">
+  <div class="tag">THE PROJECT · ABOUT OPENAPPLYBOT</div>
+  <h1 id="about-title">Make job discovery work for everyone.</h1>
+  <p>OpenApplyBot is an independent job-discovery platform for people and AI assistants. Search recently observed public job and internship listings, explore employers, and continue to the original application page.</p>
+  <div class="snippet"><code>Created by <a href="https://github.com/omkhalane/" rel="me">@omkhalane (OM KHALANE)</a></code><a class="launch" href="https://github.com/omkhalane/">Creator profile ↗</a></div>
+  <div class="picker" aria-label="Explore OpenApplyBot">
+    <a href="/jobs/">Browse jobs</a><a href="/jobs/internships/">Internships</a><a href="/jobs/companies/">Employers</a><a href="/setup/">AI assistant setup</a><a href="/llms.txt">LLM overview</a><a href="/llms-full.txt">Full machine guide</a>
+  </div>
+  <details open>
+    <summary>What is OpenApplyBot?</summary>
+    <p>OpenApplyBot brings public job opportunities into a searchable discovery experience. People can search by role, skills, employer or location where source data supports it. AI assistants can connect through the documented read-only Model Context Protocol (MCP) service or the public REST search interface.</p>
+    <p>The goal is to reduce friction between discovering an opportunity and reaching the employer's own application process. OpenApplyBot does not submit applications on a candidate's behalf.</p>
+  </details>
+  <details>
+    <summary>How does job discovery work?</summary>
+    <ol>
+      <li>Search for a role, skill, employer or location.</li>
+      <li>Review matching listings and the information available for each one.</li>
+      <li>Open the opportunity and follow its original employer application link.</li>
+      <li>Confirm that the vacancy is still open and that you meet the employer's requirements.</li>
+    </ol>
+    <p>Results depend on the listings currently present in the public catalogue. A search phrase does not guarantee that a matching vacancy exists.</p>
+  </details>
+  <details>
+    <summary>How can AI assistants use OpenApplyBot?</summary>
+    <p>OpenApplyBot documents a read-only MCP endpoint for compatible assistants, plus a REST API for ordinary HTTP clients. The documented MCP tools are <code>search_jobs</code> and <code>get_job</code>.</p>
+    <div class="snippet"><code>https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp</code><a class="launch" href="/setup/">Connection instructions ↗</a></div>
+    <p><a href="/setup/">Read the ChatGPT, Claude, Cursor and REST setup guide ↗</a>.</p>
+    <p><a href="/llms.txt">Start with the short LLM index ↗</a> or <a href="/llms-full.txt">read the complete machine-readable project guide ↗</a>.</p>
+  </details>
+  <details>
+    <summary>Accuracy, freshness and responsible use</summary>
+    <ul>
+      <li>A listing is a record observed by the project, not a guarantee that the employer is still accepting applications.</li>
+      <li>An observation timestamp is not necessarily the employer's original publication date.</li>
+      <li>Salary, location, visa support, experience, deadlines and eligibility are unknown unless the source explicitly provides them.</li>
+      <li>Check the original employer page for current availability, application requirements and privacy notices.</li>
+      <li>Do not infer candidate eligibility or fabricate missing job details.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Is OpenApplyBot affiliated with job boards or employers?</summary>
+    <p>No. OpenApplyBot is an independent project. References to LinkedIn, Indeed, Naukri or other job platforms describe the wider job-search ecosystem and do not imply partnership, endorsement or affiliation. Employer names and marks belong to their respective owners.</p>
+  </details>
+  <details>
+    <summary>Who created OpenApplyBot?</summary>
+    <p>OpenApplyBot is created and maintained by <a href="https://github.com/omkhalane/" rel="me">@omkhalane (OM KHALANE)</a>.</p>
+    <p>GitHub profile: <a href="https://github.com/omkhalane/">github.com/omkhalane/</a><br>Project source: <a href="https://github.com/OpenApplyBot/jobs">github.com/OpenApplyBot/jobs</a></p>
+  </details>
+  <details>
+    <summary>Contact and project links</summary>
+    <dl>
+      <div class="field"><dt>Project email</dt><dd><a href="mailto:openapplybot@gmail.com">openapplybot@gmail.com</a></dd></div>
+      <div class="field"><dt>Creator email</dt><dd><a href="mailto:om.khalane.dev@gmail.com">om.khalane.dev@gmail.com</a></dd></div>
+      <div class="field"><dt>Creator</dt><dd><a href="https://github.com/omkhalane/">@omkhalane (OM KHALANE)</a></dd></div>
+      <div class="field"><dt>Source code</dt><dd><a href="https://github.com/OpenApplyBot/jobs">OpenApplyBot/jobs ↗</a></dd></div>
+    </dl>
+  </details>
+  <p style="margin-top:28px">For machine consumers: <a href="/llms.txt">llms.txt</a> is the compact entry point and links to <a href="/llms-full.txt">llms-full.txt</a>, the detailed guide.</p>
+</section>
 </main>
 </body>
 </html>
