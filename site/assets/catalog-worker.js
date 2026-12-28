@@ -1,6 +1,7 @@
 /* Global search over immutable static shards. Only pointers to matches are retained. */
 const synonyms={sde:["software development engineer","software engineer"],swe:["software engineer"],fresher:["entry level","entry-level","graduate","new grad","fresher"],wfh:["remote","work from home"],js:["javascript"],ai:["artificial intelligence","machine learning"],bangalore:["bengaluru","bangalore"],frontend:["frontend","front-end","front end"],internship:["internship","intern"]};
 const lower=x=>String(x||"").toLowerCase();
+const stopWords=new Set(["a","an","the","and","or","in","near","around","at","for","find","show","give","list","search","me","jobs","job","roles","role","positions","position","opportunities","openings","please","want","looking"]);
 const locationTerms=new Set(["india","indian","pune","mumbai","bengaluru","bangalore","hyderabad","delhi","new delhi","chennai","noida","gurugram","gurgaon","kolkata","ahmedabad","united states","usa","united kingdom","uk","canada","germany","france","singapore","australia","remote"]);
 const locationText=x=>" "+lower(x).normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";
 function locationMatches(value,query){
@@ -12,7 +13,7 @@ function groups(q){
  for(const term of lower(q).match(/-?"[^"]+"|-?[^\s"]+/g)||[]){
   if(term.startsWith("-"))negative.push(term.slice(1));
   else if(term==="or"){if(positive.at(-1).length)positive.push([])}
-  else if(term!=="and")positive.at(-1).push(term);
+  else if(term!=="and"&&!stopWords.has(term))positive.at(-1).push(term);
  }
  if(positive.length>1&&!positive.at(-1).length)positive.pop();
  return {positive,negative};
