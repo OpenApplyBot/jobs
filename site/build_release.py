@@ -171,6 +171,27 @@ def build():
     worker = (site / "detail-worker.mjs").read_text()
     worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
     worker = worker.replace("/*COMPANIES*/{}", json.dumps(companies))
+    manifest = json.loads((site.parent / "backend/app/scrapers/manifest.json").read_text())
+    overrides_path = site.parent / "data/company-metadata.json"
+    overrides = json.loads(overrides_path.read_text()).get("companies", {}) if overrides_path.exists() else {}
+    company_meta = {}
+    for item in manifest:
+        slug = item.get("slug", "")
+        if not slug:
+            continue
+        override = overrides.get(slug, {})
+        domain = item.get("official_domain", "")
+        website = override.get("website", "") or ("https://" + domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else "")
+        linkedin = override.get("linkedin_company", "")
+        def safe_link(value, host=None):
+            from urllib.parse import urlsplit
+            u = urlsplit(str(value or ""))
+            return u.geturl() if u.scheme == "https" and u.hostname and (not host or u.hostname == host or u.hostname.endswith("." + host)) else ""
+        website = safe_link(website)
+        linkedin = safe_link(linkedin, "linkedin.com")
+        if website or linkedin:
+            company_meta[slug] = {"website": website, "linkedin_company": linkedin}
+    worker = worker.replace("/*COMPANY_META*/{}", json.dumps(company_meta))
     (out / "_worker.js").write_text(apply_footer(out, worker))
     (out / "_routes.json").write_text(json.dumps({
         "version": 1, "include": ["/jobs/*"], "exclude": ["/jobs/companies/*", "/jobs/internships/*"]}))
