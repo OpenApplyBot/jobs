@@ -57,6 +57,11 @@ def apply_footer(directory, worker):
     logo = '<img alt="" src="/identity/icon-192.png" width="26" height="26">'
 
     def brand(markup):
+        # Visible repository support link on every static page and generated job page.
+        star = '<a class="oab-btn github-star" href="https://github.com/OpenApplyBot/jobs" target="_blank" rel="noopener noreferrer" aria-label="Star OpenApplyBot on GitHub">☆ Star on GitHub ↗</a>'
+        if 'class="github-star"' not in markup:
+            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>', '<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>' + star)
+            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>', '<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>' + star)
         markup = re.sub(r'<meta [^>]*name="twitter:card"[^>]*>', "", markup)
         markup = markup.replace("</head>", head + "</head>", 1)
         markup = markup.replace("<i></i>OpenApplyBot", logo + "OpenApplyBot")
@@ -118,6 +123,38 @@ def build():
         shutil.rmtree(out)
     shutil.copytree(source, out)
     shutil.copyfile(site / "home.html", out / "index.html")
+    # Enrich the pinned release's pre-rendered employer pages. The release
+    # catalogue is intentionally immutable; company links are derived only
+    # from the reviewed scraper manifest and optional curated overrides.
+    manifest = json.loads((site.parent / "backend/app/scrapers/manifest.json").read_text())
+    overrides_path = site.parent / "data/company-metadata.json"
+    overrides = json.loads(overrides_path.read_text()).get("companies", {}) if overrides_path.exists() else {}
+    for item in manifest:
+        slug = item.get("slug", "")
+        if not slug:
+            continue
+        domain = item.get("official_domain", "")
+        override = overrides.get(slug, {})
+        website = override.get("website", "") or ("https://" + domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else "")
+        linkedin = override.get("linkedin_company", "")
+        def safe_link(value, host=None):
+            from urllib.parse import urlsplit
+            u = urlsplit(str(value or ""))
+            return u.geturl() if u.scheme == "https" and u.hostname and (not host or u.hostname == host or u.hostname.endswith("." + host)) else ""
+        website = safe_link(website)
+        linkedin = safe_link(linkedin, "linkedin.com")
+        page_file = out / "jobs" / "companies" / slug / "index.html"
+        if page_file.is_file():
+            markup = page_file.read_text()
+            links_html = ""
+            if website:
+                links_html += '<a class="row company-official-link" href="' + html.escape(website, quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>'
+            if linkedin:
+                links_html += '<a class="row company-linkedin-link" href="' + html.escape(linkedin, quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>'
+            if links_html and "</main>" in markup:
+                markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
+                page_file.write_text(markup)
+
     # Add the project identity page to the curated HTML sitemap without
     # rewriting the pinned historical company/job catalog.
     pages_sitemap = out / "sitemap-pages.xml"
