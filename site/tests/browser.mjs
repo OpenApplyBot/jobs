@@ -15,10 +15,13 @@ try{
   page.on("pageerror",error=>console.error("Browser page error:",error.message));
   page.on("request",r=>{const p=new URL(r.url()).pathname;if(/^\/assets\/|^\/data\/(index|demo|jobs-\d+)\.json$/.test(p))legacyRequests.push(p)});
   await page.goto("http://127.0.0.1:8123/");
-  assert.equal(await page.locator(".landing-hero").count(),1);
+  assert.equal(await page.locator("h1").count() > 0,true);
+  assert.equal(await page.locator(".oab-bottom").count(),1);
+  assert.equal(await page.locator('a[href="/llms-full.txt"]').count(),1);
   assert.equal(await page.locator("#results").count(),0);
-  assert.equal(await page.locator(".hero-search").getAttribute("action"),"/jobs/");
-  await page.goto("http://127.0.0.1:8123/?q=Python");
+  assert.equal(await page.locator('form[action="/jobs/"]').count() > 0,true);
+  await page.locator("#job-query-input").fill("Python");
+  await page.locator('form[action="/jobs/"] button[type="submit"]').click();
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
   assert.equal(await page.locator("#waitlist-form").count(),1);
@@ -127,10 +130,13 @@ try{
     for(const [width,height,device] of [[1440,900,"desktop"],[390,844,"mobile"]]){
       await page.setViewportSize({width,height});
       for(const theme of ["light","dark"]){
+        if(name==="home"&&theme==="dark")continue; // Static marketing homepage has a fixed light design.
         await page.goto("http://127.0.0.1:8123"+route);
-        await page.evaluate(t=>localStorage.setItem("openapply.theme",t),theme);
-        await page.reload();
-        await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+        if(name!=="home"){
+          await page.evaluate(t=>localStorage.setItem("openapply.theme",t),theme);
+          await page.reload();
+          await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+        }
         if(name==="discovery")await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="5 demo jobs");
         await page.screenshot({path:"site/test-artifacts/"+name+"-"+device+"-"+theme+".png",animations:"disabled"});
         const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();

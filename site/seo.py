@@ -55,7 +55,7 @@ def generate(write,out,origin,paths,jobs,generated_at,metadata):
     lines=["# OpenApplyBot",""," > Independent discovery of recently observed public employer vacancies. Always check the official employer listing for availability and eligibility.".strip(),"",f"Snapshot: {generated_at or 'Not yet published'}. {len(jobs):,} recently observed records. Discovery date is not posting date.","","## Main resources"]
     for name,path in sections:
         if path in known:lines.append(f"- [{name}]({origin+path}): {md(metadata[path]['description'])}")
-    overview="\n".join(lines+["","## Contact","openapplybot@gmail.com"])
+    overview="\n".join(lines+["","## Maintainer","Om Khalane (OM KHALANE)","GitHub: https://github.com/omkhalane/","Project: https://github.com/OpenApplyBot/jobs","","## Contact","openapplybot@gmail.com","om.khalane.dev@gmail.com"])
     lines+=["","## Machine-readable resources",f"- [Site overview in Markdown]({origin}/markdown/overview.md)",f"- [Job collections in Markdown]({origin}/markdown/collections.md)",f"- [RSS feed]({origin}/feed.xml)",f"- [Public dataset index]({origin}/data/index.json)",f"- [Sitemap index]({origin}/sitemap.xml)","","## Limitations","Vacancies can expire. Missing salary, experience and visa information are not evidence of eligibility. Demo records and private browser storage are excluded. Respect employer terms before reuse; no general redistribution license is granted."]
     write("llms.txt","\n".join(lines)+"\n")
     write("markdown/overview.md",overview+"\n")
