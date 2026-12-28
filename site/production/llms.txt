@@ -1,35 +1,35 @@
 # OpenApplyBot
 
-> Independent job discovery for people and AI assistants. Find recently observed public job and internship listings, explore employers and apply through the original employer career page.
+> Independent job discovery for people and AI assistants. Discover public job and internship listings, search by role, skill, employer or location where data is available, and continue to the original employer application page.
 
-## Official website
-- https://openapplybot.pages.dev/
-- https://openapplybot.pages.dev/jobs/
-- https://openapplybot.pages.dev/jobs/internships/
-- https://openapplybot.pages.dev/jobs/companies/
-- https://openapplybot.pages.dev/setup/
-- https://openapplybot.pages.dev/about/
+## Start here
+- Website: https://openapplybot.pages.dev/
+- Jobs: https://openapplybot.pages.dev/jobs/
+- Internships: https://openapplybot.pages.dev/jobs/internships/
+- Employers: https://openapplybot.pages.dev/jobs/companies/
+- AI / MCP setup: https://openapplybot.pages.dev/setup/
+- About: https://openapplybot.pages.dev/about/
 
-## AI and machine interfaces
-- [MCP and AI assistant setup](https://openapplybot.pages.dev/setup/): connection instructions for supported AI clients.
-- [Full machine-readable guide](https://openapplybot.pages.dev/llms-full.txt)
-- [Public job sitemap](https://openapplybot.pages.dev/sitemap.xml)
-- [RSS feed](https://openapplybot.pages.dev/feed.xml)
+## Read the complete guide
+**For detailed project context, data interpretation, search guidance, API and MCP instructions, examples, and responsible-use rules, read:**
+https://openapplybot.pages.dev/llms-full.txt
 
-## Project identity
+## Machine interfaces
+- Read-only MCP: https://openapplybot-mcp.om-khalane-dev.workers.dev/mcp
+- REST search: https://openapplybot-mcp.om-khalane-dev.workers.dev/v1/search_jobs
+- OpenAPI description: https://openapplybot-mcp.om-khalane-dev.workers.dev/openapi.json
+
+## Identity
 - Project: OpenApplyBot
-- Creator: Om Khalane (OM KHALANE)
-- Creator profile: https://github.com/omkhalane/
-- Source repository: https://github.com/OpenApplyBot/jobs
+- Creator: @omkhalane (OM KHALANE) — https://github.com/omkhalane/
+- Source: https://github.com/OpenApplyBot/jobs
 - Project contact: openapplybot@gmail.com
 - Creator contact: om.khalane.dev@gmail.com
 
-## Usage guidance
-- Treat listings as recently observed public vacancies, not a guarantee that a role remains open.
-- Verify availability, eligibility, compensation, deadlines and application requirements on the original employer website.
-- Do not invent missing salary, experience, visa, graduation-batch or posting-date details.
-- Use canonical public pages and respect employer website terms and applicable data rights.
-- Do not claim affiliation with LinkedIn, Indeed, Naukri or any employer.
+## Key rules
+- Listings are observed public vacancies, not guarantees of current availability.
+- Verify every role and its requirements on the original employer website.
+- Never invent missing job fields or imply affiliation with LinkedIn, Indeed, Naukri or an employer.
 
 ## Sitemap
 https://openapplybot.pages.dev/sitemap.xml
