@@ -19,7 +19,7 @@ def require(value, message):
 
 def asset(url):
     require(url.startswith("/") and ".." not in url and "//" not in url, url)
-    path = source / url[1:]
+    path = (site / "identity" / url[len("/identity/"):]) if url.startswith("/identity/") else (source / url[1:])
     if path.is_dir():
         path /= "index.html"
     require(path.is_file() and path.stat().st_size, url)
@@ -67,7 +67,10 @@ def apply_footer(directory, worker):
 
     for page in directory.rglob("*.html"):
         updated, count = old.subn(lambda _: footer, page.read_text())
-        require(count == 1, f"Unexpected footer count in {page}")
+        require(count <= 1, f"Unexpected footer count in {page}")
+        if count == 0:
+            require("</body>" in updated, f"Missing body close in {page}")
+            updated = updated.replace("</body>", footer + "</body>", 1)
         page.write_text(brand(updated))
     worker, count = old.subn(lambda _: footer, worker)
     require(count == 1, "Missing job footer")
