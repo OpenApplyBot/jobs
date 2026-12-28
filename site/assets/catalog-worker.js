@@ -1,6 +1,12 @@
 /* Global search over immutable static shards. Only pointers to matches are retained. */
 const synonyms={sde:["software development engineer","software engineer"],swe:["software engineer"],fresher:["entry level","entry-level","graduate","new grad","fresher"],wfh:["remote","work from home"],js:["javascript"],ai:["artificial intelligence","machine learning"],bangalore:["bengaluru","bangalore"],frontend:["frontend","front-end","front end"],internship:["internship","intern"]};
 const lower=x=>String(x||"").toLowerCase();
+const locationTerms=new Set(["india","indian","pune","mumbai","bengaluru","bangalore","hyderabad","delhi","new delhi","chennai","noida","gurugram","gurgaon","kolkata","ahmedabad","united states","usa","united kingdom","uk","canada","germany","france","singapore","australia","remote"]);
+const locationText=x=>" "+lower(x).normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";
+function locationMatches(value,query){
+ const needle=locationText(query);
+ return needle.length>2 && locationText(value).includes(needle);
+}
 function groups(q){
  const positive=[[]],negative=[];
  for(const term of lower(q).match(/-?"[^"]+"|-?[^\s"]+/g)||[]){
@@ -51,11 +57,11 @@ function matcher(f){
  return j=>{
   if(hidden.has(j.id)||(!f.savedOnly&&Date.parse(j.last_seen)<f.now-72*3600000)||(!f.savedOnly&&!Number.isFinite(Date.parse(j.last_seen)))||f.scope==="internship"&&j.is_internship!==true)return null;
   if(!exact("company",j.company)||!exact("kind",j.employment_type)||!exact("mode",j.work_mode||"Unknown")||!exact("level",j.level||"Unknown"))return null;
-  if(f.location&&!lower(j.location_search||j.location).includes(lower(f.location))||f.skill&&!lower((j.skills||[]).join(" ")+" "+j.title).includes(lower(f.skill)))return null;
+  if(f.location&&!locationMatches(j.location_search||j.location,f.location)||f.skill&&!lower((j.skills||[]).join(" ")+" "+j.title).includes(lower(f.skill)))return null;
   if(f.age&&!(Date.parse(j.first_seen)>=f.now-f.age*3600000)||f.postedAge&&!(j.posted_date_verified===true&&Date.parse(j.posted_at)>=Math.floor(f.now/86400000)*86400000-(f.postedAge-1)*86400000))return null;
   if(f.unapplied&&applications.has(j.id)||f.unviewed&&viewed.has(j.id)||f.salary&&!j.compensation||f.batch&&!(j.graduation_batches||[]).includes(Number(f.batch))||f.offcampus&&j.off_campus!==true||f.visa&&j.visa_sponsorship!==true||f.since&&!(Date.parse(j.first_seen)>f.since)||f.savedOnly&&!saved.has(j.id)||f.watchedOnly&&!watched.has(j.company))return null;
   const title=lower(j.title),company=lower(j.company),hay=[j.title,j.company,j.location,j.location_search,j.department,j.level,j.work_mode,...(j.skills||[])].map(lower).join(" ");
-  const match=t=>alternatives(t).some(x=>hay.includes(x));
+  const match=t=>alternatives(t).some(x=>locationTerms.has(lower(x))?locationMatches(j.location_search||j.location,x):hay.includes(x));
   if(negative.some(match)||!positive.some(g=>g.every(match)))return null;
   let rank=title===phrase?1000:title.startsWith(phrase)?100:0;
   for(const term of positive.flat()){const t=term.replace(/^"|"$/g,"");rank+=title.includes(t)?20:company.includes(t)?8:2}
@@ -119,4 +125,4 @@ if(typeof self!=="undefined")self.onmessage=({data:m})=>{
  if(m.type!=="catalog")return;
  run(m,x=>self.postMessage(x)).catch(e=>{if(e.name!=="AbortError")self.postMessage({type:"error",key:m.key,message:String(e.message||e)})});
 };
-if(typeof module!=="undefined")module.exports={groups,grams,bucket,candidates,matcher,compare,run};
+if(typeof module!=="undefined")module.exports={groups,grams,bucket,candidates,matcher,compare,run,locationMatches};
