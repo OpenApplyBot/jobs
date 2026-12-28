@@ -20,7 +20,8 @@ try{
   assert.equal(await page.locator('a[href="/llms-full.txt"]').count(),1);
   assert.equal(await page.locator("#results").count(),0);
   assert.equal(await page.locator('form[action="/jobs/"]').count() > 0,true);
-  await page.goto("http://127.0.0.1:8123/?q=Python");
+  await page.locator("#job-query-input").fill("Python");
+  await page.locator('form[action="/jobs/"] button[type="submit"]').click();
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
   assert.equal(await page.locator("#waitlist-form").count(),1);
