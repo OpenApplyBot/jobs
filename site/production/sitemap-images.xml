@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://openapplybot.pages.dev/</loc>
+    <image:image>
+      <image:loc>https://openapplybot.pages.dev/identity/share.jpg</image:loc>
+      <image:title>OpenApplyBot — independent job discovery</image:title>
+      <image:caption>OpenApplyBot helps people and AI assistants discover public job and internship listings.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://openapplybot.pages.dev/identity/spiral.png</image:loc>
+      <image:title>OpenApplyBot brand symbol</image:title>
+      <image:caption>OpenApplyBot visual identity.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://openapplybot.pages.dev/identity/icon-512.png</image:loc>
+      <image:title>OpenApplyBot app icon</image:title>
+      <image:caption>OpenApplyBot application icon.</image:caption>
+    </image:image>
+  </url>
+</urlset>

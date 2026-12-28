@@ -1,0 +1,50 @@
+# OpenApplyBot — machine-readable project guide
+
+## Purpose
+OpenApplyBot is an independent job-discovery website. It organizes recently observed public employer vacancies and internships into searchable pages so people and AI assistants can discover opportunities and continue to the original employer application page.
+
+## Canonical resources
+- Homepage: https://openapplybot.pages.dev/
+- Job discovery: https://openapplybot.pages.dev/jobs/
+- Internship discovery: https://openapplybot.pages.dev/jobs/internships/
+- Employer directory: https://openapplybot.pages.dev/jobs/companies/
+- AI / MCP setup: https://openapplybot.pages.dev/setup/
+- Project information: https://openapplybot.pages.dev/about/
+- Sitemap index: https://openapplybot.pages.dev/sitemap.xml
+- RSS feed: https://openapplybot.pages.dev/feed.xml
+- Short machine overview: https://openapplybot.pages.dev/llms.txt
+
+## How to use the service
+1. Search by job title, skill, employer or location on the website.
+2. Narrow results using the available filters.
+3. Open the opportunity and follow its official employer application link.
+4. Verify that the vacancy is still open and that all requirements apply to the candidate.
+
+AI assistants can follow the MCP setup documentation at https://openapplybot.pages.dev/setup/. Use only the endpoints and methods documented there; do not guess API routes, authentication methods, rate limits or schemas.
+
+## Data interpretation
+- A listing is a public vacancy observed by the project, not a promise of current availability.
+- Observation time is not the same as the employer's original posting date.
+- Missing salary, location, visa sponsorship, experience, deadline or education details must remain unknown.
+- Internship, entry-level, remote and location classifications depend on the available source metadata.
+- Always send users to the original employer listing to verify current availability and application requirements.
+- Never fabricate job descriptions, application links, employer affiliations or candidate eligibility.
+
+## Search topics
+The public discovery experience is useful for searches involving jobs, jobs by location, role-specific vacancies, engineering roles, software engineering, internships, student opportunities, campus and off-campus opportunities, entry-level roles, remote roles and employer directories. Search results depend on the actual public records and filters available; a query term does not guarantee a matching vacancy.
+
+OpenApplyBot is independent and is not affiliated with LinkedIn, Indeed, Naukri or the employers whose public career listings may be referenced.
+
+## Project identity and contacts
+- Name: OpenApplyBot
+- Creator / maintainer: Om Khalane (OM KHALANE)
+- Creator profile: https://github.com/omkhalane/
+- Source code: https://github.com/OpenApplyBot/jobs
+- Project contact: openapplybot@gmail.com
+- Creator contact: om.khalane.dev@gmail.com
+
+## Content and reuse
+Use canonical pages and public interfaces. Respect the terms of the original employer websites and applicable data rights. Do not redistribute source content unless the source permits it. Do not use this guide as permission to bypass access controls, rate limits or robots directives.
+
+## Machine-readable sitemap
+https://openapplybot.pages.dev/sitemap.xml

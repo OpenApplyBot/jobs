@@ -231,3 +231,22 @@ class GrowthIndexingAndEmptyTest(unittest.TestCase):
             self.assertTrue((dist/"jobs/tools/resume-checker/index.html").exists())
             self.assertTrue((dist/"jobs/tools/ctc-calculator/index.html").exists())
             self.assertTrue((dist/"jobs/students/index.html").exists())
+
+class ReleaseDiscoveryTest(unittest.TestCase):
+    def test_image_sitemap_and_machine_resources_are_publishable(self):
+        release_spec=importlib.util.spec_from_file_location("openapply_release",ROOT/"site/build_release.py")
+        release=importlib.util.module_from_spec(release_spec)
+        release_spec.loader.exec_module(release)
+        sitemaps=set(release.links("/sitemap.xml"))
+        self.assertIn("/sitemap-images.xml",sitemaps)
+        images=set(release.image_links("/sitemap-images.xml"))
+        self.assertEqual(images,{
+            "/identity/share.jpg",
+            "/identity/spiral.png",
+            "/identity/icon-512.png",
+        })
+        for path in images:
+            self.assertTrue(release.asset(path).is_file(),path)
+        self.assertTrue(release.asset("/about/").is_file())
+        self.assertTrue((ROOT/"site/production/llms.txt").is_file())
+        self.assertTrue((ROOT/"site/production/llms-full.txt").is_file())

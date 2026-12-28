@@ -19,7 +19,7 @@ def require(value, message):
 
 def asset(url):
     require(url.startswith("/") and ".." not in url and "//" not in url, url)
-    path = source / url[1:]
+    path = (site / "identity" / url[len("/identity/"):]) if url.startswith("/identity/") else (source / url[1:])
     if path.is_dir():
         path /= "index.html"
     require(path.is_file() and path.stat().st_size, url)
@@ -28,10 +28,18 @@ def asset(url):
 
 def links(url):
     origin = "https://openapplybot.pages.dev"
-    for node in ET.parse(asset(url)).iter():
-        if node.tag.endswith("}loc"):
-            require(node.text.startswith(origin + "/"), node.text)
-            yield node.text[len(origin):]
+    sitemap_loc = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+    for node in ET.parse(asset(url)).iter(sitemap_loc):
+        require(node.text.startswith(origin + "/"), node.text)
+        yield node.text[len(origin):]
+
+
+def image_links(url):
+    origin = "https://openapplybot.pages.dev"
+    image_loc = "{http://www.google.com/schemas/sitemap-image/1.1}loc"
+    for node in ET.parse(asset(url)).iter(image_loc):
+        require(node.text.startswith(origin + "/"), node.text)
+        yield node.text[len(origin):]
 
 
 def apply_footer(directory, worker):
@@ -59,7 +67,10 @@ def apply_footer(directory, worker):
 
     for page in directory.rglob("*.html"):
         updated, count = old.subn(lambda _: footer, page.read_text())
-        require(count == 1, f"Unexpected footer count in {page}")
+        require(count <= 1, f"Unexpected footer count in {page}")
+        if count == 0:
+            require("</body>" in updated, f"Missing body close in {page}")
+            updated = updated.replace("</body>", footer + "</body>", 1)
         page.write_text(brand(updated))
     worker, count = old.subn(lambda _: footer, worker)
     require(count == 1, "Missing job footer")
@@ -86,8 +97,13 @@ def build():
             if job.get("favicon_url", "").startswith("/"):
                 asset(job["favicon_url"])
     require(len(seen) == len(lookup) == data["count"] == 87555, "Incomplete catalog")
+    asset("/about/")
     details = set()
     for sitemap in links("/sitemap.xml"):
+        if sitemap == "/sitemap-images.xml":
+            for image_path in image_links(sitemap):
+                asset(image_path)
+            continue
         for path in links(sitemap):
             if sitemap == "/sitemap-pages.xml":
                 if path != "/":
@@ -102,6 +118,18 @@ def build():
         shutil.rmtree(out)
     shutil.copytree(source, out)
     shutil.copyfile(site / "home.html", out / "index.html")
+    # Add the project identity page to the curated HTML sitemap without
+    # rewriting the pinned historical company/job catalog.
+    pages_sitemap = out / "sitemap-pages.xml"
+    pages_tree = ET.parse(pages_sitemap)
+    pages_root = pages_tree.getroot()
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    page_locs = {node.text for node in pages_root.findall(ns + "url/" + ns + "loc")}
+    about_url = "https://openapplybot.pages.dev/about/"
+    if about_url not in page_locs:
+        url_node = ET.SubElement(pages_root, ns + "url")
+        ET.SubElement(url_node, ns + "loc").text = about_url
+        pages_tree.write(pages_sitemap, encoding="utf-8", xml_declaration=True)
     append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
     worker = (site / "detail-worker.mjs").read_text()
     worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
