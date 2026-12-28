@@ -15,9 +15,11 @@ try{
   page.on("pageerror",error=>console.error("Browser page error:",error.message));
   page.on("request",r=>{const p=new URL(r.url()).pathname;if(/^\/assets\/|^\/data\/(index|demo|jobs-\d+)\.json$/.test(p))legacyRequests.push(p)});
   await page.goto("http://127.0.0.1:8123/");
-  assert.equal(await page.locator(".landing-hero").count(),1);
+  assert.equal(await page.locator("h1").count() > 0,true);
+  assert.equal(await page.locator(".oab-bottom").count(),1);
+  assert.equal(await page.locator('a[href="/llms-full.txt"]').count(),1);
   assert.equal(await page.locator("#results").count(),0);
-  assert.equal(await page.locator(".hero-search").getAttribute("action"),"/jobs/");
+  assert.equal(await page.locator('form[action="/jobs/"]').count() > 0,true);
   await page.goto("http://127.0.0.1:8123/?q=Python");
   await page.waitForURL("**/jobs/?q=Python");
   await page.goto("http://127.0.0.1:8123/sign-in/");
