@@ -58,10 +58,10 @@ def apply_footer(directory, worker):
 
     def brand(markup):
         # Visible repository support link on every static page and generated job page.
-        star = '<a class="oab-btn github-star" href="https://github.com/OpenApplyBot/jobs" target="_blank" rel="noopener noreferrer" aria-label="Star OpenApplyBot on GitHub">☆ Star on GitHub ↗</a>'
+        star = '<a class="github-star" href="https://github.com/OpenApplyBot/jobs" target="_blank" rel="noopener noreferrer" aria-label="Star OpenApplyBot on GitHub"><img src="https://img.shields.io/github/stars/OpenApplyBot/jobs?style=social" alt="Star OpenApplyBot/jobs on GitHub"></a>'
         if 'class="github-star"' not in markup:
-            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>', '<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>' + star)
-            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>', '<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>' + star)
+            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>', star + '<a class="oab-btn" href="/jobs/">Browse jobs  ↗</a>')
+            markup = markup.replace('<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>', star + '<a class="oab-btn" href="/jobs/">Browse jobs ↗</a>')
         markup = re.sub(r'<meta [^>]*name="twitter:card"[^>]*>', "", markup)
         markup = markup.replace("</head>", head + "</head>", 1)
         markup = markup.replace("<i></i>OpenApplyBot", logo + "OpenApplyBot")
@@ -123,37 +123,61 @@ def build():
         shutil.rmtree(out)
     shutil.copytree(source, out)
     shutil.copyfile(site / "home.html", out / "index.html")
-    # Enrich the pinned release's pre-rendered employer pages. The release
-    # catalogue is intentionally immutable; company links are derived only
-    # from the reviewed scraper manifest and optional curated overrides.
+    # Build one normalized company record used by static company pages and job pages.
     manifest = json.loads((site.parent / "backend/app/scrapers/manifest.json").read_text())
     overrides_path = site.parent / "data/company-metadata.json"
     overrides = json.loads(overrides_path.read_text()).get("companies", {}) if overrides_path.exists() else {}
+    company_records = {}
     for item in manifest:
         slug = item.get("slug", "")
         if not slug:
             continue
         domain = item.get("official_domain", "")
+        valid_domain = domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else ""
         override = overrides.get(slug, {})
-        website = override.get("website", "") or ("https://" + domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else "")
-        linkedin = override.get("linkedin_company", "")
         def safe_link(value, host=None):
             from urllib.parse import urlsplit
             u = urlsplit(str(value or ""))
             return u.geturl() if u.scheme == "https" and u.hostname and (not host or u.hostname == host or u.hostname.endswith("." + host)) else ""
-        website = safe_link(website)
-        linkedin = safe_link(linkedin, "linkedin.com")
+        website = safe_link(override.get("website") or ("https://" + valid_domain if valid_domain else ""))
+        linkedin = safe_link(override.get("linkedin_company"), "linkedin.com")
+        company_records[slug] = {"name": item.get("company_name", slug), "domain": valid_domain,
+                                 "website": website, "linkedin_company": linkedin}
+    # Consistent logo tiles for all directory entries, including a deterministic fallback.
+    directory_file = out / "jobs/companies/index.html"
+    directory_markup = directory_file.read_text()
+    def directory_logo(match):
+        slug, label, count = match.group(1), match.group(2), match.group(3)
+        record = company_records.get(slug, {})
+        domain = record.get("domain", "")
+        if domain:
+            src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
+            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async">'
+        else:
+            logo = '<span class="company-logo company-directory-logo company-logo-fallback" aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
+        return '<a class="row company-directory-item" href="/jobs/companies/' + slug + '/">' + logo + label + ' <small>' + count + '</small></a>'
+    directory_markup = re.sub(r'<a class="row" href="/jobs/companies/([^/]+)/">(.*?) <small>(.*?)</small></a>', directory_logo, directory_markup)
+    directory_file.write_text(directory_markup)
+    # Standardized company profile header and verified links.
+    for slug, record in company_records.items():
         page_file = out / "jobs" / "companies" / slug / "index.html"
-        if page_file.is_file():
-            markup = page_file.read_text()
-            links_html = ""
-            if website:
-                links_html += '<a class="row company-official-link" href="' + html.escape(website, quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>'
-            if linkedin:
-                links_html += '<a class="row company-linkedin-link" href="' + html.escape(linkedin, quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>'
-            if links_html and "</main>" in markup:
-                markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
-                page_file.write_text(markup)
+        if not page_file.is_file():
+            continue
+        markup = page_file.read_text()
+        if record["domain"]:
+            src = "https://www.google.com/s2/favicons?domain=" + record["domain"] + "&sz=128"
+            logo = '<img class="company-logo company-profile-logo" src="' + html.escape(src, quote=True) + '" alt="" width="64" height="64" loading="lazy" decoding="async">'
+        else:
+            logo = '<span class="company-logo company-profile-logo company-logo-fallback" aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
+        markup = re.sub(r'<h1>(.*?) jobs</h1>', lambda m: '<header class="company-profile-head">' + logo + '<div><h1>' + m.group(1) + ' jobs</h1><p>Company profile and current opportunities</p></div></header>', markup, count=1)
+        links_html = ""
+        if record["website"]:
+            links_html += '<a class="row company-official-link" href="' + html.escape(record["website"], quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>'
+        if record["linkedin_company"]:
+            links_html += '<a class="row company-linkedin-link" href="' + html.escape(record["linkedin_company"], quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>'
+        if links_html:
+            markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
+        page_file.write_text(markup)
 
     # Add the project identity page to the curated HTML sitemap without
     # rewriting the pinned historical company/job catalog.
@@ -168,29 +192,36 @@ def build():
         ET.SubElement(url_node, ns + "loc").text = about_url
         pages_tree.write(pages_sitemap, encoding="utf-8", xml_declaration=True)
     append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
+    with (out / "styles/site-v2.css").open("a") as css:
+        css.write("""
+/* Standard company and job identity system */
+.github-star{display:inline-flex;align-items:center;justify-content:center;margin-right:10px;vertical-align:middle;flex:0 0 auto}
+.github-star img{display:block;width:auto;height:22px;max-width:125px}
+.company-directory-item{display:flex!important;align-items:center;gap:12px;min-height:62px}
+.company-logo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:42px;object-fit:contain;border:1px solid #e5e7eb;border-radius:11px;background:#fff;padding:5px}
+.company-directory-logo{width:40px;height:40px}
+.company-profile-head,.job-company-head{display:flex;align-items:center;gap:16px;margin:16px 0 22px}
+.company-profile-logo{width:64px;height:64px}
+.company-logo-fallback{font-size:18px;font-weight:750;color:#555;background:#f4f4f5}
+.company-profile-head h1,.job-company-head h2{margin:0}
+.company-profile-head p{margin:4px 0 0;color:var(--muted,#667085)}
+.company-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 20px}
+.company-links h2{flex-basis:100%;margin:0}
+.company-links a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid var(--line,#e5e7eb);border-radius:9px;text-decoration:none}
+.job-detail-shell{max-width:900px;margin:32px auto;padding:clamp(18px,4vw,36px);background:var(--paper,#fff);border:1px solid var(--line,#e5e7eb);border-radius:18px;box-shadow:0 8px 30px #1018280a}
+.job-detail-shell h1{font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.04em;margin:10px 0}
+.job-detail-meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.job-detail-meta span{padding:6px 10px;border-radius:999px;background:var(--fill,#f3f4f6);font-size:13px}
+.job-apply-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0}
+.job-apply-actions .cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px}
+@media(max-width:680px){.github-star img{height:20px}.company-profile-head,.job-company-head{align-items:flex-start}.company-profile-logo{width:52px;height:52px}.job-detail-shell{margin:16px 10px;padding:18px}}
+""")
     worker = (site / "detail-worker.mjs").read_text()
     worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
     worker = worker.replace("/*COMPANIES*/{}", json.dumps(companies))
-    manifest = json.loads((site.parent / "backend/app/scrapers/manifest.json").read_text())
-    overrides_path = site.parent / "data/company-metadata.json"
-    overrides = json.loads(overrides_path.read_text()).get("companies", {}) if overrides_path.exists() else {}
-    company_meta = {}
-    for item in manifest:
-        slug = item.get("slug", "")
-        if not slug:
-            continue
-        override = overrides.get(slug, {})
-        domain = item.get("official_domain", "")
-        website = override.get("website", "") or ("https://" + domain if re.fullmatch(r"[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", domain) else "")
-        linkedin = override.get("linkedin_company", "")
-        def safe_link(value, host=None):
-            from urllib.parse import urlsplit
-            u = urlsplit(str(value or ""))
-            return u.geturl() if u.scheme == "https" and u.hostname and (not host or u.hostname == host or u.hostname.endswith("." + host)) else ""
-        website = safe_link(website)
-        linkedin = safe_link(linkedin, "linkedin.com")
-        if website or linkedin:
-            company_meta[slug] = {"website": website, "linkedin_company": linkedin}
+    company_meta = {slug: {"website": record["website"], "linkedin_company": record["linkedin_company"],
+                            "logo": ("https://www.google.com/s2/favicons?domain=" + record["domain"] + "&sz=128") if record["domain"] else ""}
+                    for slug, record in company_records.items()}
     worker = worker.replace("/*COMPANY_META*/{}", json.dumps(company_meta))
     (out / "_worker.js").write_text(apply_footer(out, worker))
     (out / "_routes.json").write_text(json.dumps({
