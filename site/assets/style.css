@@ -60,3 +60,17 @@ dialog.filter-drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-
 @media(max-width:600px){.landing-page main,.discovery-page main{padding:12px 12px 28px}.landing-copy h1{font-size:46px}.landing-stats{gap:9px}.landing-stats strong{font-size:26px}.landing-stats span{font-size:11px}.landing-features{grid-template-columns:1fr}.landing-early{display:block}.landing-early .primary{margin-top:10px}.landing-section{padding:34px 0}.landing-preview{padding:8px}.mock-grid{min-height:230px}.mock-detail{padding:10px}.mock-detail h3{font-size:15px}.mock-list>div{font-size:10px}.filter-strip{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;position:static!important}.filter-strip button{flex-shrink:0;white-space:nowrap}.discovery-page .result-head .quick{gap:4px}.discovery-page .result-head .quick button{font-size:11px}.discovery-page .overview-grid{gap:5px 12px}.discovery-page .job-workspace .job{padding:10px 32px 10px 10px}.drawer-head,.drawer-foot,.drawer-body{padding-inline:14px}.waitlist-card{padding:18px}.discovery-page .top nav{gap:7px}}
 
 .filter-option input{flex:0 0 18px;min-height:18px;padding:0}.filter-drawer .drawer-body .filter-option span{overflow-wrap:anywhere}.filter-strip{scrollbar-width:thin}.job-workspace .job .actions .card-more{position:relative}.detail-header .detail-title{padding-right:25px}
+
+/* Company identity, verified contact and repository support links. */
+.github-star{display:inline-flex;align-items:center;flex:0 0 auto;margin-inline:.35rem}
+.github-star img{display:block;width:auto;height:22px;max-width:120px}
+.company-logo,.company-logo-fallback{width:44px;height:44px;object-fit:contain;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);padding:5px;vertical-align:middle}
+.company-profile-head,.job-company-head{display:flex;align-items:center;gap:1rem;margin:1rem 0}
+.company-profile-head h1,.job-company-head .eyebrow{margin:0}
+.company-links{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.6rem 0}
+.company-links a{font-weight:600}
+.people-to-contact{margin:1.5rem 0;padding:1rem;border:1px solid var(--border,#e5e7eb);border-radius:16px}
+.people-to-contact h2{margin-top:0}
+.people-to-contact p{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.people-to-contact small{opacity:.7}
+@media(max-width:720px){.github-star{margin:.25rem 0}.github-star img{height:20px}.company-profile-head,.job-company-head{align-items:flex-start}.company-links{gap:.55rem}}
