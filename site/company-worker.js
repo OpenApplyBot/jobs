@@ -58,7 +58,7 @@ function companyHtml(slug, r, jobs, bucket, page) {
       '" aria-label="Save ' + escape(title) + '" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button></article>';
   }).join("");
   const jump = (n, label) => '<a href="?page=' + n + '#jobs">' + label + '</a>';
-  const pages = Math.ceil(count / 40);
+  const pages = Math.ceil(count / 160);
   const pager = pages > 1 ? '<div class="actions">' + (page > 1 ? jump(page-1, "← Previous") : "") +
     'Page ' + page + ' of ' + pages + (page < pages ? jump(page+1,"Next →") : "") + '</div>' : "";
   const noJobs = '<p>OpenApplyBot has no current listings for ' + name + '.</p>' +
@@ -99,7 +99,7 @@ async function companyPage(request, env, url, slug) {
     {status:404,headers:{"content-type":"text/html; charset=utf-8"}});
   const r = records[slug];
   const requested = Number(url.searchParams.get("page"));
-  const page = Number.isSafeInteger(requested) && requested > 0 && requested <= Math.ceil(r.count / 40) ? requested : 1;
+  const page = Number.isSafeInteger(requested) && requested > 0 && requested <= Math.ceil(r.count / 160) ? requested : 1;
   const jobs = r.count ? await loadAsset("jobs/" + slug + "-" + page) : [];
   return new Response(request.method === "HEAD" ? null : companyHtml(slug, r, jobs, bucket, page),
     {headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});

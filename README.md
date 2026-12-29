@@ -34,13 +34,13 @@ You can use the website directly or connect a compatible AI client through the p
 
 | Catalog metric | Published value |
 | --- | ---: |
-| Indexed job listings | **204,914** |
-| Company profiles including employers without listings | **118,485** |
+| Indexed job listings | **347,432** |
+| Company profiles including employers without listings | **118,495** |
 | Countries represented in mapped listings | **110** |
 | Listings with identifiable country data | **51,341** |
-| Catalog snapshot shown on website | **26 December 2026** |
+| Catalog snapshot shown on website | **29 December 2026** |
 
-The mapped-country breakdown covers listings with identifiable country data, not the entire catalog. Counts and coverage can change after a refresh. A listing is an observed record, not a guarantee that the employer is still accepting applications; always verify the original posting.
+The mapped-country breakdown from 26 December covers listings with identifiable country data, not the entire catalog. Counts and coverage can change after a refresh. A listing is an observed record, not a guarantee that the employer is still accepting applications; always verify the original posting.
 
 ## Search and explore
 
