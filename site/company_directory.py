@@ -9,7 +9,7 @@ import shutil
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from direct_boards import ORIGIN, dump, write_data
 
@@ -83,6 +83,31 @@ def catalog(companies, manifest, overrides):
     enriched = json.loads((DATA / "company-highlights.json").read_text())
     for name, fields in enriched.items():
         add(name).update(fields)
+    # Legacy job-board labels often differ from their parent company names.
+    with (DATA / "employer-matches.csv").open(encoding="utf8") as stream:
+        for match in csv.DictReader(stream):
+            r = records.get(by_name.get(key(match["employer"])))
+            if r and r.get("domain", "") != match["domain"]:
+                continue
+            if not r or r["name"] != match["employer"] or r.get("linkedin"):
+                continue
+            if not match["domain"] and re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", match["website"]):
+                r["domain"] = match["website"]
+            r["linkedin"] = safe("https://www.linkedin.com/" + quote(match["handle"], safe="/"), True)
+            r["snapshot"] = True
+            for field in ("industry", "size", "type", "founded", "city", "state", "country"):
+                if match[field]:
+                    r.setdefault(field, match[field])
+    with gzip.open(DATA / "public-profiles.json.gz", "rt", encoding="utf8") as stream:
+        for slug, extra in json.load(stream).items():
+            r = records.get(slug)
+            if not r or r["name"] != extra["name"]:
+                continue
+            for field in ("founded", "headquarters", "wikidata", "description"):
+                if extra.get(field):
+                    r.setdefault(field, extra[field])
+            if not r.get("linkedin"):
+                r["linkedin"] = safe(extra.get("linkedin"), True)
     for slug, r in records.items():
         override = overrides.get(slug, {})
         r["website"] = safe(override.get("website")) or safe("https://" + r["domain"] if r.get("domain") else "")

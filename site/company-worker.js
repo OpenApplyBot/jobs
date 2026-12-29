@@ -29,11 +29,14 @@ function companyHtml(slug, r, jobs, bucket, page) {
   const summary = [industry, location, r.size && r.size + " employees (2023)"].filter(Boolean).join(" · ");
   const query = encodeURIComponent(r.name);
   const linkedin = r.linkedin || "https://www.linkedin.com/search/results/companies/?keywords=" + query;
+  const linkedSection = section => r.linkedin.replace(/\/$/, "") + "/" + section + "/";
+  const jobSearch = r.linkedin ? linkedSection("jobs") : "https://www.linkedin.com/jobs/search/?keywords=" + query;
   const website = anchor(r.website,"Visit website");
   const careers = anchor(r.careers,"Careers");
   const logo = r.domain ? '<img width="90" height="90" referrerpolicy="no-referrer" alt="" src="https://www.google.com/s2/favicons?sz=128&amp;domain=' + escape(r.domain) + '">' : "";
   const badge = '<span class="emblem"><span aria-hidden="true">' + escape(Array.from(r.name)[0]) + '</span>' + logo + '</span>';
-  const info = r.overview || (industry ? r.name + " works in " + industry.toLowerCase() + (location ? " and lists a location in " + location : "") + "." : "");
+  const summaryText = r.description ? r.name + " · " + r.description : "";
+  const info = r.overview || summaryText || (industry ? r.name + " works in " + industry.toLowerCase() + (location ? " and lists a location in " + location : "") + "." : "");
   const description = info || "Explore " + r.name + " on OpenApplyBot. " + count + " indexed jobs.";
   const schema = {"@context":"https://schema.org", "@type":"Organization", name:r.name, url:r.website || base,
     sameAs:r.linkedin ? [r.linkedin] : undefined, description:info || undefined};
@@ -45,11 +48,8 @@ function companyHtml(slug, r, jobs, bucket, page) {
     field("Company size (2023)", r.size && escape(r.size) + " employees") +
     field(r.headquarters ? "Headquarters" : "Listed location",escape(location)) + field("Type",escape(r.type)) +
     field("Founded",escape(r.founded)) + field("Specialties",escape(r.specialties?.join(", "))) +
-    field("LinkedIn", anchor(linkedin, r.linkedin ? "Company profile" : "Search companies")) +
+    field("LinkedIn", anchor(r.linkedin ? linkedSection("about") : linkedin, r.linkedin ? "Full company details" : "Search companies")) +
     field("Indexed jobs", '<a href="#jobs">' + count.toLocaleString("en-US") + '</a>');
-  const source = r.snapshot ? '<p class="source">Company data from ' +
-    anchor("https://huggingface.co/datasets/bigpictureio/companies-2023-q4-sm","BigPicture · Q4 2023") +
-    ' · ' + anchor("https://opendatacommons.org/licenses/by/1-0/","ODC-By 1.0") + '. Details may have changed.</p>' : "";
   const jobRows = jobs.map(([id,title,place,date,mode]) => {
     const when = /^\d{4}-\d\d-\d\d/.test(date) ? date.slice(0,10) : "";
     const details = [place, mode && mode !== "Unknown" && mode, when].filter(Boolean).join(" · ");
@@ -63,7 +63,7 @@ function companyHtml(slug, r, jobs, bucket, page) {
     'Page ' + page + ' of ' + pages + (page < pages ? jump(page+1,"Next →") : "") + '</div>' : "";
   const noJobs = '<p>OpenApplyBot has no current listings for ' + name + '.</p>' +
     (careers || website || '<a href="/jobs/">Browse all jobs →</a>');
-  const people = r.linkedin ? r.linkedin.replace(/\/$/,"") + "/people/" : "https://www.linkedin.com/search/results/people/?keywords=" + query;
+  const people = r.linkedin ? linkedSection("people") : "https://www.linkedin.com/search/results/people/?keywords=" + query;
   return frame[0] + heading + frame[1] + '<main id="company" style="--tone:' + (bucket % 360) + '"><a class="back" href="/jobs/companies/">← All companies</a>' +
     '<section class="panel mast"><div class="banner"></div>' + badge + '<h1>' + name + '</h1><p>' + escape(summary) + '</p>' +
     '<div class="actions">' + website + careers + anchor(linkedin,r.linkedin ? "LinkedIn" : "Search LinkedIn") +
@@ -71,9 +71,10 @@ function companyHtml(slug, r, jobs, bucket, page) {
     '<div id="about"><section class="panel"><h2>Overview</h2>' +
     (info ? '<p>' + escape(info) + '</p>' : '') +
     (r.past ? '<p>Previously listed on OpenApplyBot with ' + escape(r.past) + ' archived jobs.</p>' : '') +
-    '<dl>' + facts + '</dl>' + source + '</section>' + officeList(r,location) + '</div>' +
+    '<dl>' + facts + '</dl>' + '</section>' + officeList(r,location) + '</div>' +
     '<section class="panel" id="jobs"><h2>' + (count ? "Recent job listings" : "Jobs") + '</h2>' +
-    (jobRows || noJobs) + pager + '<p role="status" id="saveStatus"></p></section>' +
+    (jobRows || noJobs) + pager + '<div class="actions">' +
+    anchor(jobSearch, r.linkedin ? "View jobs on LinkedIn" : "Search jobs on LinkedIn") + '</div><p role="status" id="saveStatus"></p></section>' +
     '<section class="panel" id="people"><h2>People at ' + name + '</h2><p>Explore employee profiles and hiring teams on LinkedIn.</p><div class="actions">' +
     anchor(people,r.linkedin ? "View people" : "Search people") +
     anchor("https://www.linkedin.com/search/results/people/?keywords=" + query + "%20recruiter","Search recruiters") +

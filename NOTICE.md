@@ -31,3 +31,5 @@ Selected SVG icons are vendored into the static product stylesheet from [Lucide]
 ## Company directory
 
 The supplemental database in `data/companies.csv.gz` contains a filtered, deduplicated and normalized subset of [BigPicture's Q4 2023 company data](https://huggingface.co/datasets/bigpictureio/companies-2023-q4-sm), available under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). Some website domains were corrected. LinkedIn handles and company facts in this snapshot may have changed. Office addresses for Google come from [Google's location directory](https://about.google/company-info/locations/).
+
+Additional historical matches in `data/employer-matches.csv` use the same BigPicture database and license. Descriptions, founding years, headquarters and organization identifiers in `data/public-profiles.json.gz` are derived from [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing) under CC0. Source identifiers are stored with the records.

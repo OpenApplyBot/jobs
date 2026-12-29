@@ -17,3 +17,25 @@ Use `data/company-highlights.json` for curated summaries, specialties, office di
 ## Deployment checks
 
 The release build includes 91,948 job IDs, 199 shards and 668 employer names with jobs. Check the company directory, a job detail link, one active employer and one company without jobs in the Pages preview before promoting a release.
+
+## Supplemental company facts
+
+The directory stores company facts at build time. It does not require a LinkedIn session. The footer links to the data credits in About. The CSV in `data/employer-matches.csv` maps historical labels to BigPicture records by employer and domain. Rows without prior domains use matching employer names plus hiring host or brand and website signals. Keep unmatched companies searchable. Never manufacture LinkedIn URLs from company slugs.
+
+To refresh the supplemental Wikidata file, export these queries as SPARQL XML. Fetch headquarters and founding dates in small batches using the Q identifiers matched in the first pass. Run `python3 scripts/import_public_profiles.py site/dist/directory organizations.xml` first, then repeat with the combined details XML as the third argument and rebuild. Review the matched records before publication.
+
+```sparql
+SELECT ?item ?id ?website ?label ?description WHERE {
+  ?item wdt:P4264 ?id; wdt:P856 ?website; rdfs:label ?label.
+  FILTER(LANG(?label)="en")
+  OPTIONAL { ?item schema:description ?description. FILTER(LANG(?description)="en") }
+}
+```
+
+```sparql
+SELECT ?item ?year ?hqLabel WHERE {
+  VALUES ?item { wd:Q95 }
+  OPTIONAL { ?item wdt:P571 ?date. BIND(YEAR(?date) AS ?year) }
+  OPTIONAL { ?item wdt:P159 ?hq. ?hq rdfs:label ?hqLabel. FILTER(LANG(?hqLabel)="en") }
+}
+```
