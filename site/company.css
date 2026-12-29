@@ -1,0 +1,68 @@
+body.inside.catalog{background:#f8f6f5}
+.catalog main :is(button,select,input){font:inherit;color:inherit}
+.catalog main :is(button,select){cursor:pointer;background:white;border:1px solid #decfd4;border-radius:30px;padding:9px 16px}
+.catalog main button:hover:not(:disabled),.catalog main button[aria-pressed=true]{background:#fff1f4;color:#ad0535;border-color:#b90538}
+.catalog main button:disabled{opacity:.5;cursor:default}
+.catalog main :focus-visible{outline:3px solid #ae123e;outline-offset:3px}
+#directory .find,#letters,#pager,.actions,#company nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#directory .find{margin:28px 0 18px}
+#directory .find input[type=search]{margin:0;flex:2 1 260px;width:auto;border-radius:14px;min-width:0;padding:13px 18px}
+#directory .find select{flex:1 1 180px;min-width:0;max-width:100%;padding:13px;border-radius:14px}
+#directory .find label{display:flex;align-items:center;gap:9px;padding:12px;cursor:pointer}
+#directory .find input[type=checkbox]{margin:0;accent-color:#b90538;width:18px;height:18px}
+#letters{gap:4px;margin-bottom:32px}
+#letters button{min-width:32px;padding:5px 7px;border-radius:8px;font-size:14px}
+#letters button[aria-pressed=true]{color:white;background:#b90538}
+#directory h2{font-size:23px;margin:30px 0 14px}
+.orgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(298px,100%),1fr));gap:12px}
+#directory .org{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #e9dfe1;border-radius:14px;background:white;color:#282125;font-weight:700}
+#directory .org:hover{border-color:#ba1745;text-decoration:none;color:#ad0535}
+.org small{margin-top:4px}
+.tile,.emblem{display:grid;place-items:center;flex-shrink:0;background:white;border-radius:12px}
+.tile{width:44px;height:44px;object-fit:contain;padding:5px;border:1px solid #eee6e9}
+#pager{margin:30px auto;justify-content:center;font-size:14px}
+.inside #company{max-width:940px;padding-top:24px}
+#company .back{display:inline-block;margin-bottom:16px;font-weight:600}
+#company .panel{margin-bottom:18px;border-radius:17px;border:1px solid #e6dedf;background:white;padding:clamp(18px,4vw,32px);overflow:hidden}
+#company .mast{padding-top:0;position:relative;padding-bottom:0}
+#company .banner{height:clamp(112px,18vw,168px);margin:0 -34px;background:
+repeating-radial-gradient(circle at 76% 135%,transparent 0 17px,#ffffff35 18px 19px,transparent 20px 31px),
+linear-gradient(115deg,hsl(var(--tone) 50% 19%),hsl(calc(var(--tone) + 25) 52% 40%) 64%,hsl(calc(var(--tone) + 50) 70% 69%))}
+.emblem{margin-top:-55px;background:#fff;width:122px;height:122px;box-shadow:0 2px 12px #231d2318;border-radius:23px;font-size:52px;color:hsl(var(--tone) 52% 30%);position:relative}
+.emblem img{position:absolute;background:#fff;object-fit:contain;border-radius:8px}
+#company h1{font-size:clamp(29px,4vw,40px);margin:18px 0 8px}
+#company h2{font-size:23px;margin:0 0 14px;line-height:1.25}
+#company p{margin:8px 0 15px}
+#company .actions{gap:9px;margin:20px 0}
+#company .actions a{border:1px solid #d9c4cb;padding:8px 17px;border-radius:24px;font-weight:600;font-size:14px}
+#company .actions a:first-child{border-color:#b90538}
+#company .actions a:hover{background:#fff4f7;text-decoration:none}
+#company nav{gap:20px;border-top:1px solid #eee5e6}
+#company nav a{padding:14px 2px 11px;color:#42353b;border-bottom:3px solid transparent;font-weight:650}
+#company nav a[aria-current]{border-color:#b90538;color:#b90538}
+#company dl,.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 32px}
+#company dl{margin:24px 0 0}
+#company dt,.position a{font-weight:700}
+#company dd{margin:3px 0;color:#675860}
+#company .source{font-size:13px;margin:20px 0 0}
+#company h3{margin:0;font-size:16px}
+#company .places p{margin:6px 0;font-size:14px}
+#showOffices{display:block;width:100%;margin-top:22px;font-weight:650}
+#company dialog{max-height:80vh;width:min(840px,94vw);padding:0 24px 24px;border:1px solid #eee;border-radius:16px;color:inherit}
+#company dialog::backdrop{background:#24191e80}
+#company form{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid #eee;margin-bottom:18px}
+#company form h2{margin:0}
+.position{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid #eee}
+.position button{padding:9px;display:flex;border:0;border-radius:8px}
+.position svg{stroke:currentColor;fill:none;stroke-width:1.8}
+.position button[aria-pressed=true] svg{fill:currentColor}
+#saveStatus:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#251e21;color:white;padding:10px 16px;border-radius:16px}
+@media(max-width:620px){
+#company .places,#company dl{grid-template-columns:1fr}
+#company nav{gap:12px;font-size:14px}
+.emblem{width:90px;height:90px;margin-top:-42px}
+.emblem img{width:68px;height:68px}
+#company .actions a{padding:7px 12px}
+#directory .find input[type=search]{flex-basis:100%}
+#pager button{padding:8px}
+}

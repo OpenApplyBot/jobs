@@ -35,7 +35,7 @@ You can use the website directly or connect a compatible AI client through the p
 | Catalog metric | Published value |
 | --- | ---: |
 | Indexed job listings | **204,914** |
-| Employer names in catalog | **5,422** |
+| Company profiles including employers without listings | **118,485** |
 | Countries represented in mapped listings | **110** |
 | Listings with identifiable country data | **51,341** |
 | Catalog snapshot shown on website | **26 December 2026** |
@@ -49,7 +49,7 @@ The mapped-country breakdown covers listings with identifiable country data, not
 | [All jobs](https://openapplybot.pages.dev/jobs/) | Search the public catalog by role, skills, company and location. |
 | [Internships](https://openapplybot.pages.dev/jobs/internships/) | Discover internship opportunities. |
 | [Remote jobs](https://openapplybot.pages.dev/jobs/remote/) | Explore remote opportunities. |
-| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Browse employers represented in the catalog. |
+| [Companies](https://openapplybot.pages.dev/jobs/companies/) | Search company profiles by name, country and job availability. |
 | [Coverage](https://openapplybot.pages.dev/coverage/) | Explore catalog and source coverage. |
 | [Locations](https://openapplybot.pages.dev/locations/) | Browse jobs by geography. |
 | [AI assistants](https://openapplybot.pages.dev/ai/) | Learn about AI-powered job discovery. |
