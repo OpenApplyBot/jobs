@@ -3,6 +3,7 @@
   const search = get("orgsearch"), region = get("region"), hiring = get("hiring");
   const labels = new Intl.DisplayNames(["en"], {type:"region"});
   const normalize = s => s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().trim();
+  const {iconBase, defaultIcon} = get("directory").dataset;
   const pageSize = 48;
   let rows, filtered, letter, page;
   function button(text, click, selected=false) {
@@ -36,13 +37,22 @@
     page = Math.min(page,pages);
     get("featured").hidden = !!(search.value || region.value || hiring.checked || letter || page !== 1);
     get("matches").textContent = filtered.length ? filtered.length.toLocaleString("en-US") + " companies" : "No companies match these filters.";
-    const items = filtered.slice((page-1)*pageSize,page*pageSize).map(([slug,name,count,country]) => {
-      const a = document.createElement("a"), tile = document.createElement("span");
+    const items = filtered.slice((page-1)*pageSize,page*pageSize).map(([slug,name,count,country,domain]) => {
+      const a = document.createElement("a"), tile = document.createElement("img");
       const title = document.createElement("span"), meta = document.createElement("small");
       a.className = "org";
       a.href = "/jobs/companies/" + slug + "/";
       tile.className = "tile";
-      tile.textContent = Array.from(name)[0].toUpperCase();
+      tile.alt = "";
+      tile.width = tile.height = 44;
+      tile.loading = "lazy";
+      tile.decoding = "async";
+      tile.referrerPolicy = "no-referrer";
+      if (domain) tile.onerror = () => {
+        tile.onerror = null;
+        tile.src = defaultIcon;
+      };
+      tile.src = domain ? iconBase + encodeURIComponent(domain) : defaultIcon;
       title.textContent = name;
       meta.textContent = [country && labels.of(country),count === 1 ? "1 job" : count ? count.toLocaleString("en-US") + " jobs" : "No indexed jobs"].filter(Boolean).join(" · ");
       title.append(meta);
@@ -68,11 +78,11 @@
     if (reset) page = 1;
     const q = normalize(search.value);
     const country = region.value, active = hiring.checked;
-    filtered = rows.filter(([, , count,code,name]) => (!active || count) && (!country || country === code)
+    filtered = rows.filter(([, , count,code, ,name]) => (!active || count) && (!country || country === code)
       && (!letter || (letter === "#" ? !/^[a-z]/.test(name) : name.startsWith(letter))) && name.includes(q));
     if (q) {
       const rank = name => name === q ? 0 : name.startsWith(q) ? 1 : 2;
-      filtered.sort((a,b)=>rank(a[4])-rank(b[4]));
+      filtered.sort((a,b)=>rank(a[5])-rank(b[5]));
     }
     for (const b of get("letters").children) b.setAttribute("aria-pressed",String(b.value === letter));
     render();

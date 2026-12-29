@@ -6,6 +6,13 @@ const entities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => entities[c]);
 const jsonText = value => JSON.stringify(value).replace(/</g, "\\u003c");
 
+function companyIcon(url, size, classes) {
+  const fallback = "/identity/icon-192.png";
+  const onError = url && url !== fallback ? ' onerror="this.onerror=null;this.src=&quot;' + fallback + '&quot;"' : "";
+  return '<img class="' + classes + '" alt="" width="' + size + '" height="' + size +
+    '" decoding="async" referrerpolicy="no-referrer" src="' + escape(url || fallback) + '"' + onError + '>';
+}
+
 export function render(job, rows) {
   const { id } = job;
   const title = escape(job.title), company = escape(job.company), location = escape(job.location);
@@ -15,11 +22,7 @@ export function render(job, rows) {
     job.department,job.compensation,job.skills?.join(", ")];
   const tags = [...new Set(fields.filter(v => v && v !== "Unknown"))].join(" · ");
   const meta = companyMeta[slug] ?? {};
-  const initials = escape(String(job.company || "?").trim().slice(0,1).toUpperCase() || "?");
-  const logoUrl = meta.logo || job.favicon_url || "";
-  const companyLogo = logoUrl
-    ? '<img class="company-logo job-company-logo" src="'+escape(logoUrl)+'" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-logo-fallback" hidden aria-hidden="true">'+initials+'</span>'
-    : '<span class="company-logo company-logo-fallback" aria-hidden="true">'+initials+'</span>';
+  const companyLogo = companyIcon(meta.logo || job.favicon_url, 64, "company-logo job-company-logo");
   const companyLinks = (meta.website ? '<a href="'+escape(meta.website)+'" rel="noopener noreferrer">Official website ↗</a>' : '<span class="company-link-unverified">Official website not verified</span>') +
     (meta.linkedin_company ? '<a href="'+escape(meta.linkedin_company)+'" rel="noopener noreferrer">LinkedIn company page ↗</a>' : '<span class="company-link-unverified">LinkedIn page not verified</span>');
   const related = rows.filter(r => r.company === job.company && r.id !== id && r.title !== job.title).slice(0,4)

@@ -16,6 +16,15 @@ from direct_boards import ORIGIN, dump, write_data
 SITE = Path(__file__).resolve().parent
 DATA = SITE.parent / "data"
 BASE = "/jobs/companies/"
+ICON_BASE = "https://www.google.com/s2/favicons?sz=128&domain="
+DEFAULT_ICON = "/identity/icon-192.png"
+
+
+def icon_url(record):
+    domain = record.get("domain")
+    return ICON_BASE + quote(domain) if domain else DEFAULT_ICON
+
+
 FEATURED = "Google|Microsoft|Amazon|Apple|NVIDIA|Meta|OpenAI|Tata Consultancy Services|Infosys|Tesla|Accenture|TraceLink".split("|")
 
 
@@ -111,6 +120,8 @@ def catalog(companies, manifest, overrides):
     for slug, r in records.items():
         override = overrides.get(slug, {})
         r["website"] = safe(override.get("website")) or safe("https://" + r["domain"] if r.get("domain") else "")
+        if r["website"]:
+            r["domain"] = urlsplit(r["website"]).hostname
         r["linkedin"] = safe(override.get("linkedin_company"), True) or r.get("linkedin", "")
     return records, by_name
 
@@ -145,7 +156,7 @@ def publish(out, data, companies, manifest, overrides):
         shutil.copyfile(SITE / file, target / file)
     ordered = sorted(records, key=lambda s: key(records[s]["name"]))
     featured = [names[key(name)] for name in FEATURED if key(name) in names]
-    rows = [[s, records[s]["name"], records[s].get("count", 0), records[s].get("country", "")]
+    rows = [[s, records[s]["name"], records[s].get("count", 0), records[s].get("country", ""), records[s].get("domain", "")]
             for s in ordered]
     search = write_data(out, "directory", rows)
     total = len(records)
@@ -158,13 +169,15 @@ def publish(out, data, companies, manifest, overrides):
     shell = shell.replace("</head>", '<link rel="stylesheet" href="/directory/company.css"></head>')
     end = template[template.index("</main>"):]
     initial = "".join(
-        f'<a class="org" href="{BASE}{s}/"><span class="tile">{html.escape(records[s]["name"][0])}</span>'
+        f'<a class="org" href="{BASE}{s}/"><img class="tile" alt="" width="44" height="44" '
+        f'loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{html.escape(icon_url(records[s]))}" '
+        f'onerror="this.onerror=null;this.src=&quot;{DEFAULT_ICON}&quot;">'
         f'<span>{html.escape(records[s]["name"])}<small>{records[s].get("count", 0):,} indexed jobs</small></span></a>'
         for s in featured)
     directory.write_text(f'''{prefix}<title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{ORIGIN}{BASE}"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">{shell}
-<main id="directory" data-index="{search}">
+<main id="directory" data-index="{search}" data-icon-base="{html.escape(ICON_BASE)}" data-default-icon="{DEFAULT_ICON}">
 <h1>Company directory</h1><p>Explore {total:,} profiles · {len(by_company):,} companies with indexed jobs</p>
 <div class="find"><input type="search" id="orgsearch" aria-label="Find a company" placeholder="Search by company name" autocomplete="off">
 <select id="region" aria-label="Country"><option value="">All countries</option></select>
@@ -193,6 +206,5 @@ def publish(out, data, companies, manifest, overrides):
     root.write_text(root.read_text().replace("</sitemapindex>", "".join(maps) + "</sitemapindex>"))
     print(f"Published {total:,} profiles, {sum(bool(r['linkedin']) for r in records.values()):,} LinkedIn links")
     return {s: {"website": records[s]["website"], "linkedin_company": records[s]["linkedin"],
-                "logo": "https://www.google.com/s2/favicons?sz=128&domain=" + records[s]["domain"]
-                if records[s].get("domain") else ""} for s in companies.values()}
+                "logo": icon_url(records[s])} for s in companies.values()}
 

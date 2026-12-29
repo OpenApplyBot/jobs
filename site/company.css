@@ -18,9 +18,8 @@ body.inside.catalog{background:#f8f6f5}
 #directory .org{display:flex;align-items:center;gap:14px;padding:17px;border:1px solid #e9dfe1;border-radius:14px;background:white;color:#282125;font-weight:700}
 #directory .org:hover{border-color:#ba1745;text-decoration:none;color:#ad0535}
 .org small{margin-top:4px}
-.tile,.emblem{display:grid;place-items:center;flex-shrink:0;color:#af153f;background:#ffeff3;width:44px;height:44px;border-radius:12px;font:700 23px 'Spline Sans',sans-serif}
-.org:nth-child(3n+2) .tile{background:#e8f2ed;color:#17624a}
-.org:nth-child(3n) .tile{background:#f4eeff;color:#6b40a0}
+.tile,.emblem{display:grid;place-items:center;flex-shrink:0;background:white;border-radius:12px}
+.tile{width:44px;height:44px;object-fit:contain;padding:5px;border:1px solid #eee6e9}
 #pager{margin:30px auto;justify-content:center;font-size:14px}
 .inside #company{max-width:940px;padding-top:24px}
 #company .back{display:inline-block;margin-bottom:16px;font-weight:600}

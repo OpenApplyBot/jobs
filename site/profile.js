@@ -1,10 +1,5 @@
 (() => {
   const root = document.getElementById("company");
-  const logo = root.querySelector(".emblem img");
-  if (logo) {
-    logo.onerror = () => logo.remove();
-    if (logo.complete && !logo.naturalWidth) logo.remove();
-  }
   const sections = ["about","jobs","people"];
   function showSection() {
     const id = sections.includes(location.hash.slice(1)) ? location.hash.slice(1) : "about";

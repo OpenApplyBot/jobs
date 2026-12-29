@@ -33,8 +33,8 @@ function companyHtml(slug, r, jobs, bucket, page) {
   const jobSearch = r.linkedin ? linkedSection("jobs") : "https://www.linkedin.com/jobs/search/?keywords=" + query;
   const website = anchor(r.website,"Visit website");
   const careers = anchor(r.careers,"Careers");
-  const logo = r.domain ? '<img width="90" height="90" referrerpolicy="no-referrer" alt="" src="https://www.google.com/s2/favicons?sz=128&amp;domain=' + escape(r.domain) + '">' : "";
-  const badge = '<span class="emblem"><span aria-hidden="true">' + escape(Array.from(r.name)[0]) + '</span>' + logo + '</span>';
+  const logo = r.domain ? "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(r.domain) : "";
+  const badge = '<span class="emblem">' + companyIcon(logo, 90, "profile-icon") + '</span>';
   const summaryText = r.description ? r.name + " · " + r.description : "";
   const info = r.overview || summaryText || (industry ? r.name + " works in " + industry.toLowerCase() + (location ? " and lists a location in " + location : "") + "." : "");
   const description = info || "Explore " + r.name + " on OpenApplyBot. " + count + " indexed jobs.";
