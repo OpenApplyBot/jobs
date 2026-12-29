@@ -99,6 +99,10 @@ def post_json(url: str, token: str, payload: dict, timeout: int) -> dict:
             "Authorization": "Bearer " + token,
             "Content-Type": "application/json",
             "Accept": "application/json",
+            # workers.dev runs Browser Integrity Check at Cloudflare's edge.
+            # A descriptive UA prevents Python's default urllib UA from being
+            # rejected before the request reaches the Worker.
+            "User-Agent": "OpenApplyBot-Snapshot-Sync/1.0 (+https://openapplybot.pages.dev/)",
         },
         method="POST",
     )
