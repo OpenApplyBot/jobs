@@ -14,8 +14,13 @@ PAYLOAD_DIGEST = "4ea13818def72643d759086c581f82e7c152107eaeb3993e33ee73b926ca17
 
 
 def records():
-    path = Path(__file__).with_name("catalog-v3.jsonl.xz")
-    if hashlib.sha256(path.read_bytes()).hexdigest() != PAYLOAD_DIGEST:
+    yield from read_part("inventory-v3.jsonl.xz", "60df794825a61eadcb9c6966148f106ae23f9faacd0a0c1265b1cf91953c908c")
+    yield from read_part("catalog-v3.jsonl.xz", PAYLOAD_DIGEST)
+
+
+def read_part(filename, checksum):
+    path = Path(__file__).with_name(filename)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
         raise ValueError("Unexpected catalog payload")
     with lzma.open(path, "rt", encoding="utf8") as stream:
         for line in stream:
@@ -56,7 +61,7 @@ def append_snapshot(out, data, lookup, urls):
             flush()
     if batch:
         flush()
-    if (len(lookup) != 347432 or len(paths) != 142518 or
+    if (len(lookup) != 347432 or len(paths) != 255484 or
             len(data["files"]) != len(data["search"]["facets"]) or
             hashlib.sha256("".join(sorted(lookup)).encode()).hexdigest() != ID_DIGEST):
         raise ValueError("Release does not match the v3 job IDs")
@@ -70,7 +75,7 @@ def append_snapshot(out, data, lookup, urls):
     for name in ("index.html", "jobs/index.html", "jobs/internships/index.html"):
         page = out / name
         markup = page.read_text().replace(previous, current).replace(f"{initial:,}", f"{len(lookup):,}")
-        markup = markup.replace("4,318 internships", "6,505 internships")
+        markup = markup.replace("3,412 internships", "6,505 internships")
         if name.startswith("jobs/") and current not in markup:
             raise ValueError(f"Stale search index in {name}")
         page.write_text(markup)
