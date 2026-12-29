@@ -1,5 +1,6 @@
 """Rebuild the pinned public Pages release without a network connection."""
 from direct_boards import append_boards
+from catalog_v3 import append_snapshot
 from company_directory import publish
 import html
 import json
@@ -141,7 +142,12 @@ def build():
         ET.SubElement(url_node, ns + "loc").text = about_url
         pages_tree.write(pages_sitemap, encoding="utf-8", xml_declaration=True)
     append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
-    company_meta = publish(out, data, companies, manifest, overrides)
+    employers = append_snapshot(out, data, lookup, existing_urls)
+    company_meta = publish(out, data, companies, manifest, overrides, employers)
+    # Profile requests are served by companyPage using directory records.
+    for child in (out / "jobs/companies").iterdir():
+        if child.is_dir() and (child / "index.html").is_file():
+            (child / "index.html").unlink()
     with (out / "styles/site-v2.css").open("a") as css:
         css.write("""
 /* Standard company and job identity system */

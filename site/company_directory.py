@@ -43,7 +43,7 @@ def safe(value, linkedin=False):
     return ""
 
 
-def catalog(companies, manifest, overrides):
+def catalog(companies, manifest, overrides, employers=()):
     records = {}
     by_name = {}
     by_domain = {}
@@ -117,6 +117,10 @@ def catalog(companies, manifest, overrides):
                     r.setdefault(field, extra[field])
             if not r.get("linkedin"):
                 r["linkedin"] = safe(extra.get("linkedin"), True)
+    # Resolve aliases against the existing directory before allocating new slugs.
+    for name in sorted(employers):
+        add(name)
+        companies[name] = by_name[key(name)]
     for slug, r in records.items():
         override = overrides.get(slug, {})
         r["website"] = safe(override.get("website")) or safe("https://" + r["domain"] if r.get("domain") else "")
@@ -126,8 +130,9 @@ def catalog(companies, manifest, overrides):
     return records, by_name
 
 
-def publish(out, data, companies, manifest, overrides):
-    records, names = catalog(companies, manifest, overrides)
+def publish(out, data, companies, manifest, overrides, employers=()):
+    pinned = set(companies.values())
+    records, names = catalog(companies, manifest, overrides, employers)
     target = out / "directory"
     target.mkdir()
     by_company = defaultdict(list)
@@ -141,8 +146,8 @@ def publish(out, data, companies, manifest, overrides):
     for slug, jobs in by_company.items():
         jobs.sort(key=lambda j: j[3], reverse=True)
         records[slug]["count"] = len(jobs)
-        for offset in range(0, len(jobs), 40):
-            (listings / f"{slug}-{offset // 40 + 1}.json").write_text(dump(jobs[offset:offset+40]))
+        for offset in range(0, len(jobs), 160):
+            (listings / f"{slug}-{offset // 160 + 1}.json").write_text(dump(jobs[offset:offset+160]))
     buckets = defaultdict(dict)
     for slug, record in records.items():
         # Same ASCII hash as company-worker.js. One asset lookup per profile.
@@ -195,7 +200,7 @@ def publish(out, data, companies, manifest, overrides):
                     lambda m: f'>{total:,}</span>{m[1]}Company profiles</span>', markup)
     home.write_text(markup)
     # Current employers already appear in the pinned and direct sitemaps.
-    extra = [s for s in ordered if s not in by_company]
+    extra = [s for s in ordered if s not in pinned]
     maps = []
     for offset in range(0, len(extra), 25000):
         file = f"sitemap-companies-{offset // 25000 + 1}.xml"
