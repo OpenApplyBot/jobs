@@ -1,0 +1,67 @@
+body.job-view{background:#f8f6f5}
+.job-view main#job{width:min(1100px,92%);margin:0 auto;padding:26px 0 64px}
+#job:before{display:none}
+#job :is(a,button):focus-visible{outline:3px solid #af0d42;outline-offset:4px}
+#job svg{flex:none}
+#job .job-trail{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;font-size:14px;color:#786a71;margin-bottom:22px}
+#job .job-trail a{color:#4a3941;font-weight:600}
+#job .job-trail span[aria-hidden]{color:#b6a6ad}
+.job-layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(270px,1fr);gap:22px;align-items:start}
+.job-card{--pad:clamp(22px,3vw,36px);background:#fff;border:1px solid #e8dfe2;border-radius:20px;box-shadow:0 3px 10px #4b1f2e04;padding:var(--pad);min-width:0}
+#job .job-brand{display:inline-flex;align-items:center;gap:14px;font:650 20px/1.25 "Spline Sans",sans-serif;color:#2b2126;max-width:100%}
+.job-icon{display:block;flex:none;object-fit:contain;padding:6px;border:1px solid #ebdfe3;border-radius:13px}
+#job h1{font:700 clamp(30px,3.25vw,42px)/1.14 "Spline Sans",sans-serif;letter-spacing:-.035em;text-wrap:pretty;margin:20px 0 17px}
+#job h2{font:650 22px/1.25 "Spline Sans",sans-serif;margin:0;letter-spacing:-.02em}
+.job-meta,.job-meta span,.job-tags,.job-controls,#job .job-controls :is(button,a),#job .all-roles{display:flex;align-items:center}
+.job-meta,.job-tags,.job-controls{flex-wrap:wrap}
+.job-meta{gap:10px 22px;font-size:14px;color:#64545d}
+.job-meta span{gap:7px;flex-wrap:wrap}
+.job-meta svg{color:#907780}
+.job-tags{margin-top:20px;gap:8px}
+.job-tags span{background:#f6f2f4;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+.job-summary dl{display:grid;gap:10px;margin:20px 0 0}
+.job-summary dl div{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.job-summary dt{font-weight:700;min-width:105px}
+.job-summary dd{flex:1 1 150px;margin:0;color:#5c5056}
+.job-controls{border-top:1px solid #eee6e9;margin-top:26px;padding-top:24px;gap:10px}
+#job .job-controls :is(button,a){cursor:pointer;font:650 14px/1.3 "Plus Jakarta Sans",sans-serif;text-decoration:none;justify-content:center;gap:8px;border-radius:26px;min-height:46px;padding:10px 19px}
+#job .job-controls button{background:white;border:1px solid #decfd5;color:#43343c}
+#job .job-controls .cta{min-width:164px;background:#b90538;color:white}
+#job .job-controls .cta:hover{background:#97042d}
+#job .job-controls button:hover,#job button[aria-pressed=true]{background:#fff3f6;border-color:#bd2856;color:#ae0536}
+#job button[aria-pressed=true] svg{fill:currentColor}
+#job p.job-destination{font-size:13px;line-height:1.6;margin:14px 0 0;color:#74656c}
+#job .job-destination strong{color:#51434a;font-weight:600}
+#job-feedback:not(:empty){margin-top:10px;font-size:14px;color:#126349}
+#job-feedback input{margin:0;padding:10px 14px}
+#job .job-employer{padding:26px}
+#job .job-employer p{font-size:14px;margin:12px 0;line-height:1.7}
+#job .sector:first-letter{text-transform:uppercase}
+.job-employer nav{display:grid;margin-top:18px;border-top:1px solid #eee6e9;padding-top:10px}
+#job .job-employer a{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;min-height:44px;font-size:14px}
+.related{margin-top:20px;padding-top:26px;padding-bottom:24px}
+#job .related h2{margin-bottom:8px}
+#job .opportunity{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #efe7ea;padding:18px 0;color:#32262c;font-weight:650;font-size:16px;line-height:1.45}
+#job .opportunity:hover{color:#b90538;text-decoration:none}
+#job .opportunity small{margin-top:6px;font-size:14px}
+.opportunity svg{color:#af1743}
+#job .related .all-roles{display:inline-flex;gap:9px;min-height:36px;margin-top:14px;font-size:14px;font-weight:650}
+@media(max-width:820px){
+ .job-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .job-view main#job{padding:20px 0 36px}
+ #job .job-trail{margin-bottom:16px}
+ .job-card,#job .job-employer{--pad:22px;padding:var(--pad);border-radius:16px}
+ .related{margin-top:16px}
+}
+@media(max-width:560px){
+ .job-card,#job .job-employer{--pad:18px}
+ #job .job-brand{font-size:18px;gap:11px}
+ .job-icon{height:44px;width:44px}
+ #job h1{font-size:28px;margin:16px 0}
+ #job h2{font-size:20px}
+ .job-meta{align-items:flex-start;flex-direction:column}
+ .job-controls{padding-top:18px;margin-top:20px;gap:8px}
+ #job .job-controls .cta{width:100%}
+ #job .job-controls button{flex:1 1 auto;padding:10px}
+ #job .opportunity{font-size:15px}
+}

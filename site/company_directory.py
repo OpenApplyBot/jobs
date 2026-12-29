@@ -152,7 +152,7 @@ def publish(out, data, companies, manifest, overrides):
         buckets[value][slug] = record
     for i, bucket in buckets.items():
         (target / f"records-{i}.json").write_text(dump(bucket))
-    for file in ("directory.js", "company.css", "profile.js"):
+    for file in ("directory.js", "company.css", "profile.js", "company-icons.js", "job-detail.js", "job-detail.css"):
         shutil.copyfile(SITE / file, target / file)
     ordered = sorted(records, key=lambda s: key(records[s]["name"]))
     featured = [names[key(name)] for name in FEATURED if key(name) in names]
@@ -166,12 +166,12 @@ def publish(out, data, companies, manifest, overrides):
     desc = f"Explore {total:,} company profiles, including employers without current job listings."
     prefix = template[:template.index("<title>")]
     shell = template[template.index('<link rel="stylesheet"'):template.index("<main>")]
-    shell = shell.replace("</head>", '<link rel="stylesheet" href="/directory/company.css"></head>')
+    shell = shell.replace("</head>", '<link rel="stylesheet" href="/directory/company.css"><script defer src="/directory/company-icons.js"></script></head>')
     end = template[template.index("</main>"):]
     initial = "".join(
         f'<a class="org" href="{BASE}{s}/"><img class="tile" alt="" width="44" height="44" '
-        f'loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{html.escape(icon_url(records[s]))}" '
-        f'onerror="this.onerror=null;this.src=&quot;{DEFAULT_ICON}&quot;">'
+        f'loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{DEFAULT_ICON}" '
+        f'data-company-icon="{html.escape(icon_url(records[s]))}">'
         f'<span>{html.escape(records[s]["name"])}<small>{records[s].get("count", 0):,} indexed jobs</small></span></a>'
         for s in featured)
     directory.write_text(f'''{prefix}<title>{title}</title><meta name="description" content="{desc}">
@@ -206,5 +206,7 @@ def publish(out, data, companies, manifest, overrides):
     root.write_text(root.read_text().replace("</sitemapindex>", "".join(maps) + "</sitemapindex>"))
     print(f"Published {total:,} profiles, {sum(bool(r['linkedin']) for r in records.values()):,} LinkedIn links")
     return {s: {"website": records[s]["website"], "linkedin_company": records[s]["linkedin"],
-                "logo": icon_url(records[s])} for s in companies.values()}
+                "logo": icon_url(records[s]), "industry": records[s].get("industry", ""),
+                "overview": records[s].get("overview") or records[s].get("description", ""),
+                "count": records[s].get("count", 0)} for s in companies.values()}
 

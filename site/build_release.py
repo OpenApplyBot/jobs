@@ -159,13 +159,7 @@ def build():
 .company-links h2{flex-basis:100%;margin:0}
 .company-links a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid var(--line,#e5e7eb);border-radius:9px;text-decoration:none}
 .company-link-unverified{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px dashed var(--line,#e5e7eb);border-radius:9px;color:var(--muted,#667085);font-size:13px}
-.job-detail-shell{max-width:900px;margin:32px auto;padding:clamp(18px,4vw,36px);background:var(--paper,#fff);border:1px solid var(--line,#e5e7eb);border-radius:18px;box-shadow:0 8px 30px #1018280a}
-.job-detail-shell h1{font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.04em;margin:10px 0}
-.job-detail-meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.job-detail-meta span{padding:6px 10px;border-radius:999px;background:var(--fill,#f3f4f6);font-size:13px}
-.job-apply-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0}
-.job-apply-actions .cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px}
-@media(max-width:680px){.github-star img{height:20px}.company-profile-head,.job-company-head{align-items:flex-start}.company-profile-logo{width:52px;height:52px}.job-detail-shell{margin:16px 10px;padding:18px}}
+@media(max-width:680px){.github-star img{height:20px}}
 """)
     worker = (site / "detail-worker.mjs").read_text()
     worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))

@@ -48,11 +48,8 @@
       tile.loading = "lazy";
       tile.decoding = "async";
       tile.referrerPolicy = "no-referrer";
-      if (domain) tile.onerror = () => {
-        tile.onerror = null;
-        tile.src = defaultIcon;
-      };
-      tile.src = domain ? iconBase + encodeURIComponent(domain) : defaultIcon;
+      tile.src = defaultIcon;
+      if (domain) tile.dataset.companyIcon = iconBase + encodeURIComponent(domain);
       title.textContent = name;
       meta.textContent = [country && labels.of(country),count === 1 ? "1 job" : count ? count.toLocaleString("en-US") + " jobs" : "No indexed jobs"].filter(Boolean).join(" · ");
       title.append(meta);
