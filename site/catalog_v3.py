@@ -40,11 +40,16 @@ def read_part(filename, checksum):
 
 def append_snapshot(out, data, lookup, urls):
     previous = write_data(out, "index", data)
+    # The deployed MCP reader accepts only jobs-<number>.<digest>.json.
+    # Keep each original array position so previously issued job keys still work.
+    for i, path in enumerate(data["files"]):
+        if not re.fullmatch(r"/immutable/data/jobs-[0-9]+[.][a-f0-9]+[.]json", path):
+            data["files"][i] = write_data(out, f"jobs-{i}", json.loads((out / path[1:]).read_bytes()))
     initial = data["count"]
     paths, batch = [], []
     employers = set()
     def flush():
-        data["files"].append(write_data(out, "jobs-v3", batch))
+        data["files"].append(write_data(out, "jobs-" + str(len(data["files"])), batch))
         data["search"]["facets"].append({"company": sorted({j["company"] for j in batch})})
         batch.clear()
 
