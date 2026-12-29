@@ -1,0 +1,359 @@
+{
+  "Google": {
+    "careers": "https://www.google.com/about/careers/applications/",
+    "overview": "Google builds Search, Android, YouTube and Google Cloud. Its teams work on products for consumers, developers and businesses.",
+    "specialties": [
+      "Search",
+      "AI",
+      "Cloud computing",
+      "Android",
+      "Advertising"
+    ],
+    "offices": {
+      "United States": [
+        "1600 Amphitheatre Pkwy, Mountain View, CA 94043",
+        "2300 Traverwood Dr, Ann Arbor, MI 48105",
+        "1105 W Peachtree St NW, Atlanta, GA 30309",
+        "500 W 2nd St, Austin, TX 78701",
+        "601 W 2nd St, Austin, TX 78701",
+        "2930 Pearl St, Boulder, CO 80301",
+        "3333 Walnut St, Boulder, CO 80301",
+        "325 Main Street, Cambridge, Massachusetts 02142",
+        "210 N Carpenter St, Chicago, IL 60607",
+        "320 N Morgan St Suite 600, Chicago, IL 60607",
+        "15303 North Dallas Parkway Suite 1100, Addison, TX 75001",
+        "52 Henry St, Detroit, MI 48201",
+        "200 Morris St, Durham, NC 27701",
+        "3663 Washington Ave, Houston, TX 77007",
+        "19510 Jamboree Rd, Irvine, CA 92612",
+        "777 6th St South Building A, Kirkland, WA 98033",
+        "425 Urban Plz, Kirkland, WA 98033",
+        "340 Main St, Venice, CA 90291",
+        "811 E Washington Ave, Madison, WI 53703",
+        "1450 Brickell Ave Suite 901, Miami, FL 33131",
+        "100 Bay View Drive, Mountain View, CA 94043",
+        "111 8th Ave, New York, NY 10011",
+        "75 9th Ave, New York, NY 10011",
+        "29 11th Ave, Pier 57, New York, NY 10011",
+        "550 Washington St, New York, NY 10014",
+        "6425 Penn Ave, Pittsburgh, PA 15206",
+        "5865 Campus Center Drive Building 14, 15, 16, Playa Vista, CA 90094",
+        "555 SW Morrison St Ste 500 Floors 4 & 5, Portland, OR 97204",
+        "1900 Reston Metro Plaza, Reston, VA 20190",
+        "901 Cherry Ave, San Bruno, CA 94066",
+        "6420 Sequence Dr, San Diego, CA 92121",
+        "121 Spear St, San Francisco, CA 94105",
+        "345 Spear St, San Francisco, CA 94105",
+        "The Landmark Building, 1 Market St, San Francisco, CA 94105",
+        "255 W Tasman Dr, San Jose, CA 95134",
+        "4300 N First St, San Jose, CA 95134",
+        "1021 Valley St, Seattle, WA 98109",
+        "237 Moffett Park Dr, Sunnyvale, CA 94089",
+        "242 Humboldt Ct, Sunnyvale, CA 94089",
+        "1195 Borregas Ave, Sunnyvale, CA 94089",
+        "100 W Caribbean Dr, Sunnyvale, CA 94089",
+        "12396 Grant St, Thornton, CO 80241",
+        "25 Massachusetts Ave NW, Washington, DC 20001"
+      ],
+      "Canada": [
+        "51 Breithaupt St, Kitchener, ON N2H 5G5, Canada",
+        "425 Av. Viger O, Montréal, QC H2Z 1W5, Canada",
+        "65 King St E, Toronto, ON M5C 1G3, Canada"
+      ],
+      "Brazil": [
+        "Av. dos Andradas, 3000 - Santa Efigênia, Belo Horizonte - MG, 30260-070, Brazil",
+        "Av. Brig. Faria Lima, 3477 - Vila Olímpia, São Paulo - SP, 04538-132, Brazil",
+        "Av. Pres. Juscelino Kubitschek, 1909 - Vila Nova Conceição, São Paulo - SP, 04543-011, Brazil",
+        "Av. Prof. Almeida Prado, 532 - Butantã, São Paulo - SP, 05508-070, Brazil"
+      ],
+      "Colombia": [
+        "Centro Empresarial Oxo Center, Cra. 11a #94-25/45, Bogotá, DC, Colombia"
+      ],
+      "Argentina": [
+        "Av. Alicia Moreau de Justo 350, C1107 Cdad. Autónoma de Buenos Aires, Argentina"
+      ],
+      "Peru": [
+        "Torre real 2, Vía Principal 133, San Isidro 15073, Peru"
+      ],
+      "Mexico": [
+        "C. Montes Urales 445, Lomas - Virreyes, Lomas de Chapultepec, Miguel Hidalgo, 11000 Ciudad de México, CDMX, Mexico"
+      ],
+      "El Salvador": [
+        "Av. De La Revolucion Final, San Salvador, El Salvador"
+      ],
+      "Chile": [
+        "Costanera Sur 2730, Torre B Piso 15-16, 7550692 Las Condes, Región Metropolitana, Chile"
+      ],
+      "Netherlands": [
+        "Claude Debussylaan 34, 1082 MD Amsterdam, Netherlands"
+      ],
+      "Greece": [
+        "Fragkokklisias 6, Athina 151 25, Greece"
+      ],
+      "Germany": [
+        "Tucholskystraße 2, 10117 Berlin, Germany",
+        "Neue Mainzer Str. 32-36, 60311 Frankfurt am Main, Germany",
+        "ABC-Straße 19, 20354 Hamburg, Germany",
+        "Deroystraße 23, 80335 München, Germany",
+        "Erika-Mann-Straße 33, 80636 München, Germany"
+      ],
+      "Belgium": [
+        "Chau. d'Etterbeek 180, 1040 Brussel, Belgium"
+      ],
+      "Romania": [
+        "Bulevardul Corneliu Coposu 6-8, București 030167, Romania"
+      ],
+      "Denmark": [
+        "2, Sankt Petri Passage 5, 1165 København, Denmark",
+        "Sønderhøj 48, 8260 Viby J, Denmark"
+      ],
+      "Ireland": [
+        "4 Barrow St, Grand Canal Dock, Dublin, D04 V4X7, Ireland",
+        "Gordon House, 4 Barrow St, Grand Canal Dock, Dublin 4, D04 V4X7, Ireland"
+      ],
+      "Finland": [
+        "Arkadiankatu 6, 00100 Helsinki, Finland"
+      ],
+      "Poland": [
+        "Rynek Główny 12, 31-042 Kraków, Poland",
+        "Rondo Daszynskiego 2, 00-843 Warsaw, Poland",
+        "Generała Józefa Bema 2, 50-265 Wrocław, Poland"
+      ],
+      "Portugal": [
+        "R. Duque de Palmela 37 Piso 4, 1250-097 Lisboa, Portugal"
+      ],
+      "United Kingdom": [
+        "1-13 St Giles High St, London WC2H 8AG, United Kingdom",
+        "6 Pancras Sq, London N1C 4AG, United Kingdom"
+      ],
+      "Spain": [
+        "Torre Picasso, Pl. Pablo Ruiz Picasso, 1, Tetuán, 28020 Madrid, Spain"
+      ],
+      "Italy": [
+        "Isola Building C, Via Federico Confalonieri, 4, 20124 Milano MI, Italy"
+      ],
+      "Norway": [
+        "Bryggegata 6, 0250 Oslo, Norway"
+      ],
+      "France": [
+        "8 Rue de Londres, 75009 Paris, France",
+        "14 Rue de Londres, 75009 Paris, France"
+      ],
+      "Czechia": [
+        "Stroupežnického 3191/17, 150 00 Praha 5-Smíchov, Czechia"
+      ],
+      "Sweden": [
+        "Kungsbron 2, 111 22 Stockholm, Sweden"
+      ],
+      "Lithuania": [
+        "Vilnius Tech Park, Antakalnis st. 17, 2nd building, LT-10312, Vilnius, Lithuania"
+      ],
+      "Switzerland": [
+        "Brandschenkestrasse 110, 8002 Zürich, Switzerland",
+        "Europaallee 36, 8004 Zürich, Switzerland"
+      ],
+      "Austria": [
+        "Graben 19, 1010 Wien, Austria"
+      ],
+      "New Zealand": [
+        "10 Madden Street, Wynyard Central, Auckland 1010, New Zealand"
+      ],
+      "India": [
+        "Rio Business Park, Mahadevapura Village, Krishnarajapuram, Hobli, Bengaluru East, Bengaluru, Karnataka 560037, India",
+        "Bagmane Capital Park, Kyoto West Tower, Dodanakundi Circle, Outer Ring Road, Marathahalli Post, Bangalore",
+        "No. 3, Old Madras Rd, Sadanandanagar, Bennigana Halli, Bengaluru, Karnataka 560016, India",
+        "Signature Towers III - Tower B (SIGD), Silokhera, Sector 15 Part 2, Gurugram, Haryana 122002, India",
+        "Block 1, DivyaSree Omega Survey No 13, Kothaguda, Telangana 500084, India",
+        "Level 7, Plot, C, FIFC Building, 54&55, G Block BKC, Bandra East, Mumbai, Maharashtra 400051, India",
+        "S. No, AP81, 83, N Main Rd, near Hard Rock Cafe, Koregaon Park Annexe, Mundhwa, Pune, Maharashtra 411036, India"
+      ],
+      "Thailand": [
+        "14th Floor Park Ventures Ecoplex, 57 Witthayu Rd, Lumphini, Pathum Wan, Bangkok 10330, Thailand"
+      ],
+      "China": [
+        "6th Floor, Tower B, Raycom InfoTech Park, 2 Kexueyuan S Rd, Haidian District, China, 100190",
+        "L60, Shanghai World Financial Center, No.100 Century Avenue, Pudong New Area, Shanghai, China, 200120",
+        "30F & 31F, Tower A, UpperHills, No. 5001, Huanggang Road, Futian District, China, 518033"
+      ],
+      "Hong Kong": [
+        "Level 25, Tower 2, Times Square, 1 Matheson St, Causeway Bay, Hong Kong"
+      ],
+      "Indonesia": [
+        "Pacific Century Place Tower Level 45 SCBD Lot 10, Jl. Jenderal Sudirman No.53, RT.5/RW.3, Senayan, Kec. Kby. Baru, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12190, Indonesia"
+      ],
+      "Malaysia": [
+        "Level 20, Axiata tower, 9, Jalan Stesen Sentral 5, Kuala Lumpur Sentral, 50470 Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur, Malaysia"
+      ],
+      "Australia": [
+        "695 Collins St, Docklands VIC 3008, Australia",
+        "One Darling Island Rd, Pyrmont NSW 2009, Australia",
+        "48 Pirrama Rd, Pyrmont NSW 2009, Australia"
+      ],
+      "Taiwan": [
+        "No. 66, Yuandong Rd, Banqiao District, New Taipei City, Taiwan 220",
+        "110615, Taiwan, Taipei City, Xinyi District, Section 5, Xinyi Rd, 7號73樓",
+        "No. 168號, Section 4, Chengde Rd, Shilin District, Taipei City, Taiwan 111",
+        "No. 1, Taiyuan 1st St, Zhubei City, Hsinchu County, Taiwan 302"
+      ],
+      "South Korea": [
+        "Gangnam Finance Centre, 22nd Floor, 152 Teheran-ro, Gangnam-gu, Seoul, South Korea"
+      ],
+      "Singapore": [
+        "70 Pasir Panjang Rd, #03-71 Mapletree Business City II, Singapore 117371"
+      ],
+      "Philippines": [
+        "38th Floor, Seven NEO, Building 5th Ave, Manila, 1016 Metro Manila, Philippines"
+      ],
+      "Japan": [
+        "Shibuya Stream, 3 Chome-21-3 Shibuya, Shibuya City, Tokyo 150-0002, Japan"
+      ],
+      "Ghana": [
+        "87 Independence Ave, Accra, Ghana"
+      ],
+      "United Arab Emirates": [
+        "Innovation Hub, Building 2 - Level 5 Al Falak St - Dubai Internet City - Dubai - United Arab Emirates"
+      ],
+      "Israel": [
+        "Andrei Sakharov Street 9, Building 10.2 Haifa, 3508409 Israel",
+        "Electra Tower, Yigal Alon St 98, Tel Aviv-Yafo, 6789141, Israel"
+      ],
+      "Türkiye": [
+        "Levent, Eski Buyukdere Cad. No: 209, 9th Floor 4, 34394 İstanbul, Türkiye"
+      ],
+      "South Africa": [
+        "Building E, Ballyoaks Office Park, 35 Ballyclare Dr, Johannesburg, 2021, South Africa"
+      ],
+      "Nigeria": [
+        "21 Lugard Ave, Ikoyi, Lagos 101233, Lagos, Nigeria"
+      ],
+      "Kenya": [
+        "The Promenade, 110 General Mathenge Dr, Nairobi, Kenya"
+      ]
+    },
+    "officeSource": "https://about.google/company-info/locations/",
+    "headquarters": "Mountain View, California, US"
+  },
+  "Microsoft": {
+    "careers": "https://careers.microsoft.com/",
+    "overview": "Microsoft develops Windows, Microsoft 365, Azure and Xbox. Its teams work across enterprise software, cloud infrastructure, security and gaming.",
+    "specialties": [
+      "Cloud computing",
+      "Software",
+      "Gaming",
+      "AI"
+    ]
+  },
+  "Apple": {
+    "careers": "https://jobs.apple.com/",
+    "overview": "Apple designs and develops devices, operating systems and services including iPhone, Mac, iOS and Apple Music.",
+    "specialties": [
+      "Consumer electronics",
+      "Hardware",
+      "Software",
+      "Services"
+    ]
+  },
+  "Amazon": {
+    "careers": "https://www.amazon.jobs/",
+    "overview": "Amazon operates online stores and a logistics network, and provides cloud services through AWS.",
+    "specialties": [
+      "E-commerce",
+      "Logistics",
+      "Cloud computing"
+    ]
+  },
+  "Meta": {
+    "careers": "https://www.metacareers.com/",
+    "overview": "Meta builds Facebook, Instagram, Messenger and WhatsApp, along with AI systems and virtual reality devices.",
+    "specialties": [
+      "Social platforms",
+      "Messaging",
+      "AI",
+      "Virtual reality"
+    ]
+  },
+  "NVIDIA": {
+    "careers": "https://www.nvidia.com/en-us/about-nvidia/careers/",
+    "overview": "NVIDIA designs GPUs, networking systems and software for accelerated computing, graphics and AI.",
+    "specialties": [
+      "Semiconductors",
+      "Graphics",
+      "AI infrastructure"
+    ]
+  },
+  "OpenAI": {
+    "careers": "https://openai.com/careers/",
+    "overview": "OpenAI researches and develops AI models and builds products including ChatGPT and the OpenAI API.",
+    "specialties": [
+      "AI research",
+      "Machine learning",
+      "Developer tools"
+    ]
+  },
+  "Tata Consultancy Services": {
+    "careers": "https://www.tcs.com/careers",
+    "overview": "Tata Consultancy Services (TCS) provides technology consulting, application development and business services.",
+    "specialties": [
+      "IT services",
+      "Consulting",
+      "Engineering"
+    ],
+    "headquarters": "Mumbai, Maharashtra, India"
+  },
+  "Infosys": {
+    "careers": "https://www.infosys.com/careers/",
+    "overview": "Infosys works with businesses on software engineering, digital operations and technology consulting.",
+    "specialties": [
+      "Consulting",
+      "Cloud services",
+      "Software engineering"
+    ]
+  },
+  "Tesla": {
+    "careers": "https://www.tesla.com/careers",
+    "overview": "Tesla designs and manufactures electric vehicles, charging equipment and energy storage systems.",
+    "specialties": [
+      "Electric vehicles",
+      "Manufacturing",
+      "Energy"
+    ]
+  },
+  "Accenture": {
+    "careers": "https://www.accenture.com/us-en/careers",
+    "overview": "Accenture provides consulting, technology implementation and managed operations for businesses and public institutions.",
+    "specialties": [
+      "Consulting",
+      "Technology",
+      "Operations"
+    ]
+  },
+  "TraceLink": {
+    "careers": "https://www.tracelink.com/careers",
+    "overview": "TraceLink connects manufacturers, distributors and healthcare organizations through a platform for supply chain collaboration and product traceability.",
+    "specialties": [
+      "Supply chains",
+      "Life sciences",
+      "Traceability"
+    ]
+  },
+  "Alphabet": {
+    "careers": "",
+    "overview": "Alphabet is the parent company of Google. Its businesses span internet services, research and technology.",
+    "specialties": [
+      "Technology",
+      "Research"
+    ],
+    "domain": "abc.xyz"
+  },
+  "Intel": {
+    "careers": "https://jobs.intel.com/",
+    "overview": "Intel designs and manufactures processors and other semiconductor products for PCs, data centers and embedded systems.",
+    "specialties": [
+      "Semiconductors",
+      "Manufacturing",
+      "Computing"
+    ],
+    "domain": "intel.com",
+    "linkedin": "https://www.linkedin.com/company/intel-corporation/"
+  }
+}

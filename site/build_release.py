@@ -1,5 +1,6 @@
 """Rebuild the pinned public Pages release without a network connection."""
 from direct_boards import append_boards
+from company_directory import publish
 import html
 import json
 from pathlib import Path
@@ -127,40 +128,6 @@ def build():
     manifest = json.loads((site.parent / "backend/app/scrapers/manifest.json").read_text())
     overrides_path = site.parent / "data/company-metadata.json"
     overrides = json.loads(overrides_path.read_text()).get("companies", {}) if overrides_path.exists() else {}
-    company_records = {}
-    for item in manifest:
-        slug = item.get("slug", "")
-        if not slug:
-            continue
-        domain = item.get("official_domain", "")
-        valid_domain = domain.strip().lower() if domain and "." in domain and not any(ch in domain for ch in "/:@ ") else ""
-        override = overrides.get(slug, {})
-        def safe_link(value, host=None):
-            from urllib.parse import urlsplit
-            u = urlsplit(str(value or ""))
-            return u.geturl() if u.scheme == "https" and u.hostname and (not host or u.hostname == host or u.hostname.endswith("." + host)) else ""
-        website = safe_link(override.get("website") or ("https://" + valid_domain if valid_domain else ""))
-        linkedin = safe_link(override.get("linkedin_company"), "linkedin.com")
-        company_records[slug] = {"name": item.get("company_name", slug), "domain": valid_domain,
-                                 "website": website, "linkedin_company": linkedin}
-    # Standardized company profile header and verified links.
-    for slug, record in company_records.items():
-        page_file = out / "jobs" / "companies" / slug / "index.html"
-        if not page_file.is_file():
-            continue
-        markup = page_file.read_text()
-        if record["domain"]:
-            src = "https://www.google.com/s2/favicons?domain=" + record["domain"] + "&sz=128"
-            logo = '<img class="company-logo company-profile-logo" src="' + html.escape(src, quote=True) + '" alt="" width="64" height="64" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-profile-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
-        else:
-            logo = '<span class="company-logo company-profile-logo company-logo-fallback" aria-hidden="true">' + html.escape((record["name"][:1] or "?").upper()) + '</span>'
-        markup = re.sub(r'<h1>(.*?) jobs</h1>', lambda m: '<header class="company-profile-head">' + logo + '<div><h1>' + m.group(1) + ' jobs</h1><p>Company profile and current opportunities</p></div></header>', markup, count=1)
-        links_html = ""
-        links_html += ('<a class="row company-official-link" href="' + html.escape(record["website"], quote=True) + '" rel="noopener noreferrer">Official company website ↗</a>' if record["website"] else '<span class="company-link-unverified">Official website not verified</span>')
-        links_html += ('<a class="row company-linkedin-link" href="' + html.escape(record["linkedin_company"], quote=True) + '" rel="noopener noreferrer">LinkedIn company page ↗</a>' if record["linkedin_company"] else '<span class="company-link-unverified">LinkedIn page not verified</span>')
-        markup = markup.replace("</main>", '<section class="company-links"><h2>Company links</h2>' + links_html + '</section></main>', 1)
-        page_file.write_text(markup)
-
     # Add the project identity page to the curated HTML sitemap without
     # rewriting the pinned historical company/job catalog.
     pages_sitemap = out / "sitemap-pages.xml"
@@ -174,21 +141,7 @@ def build():
         ET.SubElement(url_node, ns + "loc").text = about_url
         pages_tree.write(pages_sitemap, encoding="utf-8", xml_declaration=True)
     append_boards(out, data, companies, lookup, existing_urls, "/immutable/data/" + index.name)
-    # Consistent logo tiles for all directory entries, including a deterministic fallback.
-    directory_file = out / "jobs/companies/index.html"
-    directory_markup = directory_file.read_text()
-    def directory_logo(match):
-        slug, label, count = match.group(1), match.group(2), match.group(3)
-        record = company_records.get(slug, {})
-        domain = record.get("domain", "")
-        if domain:
-            src = "https://www.google.com/s2/favicons?domain=" + domain + "&sz=64"
-            logo = '<img class="company-logo company-directory-logo" src="' + html.escape(src, quote=True) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="company-logo company-directory-logo company-logo-fallback" hidden aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
-        else:
-            logo = '<span class="company-logo company-directory-logo company-logo-fallback" aria-hidden="true">' + html.escape((re.sub(r"<[^>]+>", "", label).strip()[:1] or "?").upper()) + '</span>'
-        return '<a class="row company-directory-item" href="/jobs/companies/' + slug + '/">' + logo + label + ' <small>' + count + '</small></a>'
-    directory_markup = re.sub(r'<a class="row" href="/jobs/companies/([^/]+)/">(.*?) <small>(.*?)</small></a>', directory_logo, directory_markup)
-    directory_file.write_text(directory_markup)
+    company_meta = publish(out, data, companies, manifest, overrides)
     with (out / "styles/site-v2.css").open("a") as css:
         css.write("""
 /* Standard company and job identity system */
@@ -217,13 +170,16 @@ def build():
     worker = (site / "detail-worker.mjs").read_text()
     worker = worker.replace("/*FILES*/[]", json.dumps(data["files"]))
     worker = worker.replace("/*COMPANIES*/{}", json.dumps(companies))
-    company_meta = {slug: {"website": record["website"], "linkedin_company": record["linkedin_company"],
-                            "logo": ("https://www.google.com/s2/favicons?domain=" + record["domain"] + "&sz=128") if record["domain"] else ""}
-                    for slug, record in company_records.items()}
     worker = worker.replace("/*COMPANY_META*/{}", json.dumps(company_meta))
-    (out / "_worker.js").write_text(apply_footer(out, worker))
+    worker = apply_footer(out, worker)
+    directory = (out / "jobs/companies/index.html").read_text()
+    frame = [directory[:directory.index("<title>")],
+             directory[directory.index('<link rel="stylesheet"'):directory.index('<main id="directory"')],
+             directory[directory.index("</main>"):]]
+    profiles = (site / "company-worker.js").read_text().replace("/*FRAME*/[]", json.dumps(frame))
+    (out / "_worker.js").write_text(worker + "\n" + profiles)
     (out / "_routes.json").write_text(json.dumps({
-        "version": 1, "include": ["/jobs/*"], "exclude": ["/jobs/companies/*", "/jobs/internships/*"]}))
+        "version": 1, "include": ["/jobs/*"], "exclude": ["/jobs/companies/", "/jobs/internships/*"]}))
     print(f"Validated {len(lookup)} job IDs, {len(data['files'])} shards, {len(companies)} companies")
 
 

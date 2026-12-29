@@ -6,6 +6,14 @@ This release preserves the public data from Pages deployment 21909221 on 26 Dece
 
 The build works offline and validates the catalog before writing output. To refresh, update the snapshot, directory pages, lookup tables, job links and sitemaps together. Review the expected count in build_release.py and preview the result before promoting it. Do not use the legacy catalog generator for this snapshot.
 
+## Company directory
+
+The Pages build reads `data/employers.csv` (5,944 existing public company and source labels), the scraper manifest, the pinned jobs plus direct boards, and `data/companies.csv.gz`. This produces 118,485 profile URLs for this release. Counts refer to directory profiles. Names may include distinct brands, regional operations or legacy board names. The build joins listings by employer and keeps the original 668 slugs. Historical listings never enter the job index.
+
+The supplement is a snapshot of [BigPicture Q4 2023](https://huggingface.co/datasets/bigpictureio/companies-2023-q4-sm) under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). To regenerate, download the source CSV gzip and run `python3 scripts/select_companies.py /path/to/companies-2023-q4-sm.csv.gz` with Python 3.11 or newer. The selector prioritizes known brands and employer matches, then organizations reporting 1,000+ employees with a website, industry, country and city. This is a coverage criterion, not a global business ranking. Review changed handles, websites and company data before updating the snapshot.
+
+Use `data/company-highlights.json` for curated summaries, specialties, office directories and careers links. Store reviewed website and LinkedIn corrections in `data/company-metadata.json` keyed by the public slug. The company worker reads a bucket from `/directory/` and up to 40 jobs per request. The People tab opens LinkedIn searches or company people pages. Static preview servers without the Pages worker cannot render the dynamic profiles.
+
 ## Deployment checks
 
-Before publishing, confirm that the Pages build log reports 87,555 validated job IDs, 177 shards and 646 companies. After publishing, check the homepage, search, setup and a job detail URL against the production domain. Confirm that the active deployment references the intended Git commit.
+The release build includes 91,948 job IDs, 199 shards and 668 employer names with jobs. Check the company directory, a job detail link, one active employer and one company without jobs in the Pages preview before promoting a release.
