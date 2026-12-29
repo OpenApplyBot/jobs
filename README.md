@@ -35,7 +35,7 @@ You can use the website directly or connect a compatible AI client through the p
 | Catalog metric | Published value |
 | --- | ---: |
 | Indexed job listings | **347,432** |
-| Company profiles including employers without listings | [Live directory](https://openapplybot.pages.dev/jobs/companies/) |
+| Company profiles including employers without listings | **118,495** |
 | Countries represented in mapped listings | **110** |
 | Listings with identifiable country data | **51,341** |
 | Catalog snapshot shown on website | **29 December 2026** |
